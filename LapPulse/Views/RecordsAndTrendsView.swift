@@ -6,6 +6,7 @@ struct RecordsAndTrendsView: View {
     @Environment(SwimmerProfileStore.self) private var profileStore
 
     let sessions: [SwimSession]
+    let metricsByID: [String: SwimSessionMetrics]
     let records: SwimPersonalRecords
     let unit: SwimUnitSystem
     let onShowPaywall: () -> Void
@@ -26,7 +27,7 @@ struct RecordsAndTrendsView: View {
 
     private var swolfTrendPoints: [(date: Date, swolf: Double)] {
         sessions.reversed().compactMap { s in
-            let m = SwimAnalyticsEngine.analyze(session: s)
+            let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s)
             if let filter = trendStrokeFilter, m.primaryStroke != filter {
                 return nil
             }

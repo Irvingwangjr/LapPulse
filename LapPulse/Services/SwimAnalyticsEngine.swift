@@ -77,6 +77,27 @@ struct SwimPersonalRecords {
     let currentWeekStreak: Int
     let prSessionIDs: Set<String>
 
+    static let empty = SwimPersonalRecords(
+        fastest100PaceSeconds: nil,
+        fastest100SessionID: nil,
+        fastest100Date: nil,
+        fastestLapSeconds: nil,
+        fastestLapMeters: nil,
+        fastestLapSessionID: nil,
+        bestSwolfOverall: nil,
+        bestSwolfStroke: nil,
+        bestSwolfSessionID: nil,
+        bestSwolfByStroke: [:],
+        longestSwimMeters: nil,
+        longestSwimSessionID: nil,
+        longestSwimDate: nil,
+        weeklyDistanceMeters: 0,
+        monthlyDistanceMeters: 0,
+        yearlyDistanceMeters: 0,
+        currentWeekStreak: 0,
+        prSessionIDs: []
+    )
+
     /// English Channel crossing distance = 33.8 km (33,800 m)
     var englishChannelPercent: Double {
         min(999.0, (yearlyDistanceMeters / 33_800.0) * 100.0)
@@ -374,7 +395,7 @@ enum SwimAnalyticsEngine {
 
         // Weekly streak calculation
         var streak = 0
-        var probeDate = weekStart
+        let probeDate = weekStart
         for offset in 0..<52 {
             let d = cal.date(byAdding: .weekOfYear, value: -offset, to: probeDate) ?? probeDate
             let c = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: d)

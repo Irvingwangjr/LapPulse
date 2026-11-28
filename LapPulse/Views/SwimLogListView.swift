@@ -6,6 +6,7 @@ struct SwimLogListView: View {
     @Environment(StoreManager.self) private var storeManager
 
     let sessions: [SwimSession]
+    let metricsByID: [String: SwimSessionMetrics]
     let manualRecords: [ManualSwimRecord]
     let records: SwimPersonalRecords
     let unit: SwimUnitSystem
@@ -19,14 +20,14 @@ struct SwimLogListView: View {
     private var filteredSessions: [SwimSession] {
         guard let selectedStroke else { return sessions }
         return sessions.filter { s in
-            SwimAnalyticsEngine.analyze(session: s).primaryStroke == selectedStroke
+            (metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s)).primaryStroke == selectedStroke
         }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 14) {
+                LazyVStack(spacing: 14) {
                     headerBar
                     strokeFilterStrip
 
@@ -205,7 +206,7 @@ struct SwimLogListView: View {
     }
 
     private func sessionRow(session: SwimSession, locked: Bool) -> some View {
-        let m = SwimAnalyticsEngine.analyze(session: session)
+        let m = metricsByID[session.id] ?? SwimAnalyticsEngine.analyze(session: session)
         let isPR = records.prSessionIDs.contains(session.id)
 
         return VStack(spacing: 10) {

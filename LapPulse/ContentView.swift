@@ -18,22 +18,26 @@ struct ContentView: View {
     @AppStorage("hasCompletedSwimOnboarding") private var hasCompletedOnboarding: Bool = false
 
     @State private var selectedTab: PoolTab = .hub
-    @State private var pageProgress: CGFloat = 0
+    @State private var pagerState = PoolTabPagerState()
     @State private var showingPaywall = false
     @State private var showingManualAdd = false
     @State private var showingOnboardingReplay = false
     @State private var reviewedSessionsCount = 0
 
+    // Memoized analytics cache — recomputed ONLY when underlying workout data or unit changes (NEVER on 120Hz swipes!)
+    @State private var cachedSessions: [SwimSession] = []
+    @State private var cachedMetricsByID: [String: SwimSessionMetrics] = [:]
+    @State private var cachedRecords: SwimPersonalRecords = .empty
+    @State private var cachedHabitGrid: SwimHabitGridSnapshot = .empty
+
     private var unit: SwimUnitSystem {
         SwimUnitSystem(rawValue: unitRaw) ?? .systemDefault
     }
 
-    private var sessions: [SwimSession] {
-        swimRepo.combinedSessions(manualRecords: manualRecords, overrides: overrides)
-    }
-
-    private var records: SwimPersonalRecords {
-        SwimAnalyticsEngine.computeRecords(sessions: sessions, unit: unit)
+    private var dataFingerprint: String {
+        let latestManual = manualRecords.first?.recordID ?? ""
+        let latestOv = overrides.map(\.updatedAt.timeIntervalSince1970).max() ?? 0
+        return "\(swimRepo.healthKitSessions.count)-\(swimRepo.useDemoData)-\(manualRecords.count)-\(latestManual)-\(overrides.count)-\(latestOv)-\(unitRaw)"
     }
 
     var body: some View {
@@ -51,13 +55,19 @@ struct ContentView: View {
                 )
                 .environment(swimRepo)
                 .environment(profileStore)
-                .transition(.opacity.combined(with: .scale(scale: 1.03)))
+                .transition(.opacity)
             } else {
                 mainAppContent
                     .transition(.opacity)
             }
         }
         .animation(PoolMotion.gentle, value: hasCompletedOnboarding)
+        .onAppear {
+            recomputeDerivedCache()
+        }
+        .onChange(of: dataFingerprint) { _, _ in
+            recomputeDerivedCache()
+        }
     }
 
     private var mainAppContent: some View {
@@ -66,12 +76,14 @@ struct ContentView: View {
                 accent: selectedTab.accentColor,
                 secondaryAccent: selectedTab.secondaryAccentColor
             )
-            .animation(.easeInOut(duration: 0.45), value: selectedTab)
+            .animation(.easeInOut(duration: 0.35), value: selectedTab)
 
             TabView(selection: $selectedTab) {
                 PoolHubView(
-                    sessions: sessions,
-                    records: records,
+                    sessions: cachedSessions,
+                    metricsByID: cachedMetricsByID,
+                    habitGrid: cachedHabitGrid,
+                    records: cachedRecords,
                     unit: unit,
                     monthlyGoalMeters: monthlyGoalMeters,
                     weeklyGoalMeters: weeklyGoalMeters,
@@ -85,7 +97,7 @@ struct ContentView: View {
                     },
                     onSwitchToLog: {
                         PoolHaptics.selection()
-                        withAnimation(PoolMotion.bouncy) {
+                        withAnimation(PoolMotion.snappy) {
                             selectedTab = .log
                         }
                     },
@@ -95,15 +107,14 @@ struct ContentView: View {
                     },
                     onSessionReviewed: handlePositiveMoment
                 )
-                .trackPoolTabProgress(index: PoolTab.hub.rawValue, in: "poolTabPager") {
-                    pageProgress = $0
-                }
+                .trackPoolTabProgress(index: PoolTab.hub.rawValue, in: "poolTabPager", pagerState: pagerState)
                 .tag(PoolTab.hub)
 
                 SwimLogListView(
-                    sessions: sessions,
+                    sessions: cachedSessions,
+                    metricsByID: cachedMetricsByID,
                     manualRecords: manualRecords,
-                    records: records,
+                    records: cachedRecords,
                     unit: unit,
                     onShowPaywall: {
                         PoolHaptics.impact(.light)
@@ -115,27 +126,24 @@ struct ContentView: View {
                     },
                     onSessionReviewed: handlePositiveMoment
                 )
-                .trackPoolTabProgress(index: PoolTab.log.rawValue, in: "poolTabPager") {
-                    pageProgress = $0
-                }
+                .trackPoolTabProgress(index: PoolTab.log.rawValue, in: "poolTabPager", pagerState: pagerState)
                 .tag(PoolTab.log)
 
                 RecordsAndTrendsView(
-                    sessions: sessions,
-                    records: records,
+                    sessions: cachedSessions,
+                    metricsByID: cachedMetricsByID,
+                    records: cachedRecords,
                     unit: unit,
                     onShowPaywall: {
                         PoolHaptics.impact(.light)
                         showingPaywall = true
                     }
                 )
-                .trackPoolTabProgress(index: PoolTab.records.rawValue, in: "poolTabPager") {
-                    pageProgress = $0
-                }
+                .trackPoolTabProgress(index: PoolTab.records.rawValue, in: "poolTabPager", pagerState: pagerState)
                 .tag(PoolTab.records)
 
                 SettingsView(
-                    sessions: sessions,
+                    sessions: cachedSessions,
                     unitRaw: $unitRaw,
                     monthlyGoalMeters: $monthlyGoalMeters,
                     weeklyGoalMeters: $weeklyGoalMeters,
@@ -148,9 +156,7 @@ struct ContentView: View {
                         showingOnboardingReplay = true
                     }
                 )
-                .trackPoolTabProgress(index: PoolTab.settings.rawValue, in: "poolTabPager") {
-                    pageProgress = $0
-                }
+                .trackPoolTabProgress(index: PoolTab.settings.rawValue, in: "poolTabPager", pagerState: pagerState)
                 .tag(PoolTab.settings)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
@@ -158,12 +164,10 @@ struct ContentView: View {
             .ignoresSafeArea(.container, edges: .bottom)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onChange(of: selectedTab) { _, newTab in
-                withAnimation(PoolMotion.bouncy) {
-                    pageProgress = CGFloat(newTab.rawValue)
-                }
+                pagerState.progress = CGFloat(newTab.rawValue)
             }
 
-            FloatingPoolTabBar(selectedTab: $selectedTab, pageProgress: pageProgress)
+            FloatingPoolTabBar(selectedTab: $selectedTab, pagerState: pagerState)
                 .zIndex(10)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -192,6 +196,29 @@ struct ContentView: View {
                 await swimRepo.fetchHealthKitSwims()
             }
         }
+    }
+
+    private func recomputeDerivedCache() {
+        let resolved = swimRepo.combinedSessions(manualRecords: manualRecords, overrides: overrides)
+        var metricsMap: [String: SwimSessionMetrics] = [:]
+        metricsMap.reserveCapacity(resolved.count)
+        for (idx, s) in resolved.enumerated() {
+            // Compute coach insights only on the top 3 recent sessions for instant startup; detail view computes full insights on demand
+            let ctx = idx < 3 ? resolved : []
+            metricsMap[s.id] = SwimAnalyticsEngine.analyze(session: s, allSessions: ctx)
+        }
+        let recs = SwimAnalyticsEngine.computeRecords(sessions: resolved, unit: unit)
+        let grid = SwimHabitGridBuilder.buildGrid(
+            sessions: resolved,
+            metricsByID: metricsMap,
+            records: recs,
+            unit: unit,
+            weekCount: 17
+        )
+        cachedSessions = resolved
+        cachedMetricsByID = metricsMap
+        cachedRecords = recs
+        cachedHabitGrid = grid
     }
 
     private func handlePositiveMoment() {

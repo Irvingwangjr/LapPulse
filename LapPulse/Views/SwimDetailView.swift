@@ -209,12 +209,13 @@ struct SwimDetailView: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                Circle()
-                    .fill(PoolPalette.aquaGlow.opacity(0.14))
-                    .frame(width: 210, height: 210)
-                    .blur(radius: 55)
-                    .offset(x: 110, y: -60)
-                    .allowsHitTesting(false)
+                RadialGradient(
+                    colors: [PoolPalette.aquaGlow.opacity(0.16), Color.clear],
+                    center: UnitPoint(x: 0.88, y: 0.12),
+                    startRadius: 6,
+                    endRadius: 200
+                )
+                .allowsHitTesting(false)
             }
         )
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -229,7 +230,6 @@ struct SwimDetailView: View {
                     lineWidth: 0.75
                 )
         )
-        .shadow(color: Color.black.opacity(0.5), radius: 20, y: 10)
     }
 
     private var sessionContextCard: some View {

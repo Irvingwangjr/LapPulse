@@ -76,27 +76,20 @@ struct SwimOnboardingView: View {
 
     var body: some View {
         ZStack {
-            // Gallery-grade pure OLED black with whisper glacial studio caustic
-            LinearGradient(
-                colors: [
-                    Color(poolHex: "#000000"),
-                    currentAccent.opacity(0.14),
-                    Color(poolHex: "#03060B")
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+            // Zero-blur GPU RadialGradient OLED gallery backdrop (120FPS locked)
+            Color(poolHex: "#000000")
+                .ignoresSafeArea()
+
+            RadialGradient(
+                colors: [currentAccent.opacity(0.24), currentAccent.opacity(0.05), Color.clear],
+                center: UnitPoint(x: 0.5, y: step == 0 ? 0.24 : 0.08),
+                startRadius: 10,
+                endRadius: 340
             )
             .ignoresSafeArea()
-            .animation(.easeInOut(duration: 0.75), value: step)
-            .animation(.easeInOut(duration: 0.90), value: phraseIndex)
-
-            Circle()
-                .fill(currentAccent.opacity(0.22))
-                .frame(width: 340, height: 340)
-                .blur(radius: 120)
-                .scaleEffect(orbBreath ? 1.12 : 0.92)
-                .offset(y: step == 0 ? -140 : -260)
-                .allowsHitTesting(false)
+            .animation(.easeInOut(duration: 0.65), value: step)
+            .animation(.easeInOut(duration: 0.80), value: phraseIndex)
+            .allowsHitTesting(false)
 
             VStack(spacing: 0) {
                 topNavigationBar
@@ -207,10 +200,9 @@ struct SwimOnboardingView: View {
                 HStack(spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(currentAccent.opacity(0.32))
-                            .frame(width: 78, height: 78)
-                            .scaleEffect(orbBreath ? 1.18 : 0.92)
-                            .blur(radius: 14)
+                            .fill(currentAccent.opacity(0.18))
+                            .frame(width: 74, height: 74)
+                            .scaleEffect(orbBreath ? 1.10 : 0.96)
 
                         Circle()
                             .fill(

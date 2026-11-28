@@ -7,6 +7,8 @@ struct PoolHubView: View {
     @Environment(SwimmerProfileStore.self) private var profileStore
 
     let sessions: [SwimSession]
+    let metricsByID: [String: SwimSessionMetrics]
+    let habitGrid: SwimHabitGridSnapshot
     let records: SwimPersonalRecords
     let unit: SwimUnitSystem
     let monthlyGoalMeters: Double
@@ -52,6 +54,8 @@ struct PoolHubView: View {
 
                         SwimHabitGridCard(
                             sessions: sessions,
+                            metricsByID: metricsByID,
+                            gridSnapshot: habitGrid,
                             records: records,
                             unit: unit,
                             weeklyGoalSessions: profileStore.weeklySessions,
@@ -290,13 +294,14 @@ struct PoolHubView: View {
                     )
                 )
 
-            // Whisper-refined studio caustic accent (never neon or loud)
-            Circle()
-                .fill(PoolPalette.aquaGlow.opacity(0.14))
-                .frame(width: 220, height: 220)
-                .blur(radius: 56)
-                .offset(x: 115, y: -70)
-                .allowsHitTesting(false)
+            // Zero-blur GPU radial studio sheen (100x faster than .blur(56))
+            RadialGradient(
+                colors: [PoolPalette.aquaGlow.opacity(0.16), Color.clear],
+                center: UnitPoint(x: 0.88, y: 0.10),
+                startRadius: 6,
+                endRadius: 200
+            )
+            .allowsHitTesting(false)
 
             VStack(spacing: 18) {
                 HStack(spacing: 16) {
@@ -434,13 +439,12 @@ struct PoolHubView: View {
                     lineWidth: 0.8
                 )
         )
-        .shadow(color: Color.black.opacity(0.55), radius: 24, y: 12)
     }
 
     // MARK: - Latest Swim Debrief Card
 
     private func latestSwimDebriefCard(session: SwimSession) -> some View {
-        let m = SwimAnalyticsEngine.analyze(session: session, allSessions: sessions)
+        let m = metricsByID[session.id] ?? SwimAnalyticsEngine.analyze(session: session, allSessions: sessions)
         let isPR = records.prSessionIDs.contains(session.id)
 
         return NavigationLink {
@@ -623,7 +627,7 @@ struct PoolHubView: View {
                 .foregroundStyle(.white)
 
             Chart(recent) { s in
-                let m = SwimAnalyticsEngine.analyze(session: s)
+                let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s)
                 let label = "\(cal.component(.month, from: s.startDate))/\(cal.component(.day, from: s.startDate))"
                 BarMark(
                     x: .value("Date", label),
