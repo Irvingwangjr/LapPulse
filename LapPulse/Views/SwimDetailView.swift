@@ -79,7 +79,10 @@ struct SwimDetailView: View {
             )
         }
         .sheet(isPresented: $showingSwolfGuide) {
-            swolfExplainerSheet
+            SwolfExplainerSheet(
+                highlightSwolf: metrics.averageSwolf,
+                poolLengthMeters: session.poolLengthMeters > 0 ? session.poolLengthMeters : 25.0
+            )
         }
         .onAppear {
             onSessionReviewed()

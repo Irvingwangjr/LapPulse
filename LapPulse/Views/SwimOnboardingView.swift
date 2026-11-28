@@ -31,6 +31,7 @@ struct SwimOnboardingView: View {
     @State private var completedChecks: Int = 0
     @State private var planReady = false
     @State private var isConnectingHealth = false
+    @State private var showingSwolfHelp = false
 
     private let totalQuizSteps = 5
 
@@ -129,6 +130,12 @@ struct SwimOnboardingView: View {
         }
         .task {
             await runKineticLoop()
+        }
+        .sheet(isPresented: $showingSwolfHelp) {
+            SwolfExplainerSheet(
+                highlightSwolf: Double(profile.targetSwolfRange.lowerBound + profile.targetSwolfRange.upperBound) / 2.0,
+                poolLengthMeters: profile.poolLengthMeters
+            )
         }
     }
 
@@ -719,11 +726,17 @@ struct SwimOnboardingView: View {
                                     value: "\(SwimFormatters.formatPace(profile.targetPaceSeconds(unit: unit)))\(unit.paceUnitLabel)",
                                     accent: PoolPalette.poolBlue
                                 )
-                                blueprintMetric(
-                                    label: NSLocalizedString("onboarding.target_swolf", comment: ""),
-                                    value: profile.targetSwolfLabel,
-                                    accent: PoolPalette.mintLane
-                                )
+                                Button {
+                                    PoolHaptics.impact(.light)
+                                    showingSwolfHelp = true
+                                } label: {
+                                    blueprintMetric(
+                                        label: "\(NSLocalizedString("onboarding.target_swolf", comment: "")) ⓘ",
+                                        value: "\(profile.targetSwolfLabel) ↓",
+                                        accent: PoolPalette.mintLane
+                                    )
+                                }
+                                .buttonStyle(BouncyButtonStyle(scale: 0.96))
                                 blueprintMetric(
                                     label: NSLocalizedString("onboarding.est_burn", comment: ""),
                                     value: "~\(profile.skillLevel.estimatedCaloriesPerSession) kcal",

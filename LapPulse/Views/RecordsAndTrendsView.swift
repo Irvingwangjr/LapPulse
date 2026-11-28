@@ -15,6 +15,7 @@ struct RecordsAndTrendsView: View {
     @State private var css200Min: Int = 3
     @State private var css200Sec: Int = 35
     @State private var trendStrokeFilter: SwimStrokeStyle?
+    @State private var showingSwolfExplainer = false
 
     private var cssResult: CSSResult? {
         SwimAnalyticsEngine.computeCSS(
@@ -51,6 +52,12 @@ struct RecordsAndTrendsView: View {
             .scrollContentBackground(.hidden)
             .background(Color.clear)
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showingSwolfExplainer) {
+                SwolfExplainerSheet(
+                    highlightSwolf: records.bestSwolfOverall.map { Double($0) },
+                    poolLengthMeters: profileStore.poolLengthMeters
+                )
+            }
         }
         .background(Color.clear)
     }
@@ -61,12 +68,22 @@ struct RecordsAndTrendsView: View {
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
             Spacer()
-            Text("SWOLF \(profileStore.targetSwolfLabel)")
+            Button {
+                PoolHaptics.impact(.light)
+                showingSwolfExplainer = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text("SWOLF \(profileStore.targetSwolfLabel) ↓")
+                    Image(systemName: "questionmark.circle.fill")
+                        .font(.caption2)
+                }
                 .font(.caption.bold().monospacedDigit())
                 .foregroundStyle(PoolPalette.mintLane)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
                 .background(PoolPalette.mintLane.opacity(0.16), in: Capsule())
+            }
+            .buttonStyle(BouncyButtonStyle(scale: 0.94))
         }
     }
 
@@ -86,12 +103,23 @@ struct RecordsAndTrendsView: View {
                     title: NSLocalizedString("pr.fastest_100", comment: ""),
                     value: "\(SwimFormatters.formatPace(records.fastest100PaceSeconds))\(unit.paceUnitLabel)"
                 )
-                prTile(
-                    icon: "gauge.with.needle.fill",
-                    tint: PoolPalette.mintLane,
-                    title: NSLocalizedString("pr.best_swolf", comment: ""),
-                    value: records.bestSwolfOverall.map { "\($0)" } ?? "—"
-                )
+                Button {
+                    PoolHaptics.impact(.light)
+                    showingSwolfExplainer = true
+                } label: {
+                    let swDesc: String = {
+                        guard let best = records.bestSwolfOverall else { return "—" }
+                        let info = SwolfSummary.evaluate(swolf: Double(best), poolLengthMeters: profileStore.poolLengthMeters)
+                        return "\(best) ↓ · \(info.gradeLabel)"
+                    }()
+                    prTile(
+                        icon: "gauge.with.needle.fill",
+                        tint: PoolPalette.mintLane,
+                        title: NSLocalizedString("swolf.best_tile_title", comment: ""),
+                        value: swDesc
+                    )
+                }
+                .buttonStyle(BouncyButtonStyle(scale: 0.96))
                 prTile(
                     icon: "ruler.fill",
                     tint: PoolPalette.aquaGlow,
@@ -202,6 +230,15 @@ struct RecordsAndTrendsView: View {
                 Text(NSLocalizedString("trends.swolf_title", comment: ""))
                     .font(.headline.bold())
                     .foregroundStyle(.white)
+                Button {
+                    PoolHaptics.impact(.light)
+                    showingSwolfExplainer = true
+                } label: {
+                    Image(systemName: "questionmark.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(PoolPalette.aquaGlow)
+                }
+                .buttonStyle(.plain)
                 Spacer()
                 if !storeManager.isPro {
                     Button(action: onShowPaywall) {
@@ -214,6 +251,13 @@ struct RecordsAndTrendsView: View {
                     }
                     .buttonStyle(BouncyButtonStyle(scale: 0.94))
                 }
+            }
+
+            if let bestSwolf = records.bestSwolfOverall {
+                SwolfVisualGauge(
+                    swolfValue: Double(bestSwolf),
+                    poolLengthMeters: profileStore.poolLengthMeters
+                )
             }
 
             if swolfTrendPoints.count < 2 {

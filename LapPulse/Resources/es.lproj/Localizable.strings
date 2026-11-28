@@ -277,3 +277,29 @@
 "onboarding.target_swolf" = "SWOLF objetivo";
 "onboarding.est_burn" = "Gasto est. / sesión";
 "onboarding.health_privacy_note" = "La lectura de Salud de Apple ocurre 100 % en tu iPhone. Sin servidores, sin rastreo y sin fallos en el reloj.";
+
+
+/* HabitKit Swim Check-In Grid & Plain-Language SWOLF Clarity */
+"swolf.lower_is_better" = "Más bajo = Mejor ↓";
+"swolf.scale_fast" = "Rápido y fluido (<30)";
+"swolf.scale_starter" = "Inicio (50+)";
+"swolf.explain_headline" = "SWOLF = Natación + Golf: igual que en el golf, un puntaje más bajo indica nado más rápido y eficiente.";
+"swolf.example_title" = "Ejemplo rápido (piscina 25m)";
+"swolf.box_time" = "Tiempo largo";
+"swolf.box_strokes" = "Brazadas";
+"swolf.tiers_title" = "Niveles de eficiencia (25m)";
+"swolf.metric_label" = "SWOLF (Menor↓)";
+"swolf.best_tile_title" = "Mejor SWOLF ⓘ";
+
+"habit.grid_title" = "Muro de Constancia";
+"habit.grid_subtitle" = "%1$d/%2$d esta sem. • racha %3$d sem.";
+"habit.share_wall" = "Compartir muro";
+"habit.days_this_year" = "%d días nadados este año";
+"habit.legend_less" = "Menos";
+"habit.legend_more" = "Más";
+"habit.rest_day" = "Día de descanso";
+"habit.stat_swim_days" = "Días nadados";
+"habit.stat_best_streak" = "Mejor racha";
+"habit.stat_year_volume" = "Volumen anual";
+"habit.full_year_title" = "Actividad de 52 semanas";
+"habit.share_subtitle" = "%1$d días registrados • racha de %2$d sem.";

@@ -277,3 +277,29 @@
 "onboarding.target_swolf" = "Target SWOLF";
 "onboarding.est_burn" = "Est. Burn / Swim";
 "onboarding.health_privacy_note" = "Read-only Apple Health sync runs 100% locally on your iPhone. Zero servers, zero tracking, zero watch app crashes.";
+
+
+/* HabitKit Swim Check-In Grid & Plain-Language SWOLF Clarity */
+"swolf.lower_is_better" = "Lower = Better ↓";
+"swolf.scale_fast" = "Faster & Smoother (<30)";
+"swolf.scale_starter" = "Starter (50+)";
+"swolf.explain_headline" = "SWOLF = Swim + Golf. Just like golf, a lower score means cleaner, faster swimming.";
+"swolf.example_title" = "Quick Example (25m Pool)";
+"swolf.box_time" = "Lap Time";
+"swolf.box_strokes" = "Strokes";
+"swolf.tiers_title" = "25m Pool Efficiency Tiers";
+"swolf.metric_label" = "SWOLF (Lower↓)";
+"swolf.best_tile_title" = "Best SWOLF ⓘ";
+
+"habit.grid_title" = "Swim Check-In Grid";
+"habit.grid_subtitle" = "%1$d/%2$d this week • %3$dw streak";
+"habit.share_wall" = "Share Swim Wall";
+"habit.days_this_year" = "%d swim days this year";
+"habit.legend_less" = "Less";
+"habit.legend_more" = "More";
+"habit.rest_day" = "Rest day";
+"habit.stat_swim_days" = "Swim Days";
+"habit.stat_best_streak" = "Best Streak";
+"habit.stat_year_volume" = "Year Volume";
+"habit.full_year_title" = "52-Week Pool Activity";
+"habit.share_subtitle" = "%1$d swim days logged • %2$dw best streak";

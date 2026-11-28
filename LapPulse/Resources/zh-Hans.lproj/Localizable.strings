@@ -277,3 +277,29 @@
 "onboarding.target_swolf" = "目标 SWOLF";
 "onboarding.est_burn" = "单次预计消耗";
 "onboarding.health_privacy_note" = "只读同步 Apple 健康游泳数据，全程 100% 在你的 iPhone 本地计算，无服务器、无追踪、零手表崩溃。";
+
+
+/* HabitKit Swim Check-In Grid & Plain-Language SWOLF Clarity */
+"swolf.lower_is_better" = "越低越高效 ↓";
+"swolf.scale_fast" = "高手滑行 (<30)";
+"swolf.scale_starter" = "新手入门 (50+)";
+"swolf.explain_headline" = "SWOLF = 游泳 + 高尔夫：和高尔夫一样，分数越低，说明你游得又快又省力。";
+"swolf.example_title" = "3 秒看懂举例（25 米池游 1 趟）";
+"swolf.box_time" = "单趟用时";
+"swolf.box_strokes" = "划手次数";
+"swolf.tiers_title" = "25 米标准池效率段位";
+"swolf.metric_label" = "效率 SWOLF ↓";
+"swolf.best_tile_title" = "最佳 SWOLF ⓘ";
+
+"habit.grid_title" = "游泳打卡墙";
+"habit.grid_subtitle" = "本周 %1$d/%2$d 次 • 连续 %3$d 周";
+"habit.share_wall" = "分享打卡墙";
+"habit.days_this_year" = "今年已游 %d 天";
+"habit.legend_less" = "少";
+"habit.legend_more" = "多";
+"habit.rest_day" = "休息日";
+"habit.stat_swim_days" = "今年打卡天数";
+"habit.stat_best_streak" = "最长连胜";
+"habit.stat_year_volume" = "年度总泳量";
+"habit.full_year_title" = "全年 52 周游泳热力格";
+"habit.share_subtitle" = "已打卡 %1$d 天 • 最长连续 %2$d 周";

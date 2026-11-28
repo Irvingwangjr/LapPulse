@@ -277,3 +277,29 @@
 "onboarding.target_swolf" = "目標SWOLF";
 "onboarding.est_burn" = "1回の目安消費";
 "onboarding.health_privacy_note" = "Apple ヘルスケアの読み取りはすべてiPhone内で完結。外部送信・追跡・ウォッチアプリ落ちは一切ありません。";
+
+
+/* HabitKit Swim Check-In Grid & Plain-Language SWOLF Clarity */
+"swolf.lower_is_better" = "低いほど高効率 ↓";
+"swolf.scale_fast" = "速く滑らか (<30)";
+"swolf.scale_starter" = "ビギナー (50+)";
+"swolf.explain_headline" = "SWOLF = 水泳 + ゴルフ。ゴルフと同じく数字が小さいほど速く省エネに泳げています。";
+"swolf.example_title" = "3秒でわかる例（25mプール1本）";
+"swolf.box_time" = "1本タイム";
+"swolf.box_strokes" = "ストローク数";
+"swolf.tiers_title" = "25mプール 効率ランク目安";
+"swolf.metric_label" = "効率 SWOLF ↓";
+"swolf.best_tile_title" = "自己ベスト SWOLF ⓘ";
+
+"habit.grid_title" = "スイム記録タイル";
+"habit.grid_subtitle" = "今週 %1$d/%2$d 回 • %3$d週連続";
+"habit.share_wall" = "タイルをシェア";
+"habit.days_this_year" = "今年 %d 日泳ぎました";
+"habit.legend_less" = "少";
+"habit.legend_more" = "多";
+"habit.rest_day" = "休息日";
+"habit.stat_swim_days" = "今年の水泳日数";
+"habit.stat_best_streak" = "最長連続";
+"habit.stat_year_volume" = "年間総距離";
+"habit.full_year_title" = "年間52週 アクティビティ";
+"habit.share_subtitle" = "今年 %1$d 日達成 • 最長 %2$d 週連続";

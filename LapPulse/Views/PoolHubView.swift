@@ -18,6 +18,7 @@ struct PoolHubView: View {
     let onSessionReviewed: () -> Void
 
     @State private var ringAnimated = false
+    @State private var showingSwolfExplainer = false
 
     private var monthlyProgress: Double {
         guard monthlyGoalMeters > 0 else { return 0 }
@@ -49,13 +50,20 @@ struct PoolHubView: View {
                         goalHeroCard
                             .poolScrollMotion()
 
+                        SwimHabitGridCard(
+                            sessions: sessions,
+                            records: records,
+                            unit: unit,
+                            weeklyGoalSessions: profileStore.weeklySessions,
+                            onQuickLogToday: onShowManualAdd,
+                            onSeeAllSwims: onSwitchToLog
+                        )
+                        .poolScrollMotion()
+
                         if let latest = latestSession {
                             latestSwimDebriefCard(session: latest)
                                 .poolScrollMotion()
                         }
-
-                        monthlyCalendarCard
-                            .poolScrollMotion()
 
                         monthlyBarTrendCard
                             .poolScrollMotion()
@@ -72,6 +80,12 @@ struct PoolHubView: View {
                 withAnimation(PoolMotion.gentle.delay(0.1)) {
                     ringAnimated = true
                 }
+            }
+            .sheet(isPresented: $showingSwolfExplainer) {
+                SwolfExplainerSheet(
+                    highlightSwolf: records.bestSwolfOverall.map { Double($0) },
+                    poolLengthMeters: profileStore.poolLengthMeters
+                )
             }
         }
         .background(Color.clear)
@@ -313,12 +327,27 @@ struct PoolHubView: View {
                             .background(Color.black.opacity(0.20), in: Capsule())
 
                             if let swolf = records.bestSwolfOverall {
-                                Label("SWOLF \(swolf)", systemImage: "bolt.fill")
-                                    .font(.caption.bold().monospacedDigit())
-                                    .foregroundStyle(.white)
+                                let swInfo = SwolfSummary.evaluate(swolf: Double(swolf), poolLengthMeters: profileStore.poolLengthMeters)
+                                Button {
+                                    PoolHaptics.impact(.light)
+                                    showingSwolfExplainer = true
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "arrow.down.circle.fill")
+                                            .font(.caption2.bold())
+                                            .foregroundStyle(PoolPalette.mintLane)
+                                        Text("SWOLF \(swolf) · \(swInfo.gradeLabel)")
+                                            .font(.caption.bold().monospacedDigit())
+                                            .foregroundStyle(.white)
+                                        Image(systemName: "questionmark.circle")
+                                            .font(.caption2)
+                                            .foregroundStyle(.white.opacity(0.65))
+                                    }
                                     .padding(.horizontal, 9)
                                     .padding(.vertical, 4)
-                                    .background(Color.black.opacity(0.20), in: Capsule())
+                                    .background(Color.black.opacity(0.24), in: Capsule())
+                                }
+                                .buttonStyle(BouncyButtonStyle(scale: 0.94))
                             }
                         }
                     }
@@ -450,8 +479,11 @@ struct PoolHubView: View {
                         color: PoolPalette.aquaGlow
                     )
                     miniMetric(
-                        label: "SWOLF",
-                        value: m.averageSwolf.map { String(format: "%.0f", $0) } ?? "—",
+                        label: NSLocalizedString("swolf.metric_label", comment: ""),
+                        value: m.averageSwolf.map {
+                            let s = SwolfSummary.evaluate(swolf: $0, poolLengthMeters: session.poolLengthMeters)
+                            return "\(s.rawValue) ↓ · \(s.gradeLabel)"
+                        } ?? "—",
                         color: PoolPalette.mintLane
                     )
                 }
