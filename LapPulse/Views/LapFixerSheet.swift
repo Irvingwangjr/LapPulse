@@ -1,0 +1,213 @@
+import SwiftData
+import SwiftUI
+
+/// 1-Tap Non-Destructive Post-Swim Lap, Stroke & Pool-Length Fixer (solves #1 Apple Watch swimming complaint!).
+struct LapFixerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Environment(SwimRepository.self) private var swimRepo
+
+    let session: SwimSession
+    let unit: SwimUnitSystem
+
+    @State private var poolLengthMeters: Double
+    @State private var editableLaps: [SwimLap]
+    @State private var notes: String
+    @State private var bulkStroke: SwimStrokeStyle = .freestyle
+
+    init(session: SwimSession, unit: SwimUnitSystem) {
+        self.session = session
+        self.unit = unit
+        _poolLengthMeters = State(initialValue: session.poolLengthMeters > 0 ? session.poolLengthMeters : 25.0)
+        _editableLaps = State(initialValue: session.laps)
+        _notes = State(initialValue: session.notes)
+    }
+
+    private var previewSession: SwimSession {
+        var copy = session
+        copy.poolLengthMeters = poolLengthMeters
+        copy.laps = editableLaps
+        copy.notes = notes
+        return copy
+    }
+
+    private var previewMetrics: SwimSessionMetrics {
+        SwimAnalyticsEngine.analyze(session: previewSession)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(NSLocalizedString("fixer.preview_section", comment: "")) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(NSLocalizedString("metric.distance", comment: ""))
+                                .font(.caption2).foregroundStyle(.secondary)
+                            Text(unit.formatDistance(previewMetrics.totalDistanceMeters))
+                                .font(.headline.bold().monospacedDigit())
+                                .foregroundStyle(PoolPalette.poolBlue)
+                        }
+                        Spacer()
+                        VStack(alignment: .center, spacing: 2) {
+                            Text(NSLocalizedString("metric.active_pace", comment: ""))
+                                .font(.caption2).foregroundStyle(.secondary)
+                            Text("\(SwimFormatters.formatPace(previewMetrics.activePacePer100(unit: unit)))\(unit.paceUnitLabel)")
+                                .font(.headline.bold().monospacedDigit())
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text("SWOLF")
+                                .font(.caption2).foregroundStyle(.secondary)
+                            Text(previewMetrics.averageSwolf.map { String(format: "%.0f", $0) } ?? "—")
+                                .font(.headline.bold().monospacedDigit())
+                                .foregroundStyle(PoolPalette.mintLane)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                if !session.isOpenWater {
+                    Section(NSLocalizedString("fixer.pool_section", comment: "")) {
+                        Picker(NSLocalizedString("manual.pool_length", comment: ""), selection: $poolLengthMeters) {
+                            Text("25 m").tag(25.0)
+                            Text("50 m").tag(50.0)
+                            Text("25 yd").tag(22.86)
+                            Text("33.3 m").tag(33.33)
+                        }
+                        .onChange(of: poolLengthMeters) { _, newLength in
+                            for idx in editableLaps.indices where !editableLaps[idx].isRest {
+                                editableLaps[idx].distanceMeters = newLength
+                                editableLaps[idx].isUserEdited = true
+                            }
+                        }
+
+                        HStack {
+                            Picker(NSLocalizedString("fixer.bulk_stroke", comment: ""), selection: $bulkStroke) {
+                                ForEach(SwimStrokeStyle.allCases) { s in
+                                    Text(s.localizedTitle).tag(s)
+                                }
+                            }
+                            Button(NSLocalizedString("fixer.apply_all", comment: "")) {
+                                for idx in editableLaps.indices where !editableLaps[idx].isRest {
+                                    editableLaps[idx].strokeStyle = bulkStroke
+                                    editableLaps[idx].isUserEdited = true
+                                }
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+
+                        Button {
+                            addMissedLap()
+                        } label: {
+                            Label(NSLocalizedString("fixer.add_missed_lap", comment: ""), systemImage: "plus.circle.fill")
+                                .foregroundStyle(PoolPalette.poolBlue)
+                        }
+                    }
+                }
+
+                Section(NSLocalizedString("fixer.laps_section", comment: "")) {
+                    ForEach($editableLaps) { $lap in
+                        if !lap.isRest {
+                            HStack(spacing: 10) {
+                                Text("#\(lap.index)")
+                                    .font(.caption.bold().monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 28, alignment: .leading)
+
+                                Picker("", selection: $lap.strokeStyle) {
+                                    ForEach(SwimStrokeStyle.allCases) { s in
+                                        Text(s.localizedTitle).tag(s)
+                                    }
+                                }
+                                .labelsHidden()
+                                .pickerStyle(.menu)
+
+                                Spacer()
+
+                                Text(SwimFormatters.formatLapTime(lap.durationSeconds))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+
+                                Button(role: .destructive) {
+                                    deleteLap(lap.id)
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .font(.caption)
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                        }
+                    }
+                }
+
+                Section(NSLocalizedString("fixer.notes_section", comment: "")) {
+                    TextField(NSLocalizedString("manual.notes_placeholder", comment: ""), text: $notes, axis: .vertical)
+                        .lineLimit(2...4)
+                }
+
+                if session.hasUserEdits {
+                    Section {
+                        Button(role: .destructive) {
+                            swimRepo.resetOverride(for: session.id, in: modelContext)
+                            dismiss()
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Text(NSLocalizedString("fixer.reset_original", comment: ""))
+                                Spacer()
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(NSLocalizedString("fixer.title", comment: ""))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(NSLocalizedString("action.cancel", comment: "")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(NSLocalizedString("action.save", comment: "")) {
+                        swimRepo.saveOverride(
+                            for: session,
+                            poolLengthMeters: poolLengthMeters,
+                            laps: editableLaps,
+                            notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
+                            in: modelContext
+                        )
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+
+    private func addMissedLap() {
+        let active = editableLaps.filter { !$0.isRest }
+        let avgDur = active.isEmpty ? 30.0 : active.reduce(0) { $0 + $1.durationSeconds } / Double(active.count)
+        let strokeVals = active.compactMap(\.strokeCount)
+        let avgStrokes = strokeVals.isEmpty ? nil : strokeVals.reduce(0, +) / strokeVals.count
+        let style = active.last?.strokeStyle ?? .freestyle
+        let newIndex = (editableLaps.map(\.index).max() ?? 0) + 1
+        editableLaps.append(SwimLap(
+            index: newIndex,
+            distanceMeters: poolLengthMeters,
+            durationSeconds: avgDur,
+            strokeCount: avgStrokes,
+            strokeStyle: style,
+            averageHeartRate: session.averageHeartRate,
+            isRest: false,
+            isUserEdited: true
+        ))
+    }
+
+    private func deleteLap(_ id: UUID) {
+        editableLaps.removeAll { $0.id == id }
+        var counter = 1
+        for i in editableLaps.indices where !editableLaps[i].isRest {
+            editableLaps[i].index = counter
+            counter += 1
+        }
+    }
+}

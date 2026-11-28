@@ -14,6 +14,11 @@ on:
         options:
           - beta
           - release
+      skip_upload:
+        description: "Verify Archive build only (skip TestFlight upload)"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build-and-upload:
@@ -48,11 +53,12 @@ jobs:
 
       - name: Lint localized strings before building
         run: |
-          for f in "${APP_NAME}"/Resources/*.lproj/Localizable.strings; do
+          for f in "${APP_NAME}"/Resources/*.lproj/*.strings; do
             plutil -lint "$f"
           done
 
       - name: Prepare App Store Connect API key
+        if: ${{ !inputs.skip_upload }}
         run: |
           KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
           printf "%s" "$ASC_KEY_CONTENT" | base64 --decode > "$KEY_PATH"
@@ -76,6 +82,7 @@ jobs:
             CODE_SIGN_IDENTITY=""
 
       - name: Cloud-Sign and Upload to App Store Connect / TestFlight
+        if: ${{ !inputs.skip_upload }}
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>

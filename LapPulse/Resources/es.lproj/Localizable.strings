@@ -1,32 +1,205 @@
-/* Home */
-"home.tagline" = "100 % privado en tu iPhone, sin crear cuentas";
+/* Tabs */
+"tab.hub" = "Resumen";
+"tab.log" = "Sesiones";
+"tab.records" = "PRs y CSS";
+"tab.settings" = "Ajustes";
 
-/* Actions */
+/* Actions & Filters */
 "action.cancel" = "Cancelar";
+"action.done" = "Listo";
 "action.retry" = "Reintentar";
+"action.save" = "Guardar";
+"filter.all" = "Todos";
+
+/* Units & Pool */
+"unit.metric" = "Métrico (m, /100m)";
+"unit.imperial" = "Imperial (yd, /100yd)";
+"pool.open_water" = "Aguas abiertas";
+
+/* Strokes */
+"stroke.freestyle" = "Crol";
+"stroke.breaststroke" = "Braza";
+"stroke.backstroke" = "Espalda";
+"stroke.butterfly" = "Mariposa";
+"stroke.kickboard" = "Tabla";
+"stroke.mixed" = "Estilos";
+
+/* Heart Rate Zones */
+"hr.zone_1" = "Suave";
+"hr.zone_2" = "Aeróbico";
+"hr.zone_3" = "Ritmo";
+"hr.zone_4" = "Umbral";
+"hr.zone_5" = "Máximo";
+
+/* Sources */
+"source.appleWatch" = "Apple Watch";
+"source.garminViaHealth" = "Garmin (Salud)";
+"source.healthKitOther" = "Salud de Apple";
+"source.manual" = "Manual";
+"source.sample" = "Demo";
+"health.unavailable" = "Salud de Apple no está disponible en este dispositivo — mostrando sesiones de ejemplo.";
+
+/* Metrics */
+"metric.distance" = "Distancia";
+"metric.active_pace" = "Ritmo activo";
+"metric.active_time" = "Tiempo nado";
+"metric.rest_time" = "Descanso";
+"metric.pace_short" = "Ritmo";
+
+/* Pool Hub */
+"hub.welcome_title" = "Domina cada largo";
+"hub.welcome_subtitle" = "Sigue usando la app nativa de Apple Watch. LapPulse analiza tu SWOLF, ritmo activo, récords y corrige largos mal medidos — 100 % privado.";
+"hub.connect_health" = "Sincronizar con Salud de Apple";
+"hub.try_demo" = "Explorar 6 sesiones de prueba";
+"hub.log_manual" = "O registrar una sesión manualmente";
+"hub.demo_banner" = "Mostrando datos de ejemplo realistas";
+"hub.sync_now" = "Sincronizar";
+"hub.monthly_distance" = "Este mes";
+"hub.week_streak" = "Racha %d sem.";
+"hub.weekly_goal_line" = "Esta semana: %1$@ / %2$@ (%3$d%%)";
+"hub.goal_short" = "Meta";
+"hub.latest_swim" = "Última sesión";
+"hub.swim_calendar" = "Calendario mensual";
+"hub.see_all_swims" = "Ver todo";
+"hub.recent_volume" = "Volumen reciente";
+
+/* Swim Log */
+"log.empty_filter" = "Aún no hay sesiones en este estilo.";
+"log.unlock_history_cta" = "Desbloquear las %d sesiones con Pro";
+
+/* Manual Log */
+"manual.title" = "Registrar natación";
+"manual.section_core" = "Detalles";
+"manual.date" = "Fecha";
+"manual.pool_length" = "Longitud de piscina";
+"manual.stroke" = "Estilo principal";
+"manual.section_time" = "Nado activo y descanso";
+"manual.active_min" = "Nado activo: %d min";
+"manual.active_sec" = "Segundos extra: %d seg";
+"manual.rest_min" = "Descanso: %d min";
+"manual.section_optional" = "Datos opcionales";
+"manual.strokes_per_lap" = "Brazadas / largo";
+"manual.avg_hr" = "Pulso medio";
+"manual.notes_placeholder" = "Sensaciones, técnica, notas de piscina…";
+
+/* Session Detail */
+"detail.edited_badge" = "Editado";
+"detail.coach_debrief" = "Análisis local";
+"detail.fix_laps_cta" = "Corregir largos";
+"detail.lap_chart_title" = "Telemetría por largo";
+"detail.no_swolf_data" = "Esta sesión no incluye conteo de brazadas (habitual en aguas abiertas).";
+"detail.stroke_breakdown" = "Desglose por estilo";
+"detail.lap_count" = "%d largos";
+"detail.hr_zones" = "Zonas de frecuencia cardíaca";
+"detail.lap_splits" = "Parciales por largo";
+
+/* SWOLF Grades & Explainer */
+"swolf.grade_elite" = "Muy eficiente";
+"swolf.grade_smooth" = "Fluido";
+"swolf.grade_steady" = "Constante";
+"swolf.grade_building" = "En progreso";
+"swolf.explain_title" = "¿Qué es el SWOLF?";
+"swolf.explain_formula" = "SWOLF = Tiempo del largo (seg) + Brazadas";
+"swolf.explain_body" = "Un SWOLF más bajo indica mayor eficiencia: avanzas más rápido con menos brazadas. Bajar 2–3 puntos en un mes es una gran mejora.";
+"swolf.explain_apple_watch" = "Tip Apple Watch: En crol y espalda, el reloj cuenta 1 ciclo completo (ambos brazos) como 1 brazada. Compáralo siempre con tu propio historial en la misma piscina.";
+
+/* Coach Insights */
+"insight.negative_split_title" = "¡Gran Negative Split!";
+"insight.negative_split_body" = "Tu segunda mitad fue %.1f%% más rápida que la primera — control impecable.";
+"insight.even_pace_title" = "Ritmo súper constante";
+"insight.even_pace_body" = "La segunda mitad varió menos de %.1f%% respecto al inicio — gran resistencia.";
+"insight.fade_title" = "Ligera caída al final";
+"insight.fade_body" = "La segunda mitad bajó %.1f%%. Prueba salir 2–3 s más suave cada 100 para cerrar fuerte.";
+"insight.swolf_drift_title" = "Desgaste técnico al final";
+"insight.swolf_drift_body" = "El SWOLF subió +%.1f en el último cuarto — alarga el deslizamiento cuando aparezca la fatiga.";
+"insight.swolf_warm_title" = "Eficiencia en ascenso";
+"insight.swolf_warm_body" = "Tu SWOLF mejoró %.1f en el tramo final al encontrar tu mejor ritmo.";
+"insight.swolf_improved_title" = "Mejor eficiencia de brazada";
+"insight.swolf_improved_body" = "Tu SWOLF medio bajó de %1$.1f a %2$.1f frente a sesiones previas — ¡progreso real!";
+"insight.rest_ratio_title" = "Ritmo real sin descansos";
+"insight.rest_ratio_body" = "Nado activo: %1$.0f%% del total (%2$@ de descanso excluidos de tu ritmo).";
+"insight.solid_session_title" = "Buena sesión registrada";
+"insight.solid_session_body" = "Guardada en privado en tu iPhone. Suma sesiones para desbloquear tu curva de progreso.";
+
+/* Lap Fixer */
+"fixer.title" = "Corregir largos y estilos";
+"fixer.preview_section" = "Recálculo en tiempo real";
+"fixer.pool_section" = "Corrección rápida";
+"fixer.bulk_stroke" = "Cambiar todos a";
+"fixer.apply_all" = "Aplicar";
+"fixer.add_missed_lap" = "Añadir largo faltante (+1)";
+"fixer.laps_section" = "Largos individuales (cambia estilo o borra fantasma)";
+"fixer.notes_section" = "Notas de la sesión";
+"fixer.reset_original" = "Restaurar datos originales de Salud";
+
+/* PRs, Trends & CSS */
+"pr.wall_title" = "Marcas Personales (PRs)";
+"pr.fastest_100" = "Ritmo más rápido";
+"pr.best_swolf" = "Mejor SWOLF";
+"pr.longest_swim" = "Sesión más larga";
+"pr.fastest_lap" = "Largo más rápido";
+"pr.landmark_title" = "Reto Canal de la Mancha";
+"pr.landmark_desc" = "%1$@ nadados este año (%2$d largos olímpicos de 50m) rumbo a los 33,8 km.";
+"trends.swolf_title" = "Tendencia de SWOLF";
+"trends.need_more_swims" = "Registra al menos 2 sesiones de piscina con brazadas para ver tu curva SWOLF.";
+"trends.unlock_pro" = "Desbloquear tendencias Pro";
+"css.title" = "Calculadora CSS (Velocidad Crítica)";
+"css.subtitle" = "Ingresa tus marcas de 400 y 200 para calcular tu umbral aeróbico CSS y zonas de ritmo.";
+"css.threshold_label" = "Tu umbral CSS";
+"css.zone_easy" = "Suave / Recuperación";
+"css.zone_threshold" = "Umbral CSS";
+"css.zone_sprint" = "Sprint / VO2";
+
+/* Share Card */
+"share.card_title" = "Tarjeta de natación";
+"share.rhythm_strip" = "RITMO POR LARGO";
+"share.channel_progress" = "Canal %.1f%%";
+"share.watermark" = "Analizado en privado con LapPulse";
+"share.cta" = "Compartir tarjeta";
 
 /* Paywall */
-"paywall.upgrade_cta" = "Pasar a Pro";
 "paywall.title" = "LapPulse Pro";
-"paywall.subtitle" = "Todas las funciones ya están activas. Con Pro disfrutas de acceso ilimitado.";
+"paywall.subtitle" = "Sin suscripciones caras ni anuncios. Desbloquea historial ilimitado, curvas SWOLF y récords en tu iPhone.";
+"paywall.feat_history" = "Historial ilimitado de Apple Watch y Salud";
+"paywall.feat_trends" = "Curvas de evolución de SWOLF y ritmo activo";
+"paywall.feat_prs" = "Marcas personales por estilo y exportación CSV";
+"paywall.feat_privacy" = "100 % privado en tu iPhone, sin cuentas ni anuncios";
 "paywall.load_failed" = "No se pudieron cargar los planes. Revisa tu conexión e inténtalo de nuevo.";
 "paywall.best_value" = "MEJOR OPCIÓN";
-"paywall.yearly_desc" = "Pago anual • Ahorra más del 40 %";
+"paywall.yearly_desc" = "Pago anual • Mucho más accesible que apps gigantes";
 "paywall.monthly_desc" = "Pago mensual flexible";
+"paywall.lifetime_badge" = "PAGO ÚNICO";
+"paywall.lifetime_desc" = "Paga una sola vez • Sin suscripción, tuyo para siempre";
+"paywall.unlock_lifetime" = "Desbloquear Pro de por vida";
 "paywall.free_trial_then" = "Prueba gratis %1$@, luego %2$@/año";
 "paywall.trial_days" = "%d días";
 "paywall.trial_months" = "%d meses";
 "paywall.trial_years" = "%d años";
 "paywall.continue" = "Continuar";
 "paywall.restore" = "Restaurar compras";
-"paywall.restore_none" = "No se encontró ninguna suscripción Pro activa en esta Cuenta de Apple.";
-"paywall.legal_disclosure" = "El pago se cargará a tu Cuenta de Apple al confirmar la compra. La suscripción se renueva automáticamente salvo que se desactive al menos 24 horas antes del fin del período actual. Puedes gestionarla o cancelarla en cualquier momento en los Ajustes de tu Cuenta de Apple.";
+"paywall.restore_none" = "No se encontró ninguna compra Pro activa en esta Cuenta de Apple.";
+"paywall.legal_disclosure" = "El pago se cargará a tu Cuenta de Apple al confirmar la compra. La suscripción se renueva automáticamente salvo que se desactive al menos 24 horas antes del fin del período actual. Puedes gestionarla en los Ajustes de tu Cuenta de Apple.";
+"paywall.legal_lifetime" = "Compra única sin renovación automática. El pago se realiza una sola vez en tu Cuenta de Apple para acceso permanente a LapPulse Pro.";
 "store.pending" = "Compra pendiente de aprobación.";
 
 /* Settings */
+"settings.pro_active" = "LapPulse Pro activo";
+"settings.pro_lifetime_active" = "LapPulse Pro de por vida";
+"settings.pro_badge_active" = "Activo";
+"settings.pro_badge_lifetime" = "De por vida";
+"settings.manage_subscription" = "Gestionar suscripción";
+"settings.upgrade_pro" = "Pasar a LapPulse Pro";
+"settings.pro_subtitle" = "Historial ilimitado, curvas SWOLF y exportación CSV";
+"settings.data_source" = "Apple Watch y Salud";
+"settings.demo_mode" = "Mostrar sesiones de ejemplo (Demo)";
+"settings.preferences" = "Preferencias de piscina";
+"settings.unit_system" = "Unidades de distancia";
+"settings.weekly_goal" = "Meta semanal";
+"settings.monthly_goal" = "Meta mensual";
+"settings.export_section" = "Exportar";
+"settings.export_csv" = "Exportar sesiones a CSV";
+"settings.legal" = "Legal y soporte";
 "settings.privacy" = "Política de privacidad";
 "settings.terms" = "Términos de servicio";
-"paywall.lifetime_badge" = "PAGO ÚNICO";
-"paywall.lifetime_desc" = "Paga una sola vez • Sin suscripción, tuyo para siempre";
-"paywall.unlock_lifetime" = "Desbloquear Pro de por vida";
-"paywall.legal_lifetime" = "Compra única sin renovación automática. El pago se realiza una sola vez en tu Cuenta de Apple para acceso permanente.";
+"settings.support" = "Soporte";
+"settings.privacy_footer" = "Todos tus datos de natación de Salud de Apple permanecen 100 % en tu iPhone. LapPulse no recopila datos personales ni de salud.";

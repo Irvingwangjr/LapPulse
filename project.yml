@@ -28,8 +28,14 @@ targets:
       - path: LapPulse
         excludes:
           - Info.plist
+          - LapPulse.entitlements
+          - Resources/LapPulse.storekit
     info:
       path: LapPulse/Info.plist
+    entitlements:
+      path: LapPulse/LapPulse.entitlements
+      properties:
+        com.apple.developer.healthkit: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: "com.irvingwangjr.lappulse"
@@ -37,3 +43,4 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: "LapPulse/Info.plist"
+        CODE_SIGN_ENTITLEMENTS: "LapPulse/LapPulse.entitlements"

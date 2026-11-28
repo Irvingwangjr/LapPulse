@@ -1,32 +1,205 @@
-/* Home */
-"home.tagline" = "100% on-device, zero accounts";
+/* Tabs */
+"tab.hub" = "Pool Hub";
+"tab.log" = "Swims";
+"tab.records" = "PRs & CSS";
+"tab.settings" = "Settings";
 
-/* Actions */
+/* Actions & Filters */
 "action.cancel" = "Cancel";
+"action.done" = "Done";
 "action.retry" = "Retry";
+"action.save" = "Save";
+"filter.all" = "All";
+
+/* Units & Pool */
+"unit.metric" = "Metric (m, /100m)";
+"unit.imperial" = "Imperial (yd, /100yd)";
+"pool.open_water" = "Open Water";
+
+/* Strokes */
+"stroke.freestyle" = "Freestyle";
+"stroke.breaststroke" = "Breaststroke";
+"stroke.backstroke" = "Backstroke";
+"stroke.butterfly" = "Butterfly";
+"stroke.kickboard" = "Kickboard";
+"stroke.mixed" = "Mixed";
+
+/* Heart Rate Zones */
+"hr.zone_1" = "Recovery";
+"hr.zone_2" = "Aerobic";
+"hr.zone_3" = "Tempo";
+"hr.zone_4" = "Threshold";
+"hr.zone_5" = "Peak";
+
+/* Sources */
+"source.appleWatch" = "Apple Watch";
+"source.garminViaHealth" = "Garmin (Health)";
+"source.healthKitOther" = "Apple Health";
+"source.manual" = "Manual Log";
+"source.sample" = "Sample Pool";
+"health.unavailable" = "Apple Health is unavailable on this device — showing realistic sample swims.";
+
+/* Metrics */
+"metric.distance" = "Distance";
+"metric.active_pace" = "Active Pace";
+"metric.active_time" = "Swim Time";
+"metric.rest_time" = "Rest Time";
+"metric.pace_short" = "Pace";
+
+/* Pool Hub */
+"hub.welcome_title" = "Master Every Lap";
+"hub.welcome_subtitle" = "Keep using Apple Watch's rock-solid Workout app. LapPulse analyzes SWOLF, active pace, PRs & fixes miscounted laps — 100% on-device.";
+"hub.connect_health" = "Sync Apple Health Swims";
+"hub.try_demo" = "Explore 6 Sample Swims";
+"hub.log_manual" = "Or log a swim manually";
+"hub.demo_banner" = "Viewing realistic sample pool data";
+"hub.sync_now" = "Sync Watch";
+"hub.monthly_distance" = "This Month";
+"hub.week_streak" = "%dw streak";
+"hub.weekly_goal_line" = "This week: %1$@ / %2$@ (%3$d%%)";
+"hub.goal_short" = "Goal";
+"hub.latest_swim" = "Latest Swim Debrief";
+"hub.swim_calendar" = "Monthly Swim Calendar";
+"hub.see_all_swims" = "See All";
+"hub.recent_volume" = "Recent Swim Volume";
+
+/* Swim Log */
+"log.empty_filter" = "No swims recorded for this stroke yet.";
+"log.unlock_history_cta" = "Unlock All %d Swims with Pro";
+
+/* Manual Log */
+"manual.title" = "Log Swim";
+"manual.section_core" = "Workout Details";
+"manual.date" = "Date";
+"manual.pool_length" = "Pool Length";
+"manual.stroke" = "Primary Stroke";
+"manual.section_time" = "Active Swim vs Rest";
+"manual.active_min" = "Active Swim: %d min";
+"manual.active_sec" = "Extra Seconds: %d sec";
+"manual.rest_min" = "Rest Time: %d min";
+"manual.section_optional" = "Optional Metrics";
+"manual.strokes_per_lap" = "Avg Strokes / Lap";
+"manual.avg_hr" = "Avg Heart Rate";
+"manual.notes_placeholder" = "Pool notes, drills, how the water felt...";
+
+/* Session Detail */
+"detail.edited_badge" = "Lap Fixed";
+"detail.coach_debrief" = "On-Device Coach Debrief";
+"detail.fix_laps_cta" = "Fix Laps";
+"detail.lap_chart_title" = "Per-Lap Telemetry";
+"detail.no_swolf_data" = "Stroke count was not recorded for this session (common in open water).";
+"detail.stroke_breakdown" = "Stroke Breakdown";
+"detail.lap_count" = "%d laps";
+"detail.hr_zones" = "Heart Rate Zones";
+"detail.lap_splits" = "Lap Splits";
+
+/* SWOLF Grades & Explainer */
+"swolf.grade_elite" = "Crisp & Fast";
+"swolf.grade_smooth" = "Smooth Glide";
+"swolf.grade_steady" = "Steady Rhythm";
+"swolf.grade_building" = "Building Form";
+"swolf.explain_title" = "What is SWOLF?";
+"swolf.explain_formula" = "SWOLF = Lap Time (sec) + Strokes per Lap";
+"swolf.explain_body" = "Lower SWOLF means higher swimming efficiency — covering each pool length faster with fewer strokes. A drop of 2–3 points over a month is huge progress.";
+"swolf.explain_apple_watch" = "Apple Watch Tip: Watch counts 1 freestyle/backstroke cycle (both arms) as 1 stroke. Always compare SWOLF against your own past baseline in the same pool length, not strangers' devices.";
+
+/* Coach Insights */
+"insight.negative_split_title" = "Strong Negative Split!";
+"insight.negative_split_body" = "Your second half was %.1f%% faster than your opening half — textbook pacing control.";
+"insight.even_pace_title" = "Rock-Solid Even Pacing";
+"insight.even_pace_body" = "Second half stayed within %.1f%% of your opening pace with steady endurance.";
+"insight.fade_title" = "Late-Session Pace Fade";
+"insight.fade_body" = "Second half slowed by %.1f%%. Try starting 2–3s easier per 100 to hold form late.";
+"insight.swolf_drift_title" = "Form Drift Under Fatigue";
+"insight.swolf_drift_body" = "Late-session SWOLF rose by +%.1f — focus on a longer catch and glide in the final quarter.";
+"insight.swolf_warm_title" = "Efficiency Locked In";
+"insight.swolf_warm_body" = "Your SWOLF improved by %.1f in the final quarter as your stroke found its groove.";
+"insight.swolf_improved_title" = "Cleaner Stroke Efficiency";
+"insight.swolf_improved_body" = "Average SWOLF dropped from %1$.1f to %2$.1f vs recent swims — measurable technique progress!";
+"insight.rest_ratio_title" = "Clean Active-Only Pace";
+"insight.rest_ratio_body" = "Active swimming made up %1$.0f%% of pool time (rest %2$@ excluded from pace).";
+"insight.solid_session_title" = "Solid Pool Session";
+"insight.solid_session_body" = "Consistent swim logged cleanly on-device. Keep stacking laps to unlock trend curves.";
+
+/* Lap Fixer */
+"fixer.title" = "Fix Laps & Strokes";
+"fixer.preview_section" = "Live Recalculated Telemetry";
+"fixer.pool_section" = "Quick Bulk Corrections";
+"fixer.bulk_stroke" = "Set All Laps To";
+"fixer.apply_all" = "Apply";
+"fixer.add_missed_lap" = "Add Missed Lap (+1 Length)";
+"fixer.laps_section" = "Individual Laps (Tap Stroke or Delete Phantom)";
+"fixer.notes_section" = "Session Notes";
+"fixer.reset_original" = "Reset to Original Apple Health Data";
+
+/* PRs, Trends & CSS */
+"pr.wall_title" = "Personal Records (PRs)";
+"pr.fastest_100" = "Fastest Pace";
+"pr.best_swolf" = "Best SWOLF";
+"pr.longest_swim" = "Longest Swim";
+"pr.fastest_lap" = "Fastest Lap";
+"pr.landmark_title" = "English Channel Challenge";
+"pr.landmark_desc" = "%1$@ swum this year (%2$d Olympic 50m lengths) toward the 33.8 km English Channel.";
+"trends.swolf_title" = "SWOLF Efficiency Trend";
+"trends.need_more_swims" = "Log at least 2 pool swims with stroke data to unlock your SWOLF curve.";
+"trends.unlock_pro" = "Unlock Full Trends with Pro";
+"css.title" = "CSS Pace Zone Calculator";
+"css.subtitle" = "Enter your recent 400 and 200 time-trial marks to compute Critical Swim Speed (aerobic threshold) training zones.";
+"css.threshold_label" = "Your CSS Threshold";
+"css.zone_easy" = "Easy / Recovery";
+"css.zone_threshold" = "CSS Threshold";
+"css.zone_sprint" = "VO2 / Sprint";
+
+/* Share Card */
+"share.card_title" = "Swim Session Card";
+"share.rhythm_strip" = "LAP PACE RHYTHM";
+"share.channel_progress" = "Channel %.1f%%";
+"share.watermark" = "Analyzed privately on-device with LapPulse";
+"share.cta" = "Share Swim Card";
 
 /* Paywall */
-"paywall.upgrade_cta" = "Upgrade to Pro";
 "paywall.title" = "LapPulse Pro";
-"paywall.subtitle" = "Every feature is unlocked. Upgrade to Pro for unlimited access.";
-"paywall.load_failed" = "Unable to load subscription options. Please check your connection and retry.";
+"paywall.subtitle" = "No $180/yr bloated coaching sub. Unlock unlimited swim history, SWOLF trends & PRs privately on-device.";
+"paywall.feat_history" = "Unlimited Apple Watch & HealthKit swim history";
+"paywall.feat_trends" = "Long-term SWOLF & pace progression charts";
+"paywall.feat_prs" = "Full per-stroke PR wall & CSV data export";
+"paywall.feat_privacy" = "100% on-device privacy — zero ads, zero accounts";
+"paywall.load_failed" = "Unable to load plans. Please check your connection and retry.";
 "paywall.best_value" = "BEST VALUE";
-"paywall.yearly_desc" = "Billed annually • Save over 40%";
+"paywall.yearly_desc" = "Billed annually • 9× less than bloated swim apps";
 "paywall.monthly_desc" = "Flexible monthly billing";
+"paywall.lifetime_badge" = "ONE-TIME";
+"paywall.lifetime_desc" = "Pay once • No recurring sub, yours forever";
+"paywall.unlock_lifetime" = "Unlock Lifetime Pro";
 "paywall.free_trial_then" = "%1$@ free trial, then %2$@/yr";
 "paywall.trial_days" = "%d-day";
 "paywall.trial_months" = "%d-month";
 "paywall.trial_years" = "%d-year";
 "paywall.continue" = "Continue";
 "paywall.restore" = "Restore Purchases";
-"paywall.restore_none" = "No active Pro subscription found for this Apple Account.";
-"paywall.legal_disclosure" = "Payment will be charged to your Apple Account at confirmation of purchase. Subscription automatically renews unless auto-renew is turned off at least 24 hours before the end of the current period. You can manage or cancel anytime in your Apple Account Settings.";
+"paywall.restore_none" = "No active Pro purchase found for this Apple Account.";
+"paywall.legal_disclosure" = "Payment will be charged to your Apple Account at confirmation of purchase. Subscription automatically renews unless auto-renew is turned off at least 24 hours before the end of the current period. Manage anytime in Apple Account Settings.";
+"paywall.legal_lifetime" = "One-time purchase with no recurring billing. Payment is charged once to your Apple Account for permanent LapPulse Pro access.";
 "store.pending" = "Purchase is pending approval.";
 
 /* Settings */
+"settings.pro_active" = "LapPulse Pro Unlocked";
+"settings.pro_lifetime_active" = "LapPulse Pro Lifetime";
+"settings.pro_badge_active" = "Active";
+"settings.pro_badge_lifetime" = "Lifetime";
+"settings.manage_subscription" = "Manage Subscription";
+"settings.upgrade_pro" = "Upgrade to LapPulse Pro";
+"settings.pro_subtitle" = "Unlimited swim history, SWOLF curves & CSV export";
+"settings.data_source" = "Apple Watch & Health Data";
+"settings.demo_mode" = "Show Sample Swims (Demo Mode)";
+"settings.preferences" = "Pool Preferences";
+"settings.unit_system" = "Distance Units";
+"settings.weekly_goal" = "Weekly Goal";
+"settings.monthly_goal" = "Monthly Goal";
+"settings.export_section" = "Export";
+"settings.export_csv" = "Export Swims to CSV";
+"settings.legal" = "Legal & Support";
 "settings.privacy" = "Privacy Policy";
 "settings.terms" = "Terms of Service";
-"paywall.lifetime_badge" = "ONE-TIME";
-"paywall.lifetime_desc" = "Pay once • No recurring sub, yours forever";
-"paywall.unlock_lifetime" = "Unlock Lifetime Pro";
-"paywall.legal_lifetime" = "One-time purchase with no recurring billing. Payment is charged once to your Apple Account for permanent Pro access.";
+"settings.support" = "Support";
+"settings.privacy_footer" = "All Apple Health swimming data stays 100% locally on your iPhone. LapPulse collects zero personal or health data.";

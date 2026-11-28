@@ -1,32 +1,205 @@
-/* Home */
-"home.tagline" = "纯本地零上传，免注册即开即用";
+/* Tabs */
+"tab.hub" = "泳池总览";
+"tab.log" = "游泳记录";
+"tab.records" = "PR 与 CSS";
+"tab.settings" = "设置";
 
-/* Actions */
+/* Actions & Filters */
 "action.cancel" = "取消";
+"action.done" = "完成";
 "action.retry" = "重试";
+"action.save" = "保存";
+"filter.all" = "全部";
+
+/* Units & Pool */
+"unit.metric" = "公制（米 / 100m）";
+"unit.imperial" = "英制（码 / 100yd）";
+"pool.open_water" = "公开水域";
+
+/* Strokes */
+"stroke.freestyle" = "自由泳";
+"stroke.breaststroke" = "蛙泳";
+"stroke.backstroke" = "仰泳";
+"stroke.butterfly" = "蝶泳";
+"stroke.kickboard" = "打腿板";
+"stroke.mixed" = "混合泳";
+
+/* Heart Rate Zones */
+"hr.zone_1" = "轻松恢复";
+"hr.zone_2" = "有氧燃脂";
+"hr.zone_3" = "节奏耐力";
+"hr.zone_4" = "乳酸阈值";
+"hr.zone_5" = "极限冲刺";
+
+/* Sources */
+"source.appleWatch" = "Apple Watch";
+"source.garminViaHealth" = "佳明（Apple 健康）";
+"source.healthKitOther" = "Apple 健康";
+"source.manual" = "手动记录";
+"source.sample" = "示例泳池数据";
+"health.unavailable" = "当前设备暂不支持 Apple 健康，已自动加载 6 场真实示例泳池数据。";
+
+/* Metrics */
+"metric.distance" = "总游距";
+"metric.active_pace" = "纯游配速";
+"metric.active_time" = "纯游时长";
+"metric.rest_time" = "池边休息";
+"metric.pace_short" = "配速";
+
+/* Pool Hub */
+"hub.welcome_title" = "每一趟进步，清晰可见";
+"hub.welcome_subtitle" = "继续用稳如泰山的苹果原生手表记录！上岸秒看 SWOLF、纯游配速、PR 奖牌墙，还能一键修正手表漏趟与泳姿误判。";
+"hub.connect_health" = "同步 Apple 健康游泳记录";
+"hub.try_demo" = "先体验 6 场真实示例数据";
+"hub.log_manual" = "或手动记录一场游泳";
+"hub.demo_banner" = "当前为真实参数示例泳池数据";
+"hub.sync_now" = "同步手表";
+"hub.monthly_distance" = "本月累计游距";
+"hub.week_streak" = "连续 %d 周";
+"hub.weekly_goal_line" = "本周进度：%1$@ / %2$@（%3$d%%）";
+"hub.goal_short" = "月目标";
+"hub.latest_swim" = "最近一场速报";
+"hub.swim_calendar" = "本月泳池打卡日历";
+"hub.see_all_swims" = "查看全部";
+"hub.recent_volume" = "近期单次游距趋势";
+
+/* Swim Log */
+"log.empty_filter" = "该泳姿下暂时还没有游泳记录。";
+"log.unlock_history_cta" = "升级 Pro 查看全部 %d 场完整历史";
+
+/* Manual Log */
+"manual.title" = "手动记一场";
+"manual.section_core" = "基础信息";
+"manual.date" = "下水时间";
+"manual.pool_length" = "泳池长度";
+"manual.stroke" = "主泳姿";
+"manual.section_time" = "纯游时长与池边休息";
+"manual.active_min" = "纯游分钟：%d 分";
+"manual.active_sec" = "纯游秒数：%d 秒";
+"manual.rest_min" = "休息时长：%d 分";
+"manual.section_optional" = "可选数据";
+"manual.strokes_per_lap" = "平均每趟划水数";
+"manual.avg_hr" = "平均心率";
+"manual.notes_placeholder" = "水感状态、练习内容、泳池备注…";
+
+/* Session Detail */
+"detail.edited_badge" = "已修正";
+"detail.coach_debrief" = "本机人话复盘";
+"detail.fix_laps_cta" = "错趟修正";
+"detail.lap_chart_title" = "每趟遥测曲线";
+"detail.no_swolf_data" = "本场训练未记录划水次数（常见于公开水域或部分外部手表同步）。";
+"detail.stroke_breakdown" = "四泳姿拆解";
+"detail.lap_count" = "共 %d 趟";
+"detail.hr_zones" = "心率五区间";
+"detail.lap_splits" = "单趟明细";
+
+/* SWOLF Grades & Explainer */
+"swolf.grade_elite" = "高效流畅";
+"swolf.grade_smooth" = "省力顺滑";
+"swolf.grade_steady" = "节奏稳健";
+"swolf.grade_building" = "打磨水感";
+"swolf.explain_title" = "什么是 SWOLF？";
+"swolf.explain_formula" = "SWOLF = 单趟用时（秒）+ 单趟划水次数";
+"swolf.explain_body" = "SWOLF 越低代表游泳效率越高——划得越少、游得越快。一个月内把自己的 SWOLF 降下 2–3 分就是非常扎实的进步。";
+"swolf.explain_apple_watch" = "Apple Watch 小贴士：手表统计自由泳/仰泳时，左右双臂各划一次记为 1 个完整周期。看 SWOLF 务必和自己同池长的历史基线比，不要和别人的不同设备硬比。";
+
+/* Coach Insights */
+"insight.negative_split_title" = "后程加速（Negative Split）！";
+"insight.negative_split_body" = "后半程配速比前半程快了 %.1f%%，体能分配堪称教科书级。";
+"insight.even_pace_title" = "配速稳如节拍器";
+"insight.even_pace_body" = "后半程配速波动控制在 %.1f%% 以内，耐力输出非常稳定。";
+"insight.fade_title" = "后半程配速略有衰减";
+"insight.fade_body" = "后半程慢了 %.1f%%，下次前 200 米可以每百米放慢 2–3 秒蓄力。";
+"insight.swolf_drift_title" = "疲劳期划水效率下滑";
+"insight.swolf_drift_body" = "最后四分之一趟 SWOLF 上升了 +%.1f，累的时候注意拉长滑行与抱水。";
+"insight.swolf_warm_title" = "越游越顺，水感锁定";
+"insight.swolf_warm_body" = "后程 SWOLF 反降了 %.1f，热身充分后动作效率明显更高！";
+"insight.swolf_improved_title" = "划水效率显著提升";
+"insight.swolf_improved_body" = "平均 SWOLF 从近期的 %1$.1f 降至 %2$.1f，技术进步肉眼可见！";
+"insight.rest_ratio_title" = "纯净泳动配速已剔除休息";
+"insight.rest_ratio_body" = "纯游时间占比 %1$.0f%%，已自动剔除 %2$@ 池边休息，不拉低你的真实配速。";
+"insight.solid_session_title" = "扎实完成一练";
+"insight.solid_session_body" = "本次记录已纯本地入库，多游几场即可解锁专属 SWOLF 进步曲线。";
+
+/* Lap Fixer */
+"fixer.title" = "错趟与泳姿修正";
+"fixer.preview_section" = "修正后实时重算结果";
+"fixer.pool_section" = "快捷批量修正";
+"fixer.bulk_stroke" = "全部趟统一改为";
+"fixer.apply_all" = "一键应用";
+"fixer.add_missed_lap" = "补加漏计的一趟（+1 趟）";
+"fixer.laps_section" = "逐趟微调（点泳姿改判 / 点垃圾桶删幽灵趟）";
+"fixer.notes_section" = "训练备注";
+"fixer.reset_original" = "还原 Apple 健康原始数据";
+
+/* PRs, Trends & CSS */
+"pr.wall_title" = "个人最好成绩（PR 荣誉墙）";
+"pr.fastest_100" = "最快百米配速";
+"pr.best_swolf" = "最佳 SWOLF";
+"pr.longest_swim" = "单次最长距离";
+"pr.fastest_lap" = "最快单趟";
+"pr.landmark_title" = "横渡英吉利海峡年度挑战";
+"pr.landmark_desc" = "今年已累计游了 %1$@（相当于 %2$d 个 50m 标准泳池），向 33.8 km 英吉利海峡迈进！";
+"trends.swolf_title" = "SWOLF 效率进步曲线";
+"trends.need_more_swims" = "至少有 2 场带划水数据的泳池训练后，将自动绘制 SWOLF 曲线。";
+"trends.unlock_pro" = "解锁 Pro 长期趋势曲线";
+"css.title" = "CSS 临界泳速区间计算器";
+"css.subtitle" = "输入近期 400 与 200 全力测试用时，自动换算你的有氧阈值配速（CSS）与训练区间。";
+"css.threshold_label" = "你的 CSS 阈值配速";
+"css.zone_easy" = "轻松有氧恢复区";
+"css.zone_threshold" = "CSS 阈值耐力区";
+"css.zone_sprint" = "冲刺 / VO2 爆发区";
+
+/* Share Card */
+"share.card_title" = "泳池战报卡片";
+"share.rhythm_strip" = "单趟配速节奏条";
+"share.channel_progress" = "英吉利海峡 %.1f%%";
+"share.watermark" = "由 LapPulse 纯本地隐私分析";
+"share.cta" = "分享 / 保存泳池战报";
 
 /* Paywall */
-"paywall.upgrade_cta" = "升级 Pro";
 "paywall.title" = "LapPulse Pro";
-"paywall.subtitle" = "全部完整功能已开放，升级 Pro 解锁无限制使用。";
-"paywall.load_failed" = "暂时无法加载订阅方案，请检查网络后重试。";
+"paywall.subtitle" = "拒绝千元天价年费与广告。纯本地解锁无限游泳历史、长期 SWOLF 曲线与全套 PR 荣誉墙。";
+"paywall.feat_history" = "无限查看 Apple Watch 与健康全量历史记录";
+"paywall.feat_trends" = "长期 SWOLF 与配速进步可视化曲线";
+"paywall.feat_prs" = "全泳姿 PR 荣誉墙与完整 CSV 导出";
+"paywall.feat_privacy" = "100% 端侧隐私、零广告、零账号登录";
+"paywall.load_failed" = "暂时无法加载方案，请检查网络后重试。";
 "paywall.best_value" = "最超值";
-"paywall.yearly_desc" = "按年计费 • 相比月付省超 40%";
+"paywall.yearly_desc" = "按年计费 • 仅为天价大厂泳件 1/9 价格";
 "paywall.monthly_desc" = "按月灵活订阅";
+"paywall.lifetime_badge" = "终身买断";
+"paywall.lifetime_desc" = "一次付费 • 告别订阅焦虑，永久解锁";
+"paywall.unlock_lifetime" = "解锁终身买断 Pro";
 "paywall.free_trial_then" = "先免费试用 %1$@，之后 %2$@/年";
 "paywall.trial_days" = "%d 天";
 "paywall.trial_months" = "%d 个月";
 "paywall.trial_years" = "%d 年";
 "paywall.continue" = "继续";
 "paywall.restore" = "恢复购买";
-"paywall.restore_none" = "当前 Apple 账户下未找到生效中的 Pro 订阅。";
-"paywall.legal_disclosure" = "确认购买后费用将从您的 Apple 账户扣除。除非在当前订阅期结束前至少 24 小时关闭自动续订，否则订阅将自动续期。您可随时在系统「设置」中管理或取消订阅。";
+"paywall.restore_none" = "当前 Apple 账户下未找到生效中的 Pro 购买记录。";
+"paywall.legal_disclosure" = "确认购买后费用将从您的 Apple 账户扣除。除非在当前订阅期结束前至少 24 小时关闭自动续订，否则订阅将自动续期。您可随时在系统「设置」中管理或取消。";
+"paywall.legal_lifetime" = "本项为一次性买断制购买，确认后仅从您的 Apple 账户扣款一次，无自动续费，永久有效。";
 "store.pending" = "购买正在等待确认。";
 
 /* Settings */
+"settings.pro_active" = "LapPulse Pro 已解锁";
+"settings.pro_lifetime_active" = "LapPulse Pro 终身版";
+"settings.pro_badge_active" = "生效中";
+"settings.pro_badge_lifetime" = "终身版";
+"settings.manage_subscription" = "管理订阅";
+"settings.upgrade_pro" = "升级 LapPulse Pro";
+"settings.pro_subtitle" = "无限历史分析、SWOLF 曲线与 CSV 导出";
+"settings.data_source" = "Apple Watch 与健康数据";
+"settings.demo_mode" = "展示示例泳池数据（演示模式）";
+"settings.preferences" = "泳池偏好设置";
+"settings.unit_system" = "距离单位";
+"settings.weekly_goal" = "每周游距目标";
+"settings.monthly_goal" = "每月游距目标";
+"settings.export_section" = "数据导出";
+"settings.export_csv" = "导出游泳记录 CSV";
+"settings.legal" = "法律与支持";
 "settings.privacy" = "隐私政策";
 "settings.terms" = "服务条款";
-"paywall.lifetime_badge" = "终身买断";
-"paywall.lifetime_desc" = "一次付费 • 告别订阅焦虑，永久解锁";
-"paywall.unlock_lifetime" = "解锁终身买断 Pro";
-"paywall.legal_lifetime" = "本项为一次性买断制购买，确认后仅从您的 Apple 账户扣款一次，无自动续费，永久有效。";
+"settings.support" = "联系支持";
+"settings.privacy_footer" = "所有 Apple 健康游泳数据 100% 仅保存在你的 iPhone 本地，LapPulse 绝不上传或收集任何个人健康数据。";

@@ -1,18 +1,176 @@
-/* Home */
-"home.tagline" = "アカウント登録不要・完全オフラインでスッキリ管理";
+/* Tabs */
+"tab.hub" = "プール概要";
+"tab.log" = "水泳ログ";
+"tab.records" = "自己ベスト";
+"tab.settings" = "設定";
 
-/* Actions */
+/* Actions & Filters */
 "action.cancel" = "キャンセル";
+"action.done" = "完了";
 "action.retry" = "再試行";
+"action.save" = "保存";
+"filter.all" = "すべて";
+
+/* Units & Pool */
+"unit.metric" = "メートル (m / 100m)";
+"unit.imperial" = "ヤード (yd / 100yd)";
+"pool.open_water" = "オープンウォーター";
+
+/* Strokes */
+"stroke.freestyle" = "クロール";
+"stroke.breaststroke" = "平泳ぎ";
+"stroke.backstroke" = "背泳ぎ";
+"stroke.butterfly" = "バタフライ";
+"stroke.kickboard" = "キック板";
+"stroke.mixed" = "個人メドレー";
+
+/* Heart Rate Zones */
+"hr.zone_1" = "リカバリー";
+"hr.zone_2" = "有酸素";
+"hr.zone_3" = "テンポ";
+"hr.zone_4" = "閾値";
+"hr.zone_5" = "最大負荷";
+
+/* Sources */
+"source.appleWatch" = "Apple Watch";
+"source.garminViaHealth" = "Garmin (ヘルスケア)";
+"source.healthKitOther" = "ヘルスケア";
+"source.manual" = "手動ログ";
+"source.sample" = "サンプルデータ";
+"health.unavailable" = "この端末ではヘルスケアが利用できないため、リアルなサンプル水泳データを表示しています。";
+
+/* Metrics */
+"metric.distance" = "距離";
+"metric.active_pace" = "実泳ペース";
+"metric.active_time" = "実泳時間";
+"metric.rest_time" = "休憩時間";
+"metric.pace_short" = "ペース";
+
+/* Pool Hub */
+"hub.welcome_title" = "1ラップごとに、泳ぎを見える化";
+"hub.welcome_subtitle" = "安定感抜群のApple Watch純正ワークアウトのまま！SWOLF・実泳ペース・自己ベストを自動分析し、泳法誤認識やラップ数のズレも1タップ修正。";
+"hub.connect_health" = "ヘルスケアから水泳記録を同期";
+"hub.try_demo" = "サンプル6本で今すぐ体験";
+"hub.log_manual" = "または手動で水泳を記録";
+"hub.demo_banner" = "リアルなサンプル水泳データを表示中";
+"hub.sync_now" = "Watch同期";
+"hub.monthly_distance" = "今月の累計距離";
+"hub.week_streak" = "%d週連続";
+"hub.weekly_goal_line" = "今週：%1$@ / %2$@（%3$d%%）";
+"hub.goal_short" = "目標";
+"hub.latest_swim" = "直近スイムの振り返り";
+"hub.swim_calendar" = "月間スイムカレンダー";
+"hub.see_all_swims" = "すべて見る";
+"hub.recent_volume" = "直近の泳距離グラフ";
+
+/* Swim Log */
+"log.empty_filter" = "この泳法の記録はまだありません。";
+"log.unlock_history_cta" = "Pro で全 %d 件の履歴をすべて見る";
+
+/* Manual Log */
+"manual.title" = "水泳を手動記録";
+"manual.section_core" = "トレーニング詳細";
+"manual.date" = "日時";
+"manual.pool_length" = "プール長";
+"manual.stroke" = "メイン泳法";
+"manual.section_time" = "実泳タイムと休憩";
+"manual.active_min" = "実泳（分）：%d 分";
+"manual.active_sec" = "実泳（秒）：%d 秒";
+"manual.rest_min" = "休憩時間：%d 分";
+"manual.section_optional" = "オプション指標";
+"manual.strokes_per_lap" = "平均ストローク / ラップ";
+"manual.avg_hr" = "平均心拍数";
+"manual.notes_placeholder" = "水感メモ、練習メニューなど…";
+
+/* Session Detail */
+"detail.edited_badge" = "ラップ修正済";
+"detail.coach_debrief" = "オフライン・コーチ分析";
+"detail.fix_laps_cta" = "ラップ修正";
+"detail.lap_chart_title" = "ラップ別グラフ";
+"detail.no_swolf_data" = "この記録にはストローク数が含まれていません（オープンウォーター等）。";
+"detail.stroke_breakdown" = "泳法別データ";
+"detail.lap_count" = "%d ラップ";
+"detail.hr_zones" = "心拍ゾーン";
+"detail.lap_splits" = "ラップタイム一覧";
+
+/* SWOLF Grades & Explainer */
+"swolf.grade_elite" = "キレ抜群";
+"swolf.grade_smooth" = "伸びやか効率";
+"swolf.grade_steady" = "安定リズム";
+"swolf.grade_building" = "フォーム習得中";
+"swolf.explain_title" = "SWOLF（スウォルフ）とは？";
+"swolf.explain_formula" = "SWOLF = 1ラップの秒数 + ストローク数";
+"swolf.explain_body" = "数値が小さいほど「少ないかき数で速く泳げている」効率の良さを表します。1ヶ月で2〜3下がれば確かな上達です。";
+"swolf.explain_apple_watch" = "Apple Watch豆知識：クロール・背泳ぎは両腕1サイクル＝1ストロークで計測されます。他人ではなく「同じプールでの自分の過去数値」と比べるのがコツです。";
+
+/* Coach Insights */
+"insight.negative_split_title" = "見事なネガティブスプリット！";
+"insight.negative_split_body" = "後半が前半より %.1f%% ペースアップ。理想的なスタミナ配分です。";
+"insight.even_pace_title" = "メトロノーム級の安定ペース";
+"insight.even_pace_body" = "後半のブレを %.1f%% 以内に抑え、美しいイーブンペースをキープしました。";
+"insight.fade_title" = "後半のペースダウン傾向";
+"insight.fade_body" = "後半 %.1f%% 減速しました。序盤100mあたり2〜3秒ゆとりを持つと終盤も伸びます。";
+"insight.swolf_drift_title" = "終盤のフォーム乱れに注意";
+"insight.swolf_drift_body" = "終盤でSWOLFが +%.1f 上昇。疲れた時こそキャッチとグライドを長めに意識しましょう。";
+"insight.swolf_warm_title" = "終盤ほど伸びやかな泳ぎに";
+"insight.swolf_warm_body" = "終盤でSWOLFが %.1f 改善！体が温まって理想のストロークが噛み合いました。";
+"insight.swolf_improved_title" = "ストローク効率がしっかり向上";
+"insight.swolf_improved_body" = "平均SWOLFが直近 %1$.1f → %2$.1f に改善。キャッチの効率が上がっています！";
+"insight.rest_ratio_title" = "休憩除外のリアル実泳ペース";
+"insight.rest_ratio_body" = "実泳割合 %1$.0f%%（休憩 %2$@ を除外して正確な100mペースを算出済み）。";
+"insight.solid_session_title" = "ナイススイム！";
+"insight.solid_session_body" = "端末内にスッキリ記録しました。回数を重ねるとSWOLF推移グラフが描かれます。";
+
+/* Lap Fixer */
+"fixer.title" = "ラップ・泳法を修正";
+"fixer.preview_section" = "修正後のリアルタイム再計算";
+"fixer.pool_section" = "まとめて簡単修正";
+"fixer.bulk_stroke" = "全ラップの泳法を統一";
+"fixer.apply_all" = "一括適用";
+"fixer.add_missed_lap" = "抜けラップを追加 (+1本)";
+"fixer.laps_section" = "ラップ個別修正（泳法変更・誤計測削除）";
+"fixer.notes_section" = "トレーニングメモ";
+"fixer.reset_original" = "ヘルスケアの元データに戻す";
+
+/* PRs, Trends & CSS */
+"pr.wall_title" = "自己ベスト（PR）メダル";
+"pr.fastest_100" = "最速100mペース";
+"pr.best_swolf" = "ベストSWOLF";
+"pr.longest_swim" = "最長スイム";
+"pr.fastest_lap" = "最速ラップ";
+"pr.landmark_title" = "ドーバー海峡横断チャレンジ";
+"pr.landmark_desc" = "今年の累計 %1$@（50mプール %2$d 本分）— 33.8km のドーバー海峡に挑戦中！";
+"trends.swolf_title" = "SWOLF 効率の推移";
+"trends.need_more_swims" = "ストローク記録のあるプール水泳が2回以上になると推移グラフが表示されます。";
+"trends.unlock_pro" = "Pro で推移グラフを解除";
+"css.title" = "CSS（臨界泳速）ゾーン計算";
+"css.subtitle" = "直近の400と200のタイムから有酸素閾値（CSS）と練習ペース帯を自動算出します。";
+"css.threshold_label" = "あなたの CSS ペース";
+"css.zone_easy" = "イージー・回復";
+"css.zone_threshold" = "CSS 閾値ゾーン";
+"css.zone_sprint" = "スプリント / VO2";
+
+/* Share Card */
+"share.card_title" = "スイム記録カード";
+"share.rhythm_strip" = "ラップペースのリズム";
+"share.channel_progress" = "海峡横断 %.1f%%";
+"share.watermark" = "LapPulse で完全オフライン分析中";
+"share.cta" = "記録カードをシェア・保存";
 
 /* Paywall */
-"paywall.upgrade_cta" = "Pro にアップグレード";
 "paywall.title" = "LapPulse Pro";
-"paywall.subtitle" = "すべての機能はすでに開放済みです。Pro で登録数の上限を解除して無制限に使えます。";
+"paywall.subtitle" = "高額サブスクも広告もゼロ。無制限の履歴・SWOLF推移・自己ベスト分析をスッキリ開放。";
+"paywall.feat_history" = "Apple Watch・ヘルスケアの全水泳履歴を無制限表示";
+"paywall.feat_trends" = "SWOLF＆ペースの長期成長グラフ";
+"paywall.feat_prs" = "泳法別ベスト記録＆CSVエクスポート";
+"paywall.feat_privacy" = "100%端末内処理・広告ゼロ・アカウント登録不要";
 "paywall.load_failed" = "プランを読み込めませんでした。通信環境をご確認のうえ再試行してください。";
 "paywall.best_value" = "一番お得";
-"paywall.yearly_desc" = "年額プラン • 月額より40%以上お得";
+"paywall.yearly_desc" = "年額プラン • 大手水泳アプリの約1/9の価格";
 "paywall.monthly_desc" = "いつでも解約できる月額プラン";
+"paywall.lifetime_badge" = "買い切り";
+"paywall.lifetime_desc" = "1回きりの買い切り • サブスク不要でずっと使える";
+"paywall.unlock_lifetime" = "買い切りで Pro を解除";
 "paywall.free_trial_then" = "%1$@無料トライアル後、年額 %2$@";
 "paywall.trial_days" = "%d日間";
 "paywall.trial_months" = "%dヶ月間";
@@ -21,12 +179,27 @@
 "paywall.restore" = "購入を復元";
 "paywall.restore_none" = "この Apple Account で有効な Pro プランは見つかりませんでした。";
 "paywall.legal_disclosure" = "購入確定時にお使いの Apple Account に課金されます。現在の契約期間が終了する24時間前までに自動更新をオフにしない限り、契約は自動更新されます。購入後は iPhone の「設定」からいつでも管理・解約できます。";
+"paywall.legal_lifetime" = "1回限りの買い切り購入です。購入確定時にお使いの Apple Account に課金され、自動更新や追加課金は一切ありません。";
 "store.pending" = "購入の承認待ちです。";
 
 /* Settings */
+"settings.pro_active" = "LapPulse Pro 利用中";
+"settings.pro_lifetime_active" = "LapPulse Pro（買い切り版）";
+"settings.pro_badge_active" = "有効";
+"settings.pro_badge_lifetime" = "買い切り";
+"settings.manage_subscription" = "サブスクリプションを管理";
+"settings.upgrade_pro" = "LapPulse Pro にアップグレード";
+"settings.pro_subtitle" = "全履歴分析・SWOLF推移・CSV書き出し";
+"settings.data_source" = "Apple Watch・ヘルスケア連携";
+"settings.demo_mode" = "サンプル水泳データを表示（デモ）";
+"settings.preferences" = "プール設定";
+"settings.unit_system" = "距離の単位";
+"settings.weekly_goal" = "週間目標距離";
+"settings.monthly_goal" = "月間目標距離";
+"settings.export_section" = "エクスポート";
+"settings.export_csv" = "水泳ログを CSV 書き出し";
+"settings.legal" = "サポート・規約";
 "settings.privacy" = "プライバシーポリシー";
 "settings.terms" = "利用規約";
-"paywall.lifetime_badge" = "買い切り";
-"paywall.lifetime_desc" = "1回きりの買い切り • サブスク不要でずっと使える";
-"paywall.unlock_lifetime" = "買い切りで Pro を解除";
-"paywall.legal_lifetime" = "1回限りの買い切り購入です。購入確定時にお使いの Apple Account に課金され、自動更新や追加課金は一切ありません。";
+"settings.support" = "サポート";
+"settings.privacy_footer" = "ヘルスケアの水泳データは100%お使いのiPhone内にのみ保存されます。外部送信や個人情報の収集は一切行いません。";

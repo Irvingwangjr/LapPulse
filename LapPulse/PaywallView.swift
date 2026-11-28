@@ -1,7 +1,6 @@
 import StoreKit
 import SwiftUI
 
-/// Battle-tested StoreKit 2 Paywall with crash-proof trial period formatting across all locales.
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(StoreManager.self) private var storeManager
@@ -22,118 +21,177 @@ struct PaywallView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    VStack(spacing: 8) {
-                        Image(systemName: "crown.fill")
-                            .font(.system(size: 40))
-                            .foregroundStyle(.orange)
-                        Text(NSLocalizedString("paywall.title", comment: ""))
-                            .font(.title.bold())
-                        Text(NSLocalizedString("paywall.subtitle", comment: ""))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
+            ZStack {
+                PoolBackdrop()
 
-                    if storeManager.isLoadingProducts {
-                        ProgressView().padding()
-                    } else if storeManager.products.isEmpty {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
                         VStack(spacing: 10) {
-                            Text(NSLocalizedString("paywall.load_failed", comment: ""))
+                            ZStack {
+                                Circle()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [PoolPalette.poolBlue, PoolPalette.aquaGlow],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 72, height: 72)
+                                Image(systemName: "figure.pool.swim")
+                                    .font(.system(size: 32, weight: .bold))
+                                    .foregroundStyle(.white)
+                            }
+                            Text(NSLocalizedString("paywall.title", comment: ""))
+                                .font(.title.bold())
+                            Text(NSLocalizedString("paywall.subtitle", comment: ""))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
-                            Button(NSLocalizedString("action.retry", comment: "")) {
-                                Task { await storeManager.loadProducts() }
-                            }
-                            .buttonStyle(.bordered)
                         }
-                    } else {
-                        if let yearly = storeManager.yearlyProduct {
-                            planRow(
-                                product: yearly,
-                                badge: NSLocalizedString("paywall.best_value", comment: ""),
-                                subtitle: trialSubtitle(for: yearly) ?? NSLocalizedString("paywall.yearly_desc", comment: "")
-                            )
-                        }
-                        if let lifetime = storeManager.lifetimeProduct {
-                            planRow(
-                                product: lifetime,
-                                badge: NSLocalizedString("paywall.lifetime_badge", comment: ""),
-                                subtitle: NSLocalizedString("paywall.lifetime_desc", comment: "")
-                            )
-                        }
-                        if let monthly = storeManager.monthlyProduct {
-                            planRow(
-                                product: monthly,
-                                badge: nil,
-                                subtitle: NSLocalizedString("paywall.monthly_desc", comment: "")
-                            )
-                        }
-                    }
 
-                    if let msg = storeManager.errorMessage ?? statusBanner {
-                        Text(msg)
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                            .multilineTextAlignment(.center)
-                    }
+                        VStack(alignment: .leading, spacing: 12) {
+                            proFeatureRow(icon: "infinity", title: NSLocalizedString("paywall.feat_history", comment: ""))
+                            proFeatureRow(icon: "chart.xyaxis.line", title: NSLocalizedString("paywall.feat_trends", comment: ""))
+                            proFeatureRow(icon: "trophy.fill", title: NSLocalizedString("paywall.feat_prs", comment: ""))
+                            proFeatureRow(icon: "lock.shield.fill", title: NSLocalizedString("paywall.feat_privacy", comment: ""))
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .poolCard()
 
-                    Button {
-                        guard let product = selectedProduct else { return }
-                        Task {
-                            if await storeManager.purchase(product) {
-                                dismiss()
+                        if storeManager.isLoadingProducts {
+                            ProgressView().padding()
+                        } else if storeManager.products.isEmpty {
+                            VStack(spacing: 10) {
+                                Text(NSLocalizedString("paywall.load_failed", comment: ""))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                Button(NSLocalizedString("action.retry", comment: "")) {
+                                    Task { await storeManager.loadProducts() }
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                            .poolCard()
+                        } else {
+                            VStack(spacing: 10) {
+                                if let yearly = storeManager.yearlyProduct {
+                                    planRow(
+                                        product: yearly,
+                                        badge: NSLocalizedString("paywall.best_value", comment: ""),
+                                        subtitle: trialSubtitle(for: yearly) ?? NSLocalizedString("paywall.yearly_desc", comment: "")
+                                    )
+                                }
+                                if let lifetime = storeManager.lifetimeProduct {
+                                    planRow(
+                                        product: lifetime,
+                                        badge: NSLocalizedString("paywall.lifetime_badge", comment: ""),
+                                        subtitle: NSLocalizedString("paywall.lifetime_desc", comment: "")
+                                    )
+                                }
+                                if let monthly = storeManager.monthlyProduct {
+                                    planRow(
+                                        product: monthly,
+                                        badge: nil,
+                                        subtitle: NSLocalizedString("paywall.monthly_desc", comment: "")
+                                    )
+                                }
                             }
                         }
-                    } label: {
-                        Text(
-                            isLifetimeSelected
-                                ? NSLocalizedString("paywall.unlock_lifetime", comment: "")
-                                : NSLocalizedString("paywall.continue", comment: "")
-                        )
-                            .font(.headline)
+
+                        if let msg = storeManager.errorMessage ?? statusBanner {
+                            Text(msg)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                                .multilineTextAlignment(.center)
+                        }
+
+                        Button {
+                            guard let product = selectedProduct else { return }
+                            Task {
+                                if await storeManager.purchase(product) {
+                                    dismiss()
+                                }
+                            }
+                        } label: {
+                            HStack {
+                                if storeManager.isPurchasing {
+                                    ProgressView().tint(.white)
+                                } else {
+                                    Text(
+                                        isLifetimeSelected
+                                            ? NSLocalizedString("paywall.unlock_lifetime", comment: "")
+                                            : NSLocalizedString("paywall.continue", comment: "")
+                                    )
+                                    .font(.headline.bold())
+                                    .foregroundStyle(.white)
+                                }
+                            }
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(selectedProduct == nil || storeManager.isPurchasing)
+                            .padding(.vertical, 15)
+                            .background(
+                                LinearGradient(
+                                    colors: [PoolPalette.poolBlue, PoolPalette.aquaGlow],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ),
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            )
+                        }
+                        .disabled(selectedProduct == nil || storeManager.isPurchasing)
 
-                    Button(NSLocalizedString("paywall.restore", comment: "")) {
-                        Task {
-                            if await storeManager.restorePurchases() {
-                                dismiss()
-                            } else {
-                                statusBanner = NSLocalizedString("paywall.restore_none", comment: "")
+                        Button(NSLocalizedString("paywall.restore", comment: "")) {
+                            Task {
+                                if await storeManager.restorePurchases() {
+                                    dismiss()
+                                } else {
+                                    statusBanner = NSLocalizedString("paywall.restore_none", comment: "")
+                                }
                             }
                         }
-                    }
-                    .font(.subheadline)
+                        .font(.subheadline.weight(.semibold))
 
-                    VStack(spacing: 8) {
-                        Text(
-                            isLifetimeSelected
-                                ? NSLocalizedString("paywall.legal_lifetime", comment: "")
-                                : NSLocalizedString("paywall.legal_disclosure", comment: "")
-                        )
+                        VStack(spacing: 8) {
+                            Text(
+                                isLifetimeSelected
+                                    ? NSLocalizedString("paywall.legal_lifetime", comment: "")
+                                    : NSLocalizedString("paywall.legal_disclosure", comment: "")
+                            )
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
-                        HStack(spacing: 14) {
-                            Link(NSLocalizedString("settings.terms", comment: ""), destination: AppConfig.termsOfServiceURL)
-                            Link(NSLocalizedString("settings.privacy", comment: ""), destination: AppConfig.privacyPolicyURL)
+
+                            HStack(spacing: 14) {
+                                Link(NSLocalizedString("settings.terms", comment: ""), destination: AppConfig.termsOfServiceURL)
+                                Text("•").foregroundStyle(.tertiary)
+                                Link(NSLocalizedString("settings.privacy", comment: ""), destination: AppConfig.privacyPolicyURL)
+                            }
+                            .font(.caption)
                         }
-                        .font(.caption)
                     }
+                    .padding(20)
                 }
-                .padding(20)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(NSLocalizedString("action.cancel", comment: "")) { dismiss() }
                 }
             }
+            .task {
+                if storeManager.products.isEmpty {
+                    await storeManager.loadProducts()
+                }
+            }
+        }
+    }
+
+    private func proFeatureRow(icon: String, title: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.subheadline.bold())
+                .foregroundStyle(PoolPalette.poolBlue)
+                .frame(width: 24)
+            Text(title)
+                .font(.subheadline.weight(.medium))
         }
     }
 
@@ -149,9 +207,9 @@ struct PaywallView: View {
                         if let badge {
                             Text(badge)
                                 .font(.caption2.bold())
-                                .padding(.horizontal, 6)
+                                .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
-                                .background(Color.orange, in: Capsule())
+                                .background(PoolPalette.poolBlue, in: Capsule())
                                 .foregroundStyle(.white)
                         }
                     }
@@ -160,19 +218,17 @@ struct PaywallView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(product.displayPrice).font(.title3.bold())
+                Text(product.displayPrice).font(.title3.bold().monospacedDigit())
             }
-            .padding(14)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+            .poolCard(cornerRadius: 16, padding: 14)
             .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(isSelected ? PoolPalette.poolBlue : Color.clear, lineWidth: 2)
             )
         }
         .buttonStyle(.plain)
     }
 
-    /// Always formats numeric period value into a String BEFORE passing to %1$@ (prevents EXC_BAD_ACCESS).
     private func trialSubtitle(for product: Product) -> String? {
         guard let offer = product.subscription?.introductoryOffer,
               offer.paymentMode == .freeTrial else {

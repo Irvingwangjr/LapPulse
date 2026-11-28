@@ -1,0 +1,87 @@
+{
+  "identifier" : "F1A2B3C4",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "29.99",
+      "familyShareable" : false,
+      "internalID" : "20000003",
+      "localizations" : [
+        {
+          "description" : "Pay once to unlock unlimited swim history, PR wall, SWOLF trends & CSS forever.",
+          "displayName" : "Pro Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.irvingwangjr.lappulse.pro.lifetime",
+      "referenceName" : "Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA"
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "B2C3D4E5",
+      "localizations" : [
+        {
+          "description" : "Unlock unlimited swim analytics, SWOLF trends, PR medal wall, and CSV export.",
+          "displayName" : "LapPulse Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "name" : "LapPulse Pro",
+      "subscriptions" : [
+        {
+          "displayPrice" : "2.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "20000001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Full swim history & SWOLF analytics, billed monthly.",
+              "displayName" : "Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.irvingwangjr.lappulse.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pro Monthly",
+          "subscriptionGroupID" : "B2C3D4E5",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "displayPrice" : "19.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "20000002",
+          "introductoryOffer" : {
+            "internalID" : "30000001",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "Best value. 7-day free trial, then billed yearly.",
+              "displayName" : "Pro Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.irvingwangjr.lappulse.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Pro Yearly",
+          "subscriptionGroupID" : "B2C3D4E5",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
