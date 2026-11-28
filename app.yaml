@@ -7,7 +7,7 @@ app:
   slug: "lappulse"
   bundle_id: "com.irvingwangjr.lappulse"
   sku: "lappulse-ios-001"
-  asc_app_id: ""
+  asc_app_id: "6840357950"
   version: "1.0.0"
   ios_deployment_target: "17.0"
   github_owner: "Irvingwangjr"

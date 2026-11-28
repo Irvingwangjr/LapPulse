@@ -30,8 +30,6 @@ targets:
           - Info.plist
           - LapPulse.entitlements
           - Resources/LapPulse.storekit
-    info:
-      path: LapPulse/Info.plist
     entitlements:
       path: LapPulse/LapPulse.entitlements
       properties:
