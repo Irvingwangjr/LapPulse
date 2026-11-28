@@ -48,7 +48,7 @@
 
 /* Pool Hub */
 "hub.welcome_title" = "Master Every Lap";
-"hub.welcome_subtitle" = "Keep using Apple Watch's rock-solid Workout app. LapPulse analyzes SWOLF, active pace, PRs & fixes miscounted laps — 100% on-device.";
+"hub.welcome_subtitle" = "Sync your Apple Watch or Garmin swims to see true active pace, stroke splits, SWOLF efficiency & personal records.";
 "hub.connect_health" = "Sync Apple Health Swims";
 "hub.try_demo" = "Explore 6 Sample Swims";
 "hub.log_manual" = "Or log a swim manually";
@@ -159,14 +159,14 @@
 
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
-"paywall.subtitle" = "No $180/yr bloated coaching sub. Unlock unlimited swim history, SWOLF trends & PRs privately on-device.";
+"paywall.subtitle" = "Unlock your complete swimming journey — unlimited swim history, long-term efficiency curves, per-stroke PRs & CSV export.";
 "paywall.feat_history" = "Unlimited Apple Watch & HealthKit swim history";
 "paywall.feat_trends" = "Long-term SWOLF & pace progression charts";
 "paywall.feat_prs" = "Full per-stroke PR wall & CSV data export";
-"paywall.feat_privacy" = "100% on-device privacy — zero ads, zero accounts";
+"paywall.feat_privacy" = "Complete personal analytics, built exclusively for swimmers";
 "paywall.load_failed" = "Unable to load plans. Please check your connection and retry.";
 "paywall.best_value" = "BEST VALUE";
-"paywall.yearly_desc" = "Billed annually • 9× less than bloated swim apps";
+"paywall.yearly_desc" = "Billed annually • Best value for year-round swimmers";
 "paywall.monthly_desc" = "Flexible monthly billing";
 "paywall.lifetime_badge" = "ONE-TIME";
 "paywall.lifetime_desc" = "Pay once • No recurring sub, yours forever";
@@ -211,9 +211,9 @@
 "settings.replay_onboarding" = "Edit Profile & Replay Setup";
 
 "profile.device.apple_watch" = "Apple Watch";
-"profile.device.apple_watch_sub" = "Use Apple's rock-solid native Workout app — zero crashes.";
+"profile.device.apple_watch_sub" = "Swim freely with your Apple Watch — every lap syncs effortlessly.";
 "profile.device.garmin" = "Garmin Watch";
-"profile.device.garmin_sub" = "Auto-imports swims synced from Garmin Connect to Apple Health.";
+"profile.device.garmin_sub" = "Automatically imports Garmin swims via Apple Health.";
 "profile.device.manual" = "Pool Clock / Manual";
 "profile.device.manual_sub" = "Log distance, active time & rest cleanly without a watch.";
 "profile.device.other" = "COROS, Suunto & Others";
@@ -238,16 +238,16 @@
 "profile.level.competitive_hint" = "< 1:30 /100";
 
 /* Kinetic Splash & Cal AI Onboarding */
-"onboarding.kinetic_1" = "Zero watch crashes.";
-"onboarding.kinetic_2" = "Fix miscounted laps.";
-"onboarding.kinetic_3" = "Master your SWOLF.";
-"onboarding.kinetic_4" = "Every lap counts.";
+"onboarding.kinetic_1" = "Every stroke, measured.";
+"onboarding.kinetic_2" = "See your true pace.";
+"onboarding.kinetic_3" = "All 4 strokes, unlocked.";
+"onboarding.kinetic_4" = "Faster, next lap.";
 "onboarding.skip" = "Skip";
-"onboarding.tagline" = "SWIM TELEMETRY • ON-DEVICE";
-"onboarding.welcome_sub" = "Keep swimming with native Apple Watch or Garmin. LapPulse turns every workout into active pace, SWOLF efficiency & PRs — 100% private.";
+"onboarding.tagline" = "LAP TELEMETRY";
+"onboarding.welcome_sub" = "Precision swim analytics for Apple Watch and Garmin. Decode active pace, stroke efficiency, and personal milestones in stunning clarity.";
 "onboarding.chip_private" = "100% Offline";
 "onboarding.start_cta" = "Build My Swim Blueprint";
-"onboarding.duration_hint" = "Takes 25 seconds • Zero account required";
+"onboarding.duration_hint" = "25 seconds to calibrate your personal swim blueprint";
 "onboarding.step_device_title" = "How do you track swims?";
 "onboarding.step_device_sub" = "LapPulse works seamlessly with native workouts and manual logs.";
 "onboarding.step_goal_title" = "What's your main swim goal?";
@@ -276,7 +276,7 @@
 "onboarding.target_pace" = "Target Pace";
 "onboarding.target_swolf" = "Target SWOLF";
 "onboarding.est_burn" = "Est. Burn / Swim";
-"onboarding.health_privacy_note" = "Read-only Apple Health sync runs 100% locally on your iPhone. Zero servers, zero tracking, zero watch app crashes.";
+"onboarding.health_privacy_note" = "Connect Apple Health to instantly light up your swim grid, active pace splits, and personal records.";
 
 
 /* HabitKit Swim Check-In Grid & Plain-Language SWOLF Clarity */
@@ -303,3 +303,29 @@
 "habit.stat_year_volume" = "Year Volume";
 "habit.full_year_title" = "52-Week Pool Activity";
 "habit.share_subtitle" = "%1$d swim days logged • %2$dw best streak";
+
+/* Apple Keynote Splash Chips, Multi-Stroke Sets, RPE & Gear */
+"onboarding.chip_pace" = "Active Pace";
+"onboarding.chip_strokes" = "4-Stroke Splits";
+"onboarding.chip_prs" = "Swim Grid & PRs";
+"manual.total_preview" = "Workout Preview";
+"manual.preset_mix400" = "200 Free + 200 Breast";
+"manual.preset_im400" = "4×100 Medley (IM)";
+"manual.preset_free1000" = "1000 Freestyle";
+"manual.preset_combo1000" = "200 Br + 600 Fr + 200 Bk";
+"manual.sets_title" = "Stroke Sets";
+"manual.sets_count" = "%d sets";
+"manual.add_set" = "Add Another Stroke Set";
+"rpe.section_title" = "Water Feel & Effort (RPE)";
+"rpe.level_1" = "Easy Recovery";
+"rpe.level_2" = "Smooth Aerobic";
+"rpe.level_3" = "Steady Tempo";
+"rpe.level_4" = "Hard Push";
+"rpe.level_5" = "All-Out Max";
+"gear.section_title" = "Swim Gear";
+"gear.kickboard" = "Kickboard";
+"gear.paddles" = "Paddles";
+"gear.fins" = "Fins";
+"gear.pull_buoy" = "Pull Buoy";
+"gear.snorkel" = "Snorkel";
+"gear.wetsuit" = "Wetsuit";

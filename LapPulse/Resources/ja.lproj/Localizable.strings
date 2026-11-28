@@ -48,7 +48,7 @@
 
 /* Pool Hub */
 "hub.welcome_title" = "1ラップごとに、泳ぎを見える化";
-"hub.welcome_subtitle" = "安定感抜群のApple Watch純正ワークアウトのまま！SWOLF・実泳ペース・自己ベストを自動分析し、泳法誤認識やラップ数のズレも1タップ修正。";
+"hub.welcome_subtitle" = "Apple WatchやGarminの水泳記録から、実泳ペース・4泳法分析・SWOLF効率・自己ベストを美しく可視化。";
 "hub.connect_health" = "ヘルスケアから水泳記録を同期";
 "hub.try_demo" = "サンプル6本で今すぐ体験";
 "hub.log_manual" = "または手動で水泳を記録";
@@ -159,14 +159,14 @@
 
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
-"paywall.subtitle" = "高額サブスクも広告もゼロ。無制限の履歴・SWOLF推移・自己ベスト分析をスッキリ開放。";
+"paywall.subtitle" = "すべてのスイム履歴、長期SWOLF推移、泳法別ベスト記録、CSV書き出しをフル解放。";
 "paywall.feat_history" = "Apple Watch・ヘルスケアの全水泳履歴を無制限表示";
 "paywall.feat_trends" = "SWOLF＆ペースの長期成長グラフ";
 "paywall.feat_prs" = "泳法別ベスト記録＆CSVエクスポート";
-"paywall.feat_privacy" = "100%端末内処理・広告ゼロ・アカウント登録不要";
+"paywall.feat_privacy" = "スイマーのために研ぎ澄まされた、ノイズのない体験";
 "paywall.load_failed" = "プランを読み込めませんでした。通信環境をご確認のうえ再試行してください。";
 "paywall.best_value" = "一番お得";
-"paywall.yearly_desc" = "年額プラン • 大手水泳アプリの約1/9の価格";
+"paywall.yearly_desc" = "年額プラン • 一年を通じたスイム習慣に最適";
 "paywall.monthly_desc" = "いつでも解約できる月額プラン";
 "paywall.lifetime_badge" = "買い切り";
 "paywall.lifetime_desc" = "1回きりの買い切り • サブスク不要でずっと使える";
@@ -211,9 +211,9 @@
 "settings.replay_onboarding" = "プロフィール編集・初期設定を再表示";
 
 "profile.device.apple_watch" = "Apple Watch";
-"profile.device.apple_watch_sub" = "安定した純正ワークアウトのまま記録。アプリ落ちゼロ。";
+"profile.device.apple_watch_sub" = "Apple Watchで泳ぐだけ。上がるだけで全ラップを自動同期。";
 "profile.device.garmin" = "Garmin ウォッチ";
-"profile.device.garmin_sub" = "Garmin Connect経由でヘルスケアに同期された記録を自動解析。";
+"profile.device.garmin_sub" = "Garminの記録もAppleヘルスケア経由でシームレスに連携。";
 "profile.device.manual" = "プール時計・手入力";
 "profile.device.manual_sub" = "ウォッチなしでも距離・実泳タイム・休憩をスッキリ記録。";
 "profile.device.other" = "COROS・Suunto など";
@@ -238,16 +238,16 @@
 "profile.level.competitive_hint" = "< 1:30 /100";
 
 /* Kinetic Splash & Cal AI Onboarding */
-"onboarding.kinetic_1" = "ウォッチ落ちゼロ。";
-"onboarding.kinetic_2" = "ラップズレを1タップ修正。";
-"onboarding.kinetic_3" = "SWOLFを見える化。";
-"onboarding.kinetic_4" = "すべての1本を力に。";
+"onboarding.kinetic_1" = "ひと掻きまで、精密に。";
+"onboarding.kinetic_2" = "本当のペースを見抜く。";
+"onboarding.kinetic_3" = "4泳法を、完全に解き明かす。";
+"onboarding.kinetic_4" = "次の一本を、もっと速く。";
 "onboarding.skip" = "スキップ";
-"onboarding.tagline" = "完全オフライン水泳分析";
-"onboarding.welcome_sub" = "Apple Watch純正やGarminで安心して泳ぐだけ。LapPulseが実泳ペース・SWOLF効率・自己ベストを端末内で自動解析します。";
+"onboarding.tagline" = "水中パフォーマンス解析 · LAP TELEMETRY";
+"onboarding.welcome_sub" = "Apple Watch・Garmin対応のスイム解析スタジオ。実泳ペース、泳法別効率、年間スイムタイルを一目で美しく。";
 "onboarding.chip_private" = "完全ローカル";
 "onboarding.start_cta" = "マイスイムプランを作成";
-"onboarding.duration_hint" = "約25秒で完了 • アカウント登録不要";
+"onboarding.duration_hint" = "約25秒であなた専用のスイム設計図を作成";
 "onboarding.step_device_title" = "普段どのデバイスで記録しますか？";
 "onboarding.step_device_sub" = "専用ウォッチアプリ不要で、ヘルスケアから自動取り込み。";
 "onboarding.step_goal_title" = "一番かなえたい水泳目標は？";
@@ -276,7 +276,7 @@
 "onboarding.target_pace" = "目標ペース";
 "onboarding.target_swolf" = "目標SWOLF";
 "onboarding.est_burn" = "1回の目安消費";
-"onboarding.health_privacy_note" = "Apple ヘルスケアの読み取りはすべてiPhone内で完結。外部送信・追跡・ウォッチアプリ落ちは一切ありません。";
+"onboarding.health_privacy_note" = "Appleヘルスケアと連携するだけで、スイムタイル・ペース推移・自己ベストがすぐに完成します。";
 
 
 /* HabitKit Swim Check-In Grid & Plain-Language SWOLF Clarity */
@@ -303,3 +303,29 @@
 "habit.stat_year_volume" = "年間総距離";
 "habit.full_year_title" = "年間52週 アクティビティ";
 "habit.share_subtitle" = "今年 %1$d 日達成 • 最長 %2$d 週連続";
+
+/* Apple Keynote Splash Chips, Multi-Stroke Sets, RPE & Gear */
+"onboarding.chip_pace" = "実泳ペース";
+"onboarding.chip_strokes" = "4泳法分析";
+"onboarding.chip_prs" = "タイル・自己ベスト";
+"manual.total_preview" = "ワークアウト概要";
+"manual.preset_mix400" = "Fr200 + Br200";
+"manual.preset_im400" = "4×100 個人メドレー";
+"manual.preset_free1000" = "1000 クロール";
+"manual.preset_combo1000" = "Br200+Fr600+Ba200";
+"manual.sets_title" = "泳法セット（複数OK）";
+"manual.sets_count" = "%d セット";
+"manual.add_set" = "泳法セットを追加";
+"rpe.section_title" = "主観強度 (RPE)";
+"rpe.level_1" = "リカバリー";
+"rpe.level_2" = "快適エアロ";
+"rpe.level_3" = "テンポ泳";
+"rpe.level_4" = "ハード";
+"rpe.level_5" = "全力マックス";
+"gear.section_title" = "使用ギア";
+"gear.kickboard" = "ビート板";
+"gear.paddles" = "パドル";
+"gear.fins" = "フィン";
+"gear.pull_buoy" = "プルブイ";
+"gear.snorkel" = "シュノーケル";
+"gear.wetsuit" = "ウェットスーツ";

@@ -2,7 +2,7 @@ import CoreHaptics
 import SwiftUI
 import UIKit
 
-// MARK: - App Tabs (Full-Screen Horizontal Swipe + Floating Glass Pill)
+// MARK: - App Tabs (Full-Screen Horizontal Swipe + Machined Glass Pill)
 
 enum PoolTab: Int, CaseIterable, Identifiable {
     case hub = 0
@@ -30,45 +30,49 @@ enum PoolTab: Int, CaseIterable, Identifiable {
         }
     }
 
+    /// Subtle, museum-grade ambient aura shift per tab (Apple Pro Obsidian aesthetic)
     var accentColor: Color {
         switch self {
         case .hub: return PoolPalette.poolBlue
-        case .log: return Color(poolHex: "#2563EB")
+        case .log: return Color(poolHex: "#3B82F6")
         case .records: return PoolPalette.goldPR
-        case .settings: return Color(poolHex: "#6366F1")
+        case .settings: return Color(poolHex: "#64748B")
         }
     }
 
     var secondaryAccentColor: Color {
         switch self {
         case .hub: return PoolPalette.aquaGlow
-        case .log: return Color(poolHex: "#22D3EE")
+        case .log: return PoolPalette.aquaGlow
         case .records: return PoolPalette.mintLane
-        case .settings: return PoolPalette.aquaGlow
+        case .settings: return PoolPalette.poolBlue
         }
     }
 }
 
-// MARK: - Abyssal Aquatic Palette
+// MARK: - Apple Keynote / Watch Ultra Quiet-Luxury Palette
 
 enum PoolPalette {
-    static let abyssalBase = Color(poolHex: "#040C18")
-    static let abyssalCard = Color(poolHex: "#0B192E")
-    static let abyssalElevated = Color(poolHex: "#102340")
-    static let deepOcean = Color(poolHex: "#031D38")
-    static let poolBlue = Color(poolHex: "#0EA5E9")
-    static let aquaGlow = Color(poolHex: "#22D3EE")
-    static let mintLane = Color(poolHex: "#10B981")
-    static let goldPR = Color(poolHex: "#F59E0B")
-    static let coralAlert = Color(poolHex: "#F43F5E")
+    /// True OLED Obsidian canvas & Titanium surfaces
+    static let abyssalBase = Color(poolHex: "#000000")
+    static let abyssalCard = Color(poolHex: "#0E1218")
+    static let abyssalElevated = Color(poolHex: "#151B24")
+    static let deepOcean = Color(poolHex: "#08121E")
+
+    /// Apple system precision accents (restrained, refined, gallery-grade)
+    static let poolBlue = Color(poolHex: "#0A84FF")
+    static let aquaGlow = Color(poolHex: "#5AC8FA")
+    static let mintLane = Color(poolHex: "#30D158")
+    static let goldPR = Color(poolHex: "#E5C07B") // Warm champagne titanium gold
+    static let coralAlert = Color(poolHex: "#FF453A")
 }
 
-// MARK: - Centralized Spring Motion Tokens
+// MARK: - Centralized Apple Spring Motion Tokens
 
 enum PoolMotion {
-    static let snappy = Animation.spring(response: 0.32, dampingFraction: 0.76)
-    static let bouncy = Animation.spring(response: 0.44, dampingFraction: 0.66)
-    static let gentle = Animation.spring(response: 0.58, dampingFraction: 0.84)
+    static let snappy = Animation.spring(response: 0.32, dampingFraction: 0.80)
+    static let bouncy = Animation.spring(response: 0.44, dampingFraction: 0.72)
+    static let gentle = Animation.spring(response: 0.62, dampingFraction: 0.88)
 }
 
 // MARK: - CoreHaptics Kinetic & Ratchet Engine + Quick Haptic Triggers
@@ -158,43 +162,43 @@ enum PoolHaptics {
 // MARK: - Tactile Bouncy Button Style
 
 struct BouncyButtonStyle: ButtonStyle {
-    var scale: CGFloat = 0.96
+    var scale: CGFloat = 0.965
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? scale : 1.0)
-            .opacity(configuration.isPressed ? 0.90 : 1.0)
-            .animation(PoolMotion.bouncy, value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.88 : 1.0)
+            .animation(PoolMotion.snappy, value: configuration.isPressed)
     }
 }
 
-// MARK: - Breathing Pulse Indicator Dot
+// MARK: - Subtle Breathing Precision Pulse Dot
 
 struct PoolPulseDot: View {
     let color: Color
-    var size: CGFloat = 7
+    var size: CGFloat = 6
     @State private var pulsing = false
 
     var body: some View {
         ZStack {
             Circle()
-                .fill(color.opacity(0.45))
+                .fill(color.opacity(0.40))
                 .frame(width: size, height: size)
-                .scaleEffect(pulsing ? 2.2 : 1.0)
-                .opacity(pulsing ? 0.0 : 0.75)
+                .scaleEffect(pulsing ? 2.1 : 1.0)
+                .opacity(pulsing ? 0.0 : 0.65)
             Circle()
                 .fill(color)
                 .frame(width: size, height: size)
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) {
+            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) {
                 pulsing = true
             }
         }
     }
 }
 
-// MARK: - Dynamic Abyssal Aquatic Aurora Backdrop
+// MARK: - Restrained OLED Gallery Ambient Backdrop (Apple Keynote Elegance)
 
 struct PoolBackdrop: View {
     var accent: Color = PoolPalette.poolBlue
@@ -204,28 +208,29 @@ struct PoolBackdrop: View {
         ZStack {
             LinearGradient(
                 colors: [
-                    Color(poolHex: "#030A14"),
-                    Color(poolHex: "#061529"),
-                    Color(poolHex: "#040E1D")
+                    Color(poolHex: "#000000"),
+                    Color(poolHex: "#050910"),
+                    Color(poolHex: "#02050A")
                 ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+                startPoint: .top,
+                endPoint: .bottom
             )
             .ignoresSafeArea()
 
+            // Whisper-soft top caustic glow — architectural & never garish
             GeometryReader { geo in
                 ZStack {
                     Circle()
-                        .fill(accent.opacity(0.24))
-                        .frame(width: geo.size.width * 0.95, height: geo.size.width * 0.95)
-                        .blur(radius: 85)
-                        .offset(x: geo.size.width * 0.28, y: -geo.size.height * 0.20)
+                        .fill(accent.opacity(0.14))
+                        .frame(width: geo.size.width * 1.05, height: geo.size.width * 1.05)
+                        .blur(radius: 120)
+                        .offset(x: geo.size.width * 0.24, y: -geo.size.height * 0.28)
 
                     Circle()
-                        .fill(secondaryAccent.opacity(0.18))
+                        .fill(secondaryAccent.opacity(0.09))
                         .frame(width: geo.size.width * 0.85, height: geo.size.width * 0.85)
-                        .blur(radius: 90)
-                        .offset(x: -geo.size.width * 0.34, y: geo.size.height * 0.24)
+                        .blur(radius: 125)
+                        .offset(x: -geo.size.width * 0.36, y: geo.size.height * 0.22)
                 }
             }
             .ignoresSafeArea()
@@ -234,7 +239,7 @@ struct PoolBackdrop: View {
     }
 }
 
-// MARK: - Tactile Specular Glass Card Modifier & Interactive Scroll Transition
+// MARK: - Machined Titanium Obsidian Card Modifier & Interactive Scroll Transition
 
 struct PoolTelemetryCardModifier: ViewModifier {
     var cornerRadius: CGFloat = 24
@@ -246,12 +251,13 @@ struct PoolTelemetryCardModifier: ViewModifier {
             .background(
                 ZStack {
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .fill(PoolPalette.abyssalCard.opacity(0.92))
+                        .fill(PoolPalette.abyssalCard)
+                    // Subtle overhead studio lighting reflection
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.06), Color.clear],
-                                startPoint: .topLeading,
+                                colors: [Color.white.opacity(0.045), Color.clear],
+                                startPoint: .top,
                                 endPoint: .center
                             )
                         )
@@ -262,17 +268,17 @@ struct PoolTelemetryCardModifier: ViewModifier {
                     .strokeBorder(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(0.16),
-                                PoolPalette.aquaGlow.opacity(0.14),
-                                Color.white.opacity(0.05)
+                                Color.white.opacity(0.15),
+                                Color.white.opacity(0.06),
+                                Color.white.opacity(0.03)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        lineWidth: 0.9
+                        lineWidth: 0.65
                     )
             )
-            .shadow(color: Color.black.opacity(0.36), radius: 16, x: 0, y: 8)
+            .shadow(color: Color.black.opacity(0.45), radius: 20, x: 0, y: 10)
     }
 }
 
@@ -284,9 +290,9 @@ extension View {
     func poolScrollMotion() -> some View {
         self.scrollTransition(.interactive, axis: .vertical) { content, phase in
             content
-                .scaleEffect(phase.isIdentity ? 1.0 : 0.965)
-                .opacity(phase.isIdentity ? 1.0 : 0.84)
-                .offset(y: phase.value * 8)
+                .scaleEffect(phase.isIdentity ? 1.0 : 0.972)
+                .opacity(phase.isIdentity ? 1.0 : 0.86)
+                .offset(y: phase.value * 6)
         }
     }
 }
@@ -319,7 +325,7 @@ extension View {
     }
 }
 
-// MARK: - Floating Translucent Glass Pill Tab Bar (Finger-Tracking + Scrubbing + Haptics)
+// MARK: - Floating Obsidian Frosted Glass Pill Tab Bar (Apple VisionOS / iOS Elegance)
 
 struct FloatingPoolTabBar: View {
     @Binding var selectedTab: PoolTab
@@ -343,25 +349,33 @@ struct FloatingPoolTabBar: View {
                 innerWidth - slotWidth + 6,
                 max(-6, effectiveProgress * slotWidth)
             )
-            let stretch: CGFloat = scrubProgress != nil ? 1.06 : 1.0
+            let stretch: CGFloat = scrubProgress != nil ? 1.05 : 1.0
 
             ZStack(alignment: .leading) {
+                // Restrained frosted titanium luminous pill (sleek Apple glass, never gaudy!)
                 Capsule()
                     .fill(
                         LinearGradient(
-                            colors: [selectedTab.accentColor, selectedTab.secondaryAccentColor],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
+                            colors: [
+                                Color.white.opacity(0.20),
+                                Color.white.opacity(0.11)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
                         )
                     )
-                    .shadow(color: selectedTab.accentColor.opacity(0.45), radius: 12, y: 4)
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(Color.white.opacity(0.24), lineWidth: 0.6)
+                    )
+                    .shadow(color: selectedTab.accentColor.opacity(0.24), radius: 10, y: 2)
                     .frame(width: slotWidth, height: geo.size.height)
                     .scaleEffect(x: stretch, y: 1.0)
                     .offset(x: clampedOffset)
                     .animation(
                         scrubProgress != nil
                             ? .interactiveSpring(response: 0.14, dampingFraction: 0.86)
-                            : .interactiveSpring(response: 0.24, dampingFraction: 0.80),
+                            : .interactiveSpring(response: 0.24, dampingFraction: 0.82),
                         value: effectiveProgress
                     )
 
@@ -373,23 +387,25 @@ struct FloatingPoolTabBar: View {
 
                         Button {
                             guard selectedTab != tab else { return }
-                            PoolHaptics.impact(.light, intensity: 0.7)
+                            PoolHaptics.impact(.light, intensity: 0.65)
                             withAnimation(PoolMotion.bouncy) {
                                 selectedTab = tab
                             }
                         } label: {
                             VStack(spacing: 3) {
                                 Image(systemName: tab.icon)
-                                    .font(.system(size: 18, weight: closeness > 0.5 ? .bold : .medium))
+                                    .font(.system(size: 17.5, weight: closeness > 0.5 ? .semibold : .regular))
                                     .symbolEffect(.bounce, value: isSelected)
-                                    .scaleEffect(0.96 + 0.12 * closeness)
+                                    .scaleEffect(0.96 + 0.10 * closeness)
 
                                 Text(tab.title)
-                                    .font(.system(size: 10, weight: closeness > 0.5 ? .bold : .medium))
+                                    .font(.system(size: 10, weight: closeness > 0.5 ? .semibold : .medium))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.75)
                             }
-                            .foregroundStyle(closeness > 0.5 ? Color.white : Color.white.opacity(0.55))
+                            .foregroundStyle(
+                                closeness > 0.5 ? PoolPalette.aquaGlow : Color.white.opacity(0.46)
+                            )
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .contentShape(Capsule())
                         }
@@ -428,15 +444,27 @@ struct FloatingPoolTabBar: View {
             )
         }
         .frame(height: 54)
-        .padding(6)
+        .padding(5)
         .frame(maxWidth: horizontalSizeClass == .regular ? 440 : .infinity)
-        .background(.ultraThinMaterial, in: Capsule())
+        .background(
+            ZStack {
+                Capsule().fill(Color(poolHex: "#0B0E14").opacity(0.82))
+                Capsule().fill(.ultraThinMaterial)
+            }
+        )
         .overlay(
             Capsule()
-                .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.18), Color.white.opacity(0.06)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.75
+                )
         )
-        .shadow(color: Color.black.opacity(0.52), radius: 24, x: 0, y: 12)
-        .padding(.horizontal, 16)
+        .shadow(color: Color.black.opacity(0.65), radius: 26, x: 0, y: 12)
+        .padding(.horizontal, 18)
         .padding(.bottom, 6)
         .sensoryFeedback(.selection, trigger: selectedTab)
     }

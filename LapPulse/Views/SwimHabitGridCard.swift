@@ -114,13 +114,13 @@ enum SwimHabitGridBuilder {
     }
 
     static func tileColor(level: Int, isFuture: Bool) -> Color {
-        if isFuture { return Color.white.opacity(0.025) }
+        if isFuture { return Color.white.opacity(0.02) }
         switch level {
-        case 0: return Color(poolHex: "#102136")
-        case 1: return Color(poolHex: "#0369A1").opacity(0.75)
-        case 2: return Color(poolHex: "#0EA5E9")
-        case 3: return Color(poolHex: "#22D3EE")
-        default: return Color(poolHex: "#67E8F9")
+        case 0: return Color(poolHex: "#151B24")
+        case 1: return Color(poolHex: "#0A4A7A")
+        case 2: return Color(poolHex: "#0A84FF")
+        case 3: return Color(poolHex: "#5AC8FA")
+        default: return Color(poolHex: "#A5E8FF")
         }
     }
 }

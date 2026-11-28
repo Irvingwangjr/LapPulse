@@ -14,6 +14,8 @@ struct LapFixerSheet: View {
     @State private var editableLaps: [SwimLap]
     @State private var notes: String
     @State private var bulkStroke: SwimStrokeStyle = .freestyle
+    @State private var effortRPE: Int?
+    @State private var selectedGear: Set<SwimGearTag>
 
     init(session: SwimSession, unit: SwimUnitSystem) {
         self.session = session
@@ -21,6 +23,8 @@ struct LapFixerSheet: View {
         _poolLengthMeters = State(initialValue: session.poolLengthMeters > 0 ? session.poolLengthMeters : 25.0)
         _editableLaps = State(initialValue: session.laps)
         _notes = State(initialValue: session.notes)
+        _effortRPE = State(initialValue: session.effortRPE)
+        _selectedGear = State(initialValue: Set(session.gearTags))
     }
 
     private var previewSession: SwimSession {
@@ -144,6 +148,36 @@ struct LapFixerSheet: View {
                     }
                 }
 
+                Section(NSLocalizedString("rpe.section_title", comment: "")) {
+                    Picker(NSLocalizedString("rpe.section_title", comment: ""), selection: $effortRPE) {
+                        Text("—").tag(Int?.none)
+                        ForEach(SwimEffortLevel.allCases) { lvl in
+                            Text("\(lvl.rawValue) · \(lvl.localizedTitle)").tag(Optional(lvl.rawValue))
+                        }
+                    }
+                    .onChange(of: effortRPE) { _, _ in PoolHaptics.selection() }
+
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                        ForEach(SwimGearTag.allCases) { gear in
+                            let active = selectedGear.contains(gear)
+                            Button {
+                                PoolHaptics.selection()
+                                if active { selectedGear.remove(gear) } else { selectedGear.insert(gear) }
+                            } label: {
+                                Text(gear.localizedTitle)
+                                    .font(.caption2.bold())
+                                    .lineLimit(1)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 7)
+                                    .background(active ? PoolPalette.aquaGlow.opacity(0.28) : Color.white.opacity(0.08), in: Capsule())
+                                    .foregroundStyle(active ? PoolPalette.aquaGlow : .secondary)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+
                 Section(NSLocalizedString("fixer.notes_section", comment: "")) {
                     TextField(NSLocalizedString("manual.notes_placeholder", comment: ""), text: $notes, axis: .vertical)
                         .lineLimit(2...4)
@@ -182,6 +216,8 @@ struct LapFixerSheet: View {
                             poolLengthMeters: poolLengthMeters,
                             laps: editableLaps,
                             notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
+                            effortRPE: effortRPE,
+                            gearTags: SwimGearTag.allCases.filter { selectedGear.contains($0) },
                             in: modelContext
                         )
                         dismiss()

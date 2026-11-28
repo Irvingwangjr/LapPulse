@@ -48,7 +48,7 @@
 
 /* Pool Hub */
 "hub.welcome_title" = "Domina cada largo";
-"hub.welcome_subtitle" = "Sigue usando la app nativa de Apple Watch. LapPulse analiza tu SWOLF, ritmo activo, récords y corrige largos mal medidos — 100 % privado.";
+"hub.welcome_subtitle" = "Sincroniza tus sesiones de Apple Watch o Garmin para ver ritmo activo, los 4 estilos, SWOLF y tus récords.";
 "hub.connect_health" = "Sincronizar con Salud de Apple";
 "hub.try_demo" = "Explorar 6 sesiones de prueba";
 "hub.log_manual" = "O registrar una sesión manualmente";
@@ -159,14 +159,14 @@
 
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
-"paywall.subtitle" = "Sin suscripciones caras ni anuncios. Desbloquea historial ilimitado, curvas SWOLF y récords en tu iPhone.";
+"paywall.subtitle" = "Desbloquea tu trayectoria completa — historial ilimitado, curvas SWOLF, récords por estilo y exportación CSV.";
 "paywall.feat_history" = "Historial ilimitado de Apple Watch y Salud";
 "paywall.feat_trends" = "Curvas de evolución de SWOLF y ritmo activo";
 "paywall.feat_prs" = "Marcas personales por estilo y exportación CSV";
-"paywall.feat_privacy" = "100 % privado en tu iPhone, sin cuentas ni anuncios";
+"paywall.feat_privacy" = "Experiencia pura y minimalista, diseñada para nadadores";
 "paywall.load_failed" = "No se pudieron cargar los planes. Revisa tu conexión e inténtalo de nuevo.";
 "paywall.best_value" = "MEJOR OPCIÓN";
-"paywall.yearly_desc" = "Pago anual • Mucho más accesible que apps gigantes";
+"paywall.yearly_desc" = "Facturación anual • Ideal para entrenar todo el año";
 "paywall.monthly_desc" = "Pago mensual flexible";
 "paywall.lifetime_badge" = "PAGO ÚNICO";
 "paywall.lifetime_desc" = "Paga una sola vez • Sin suscripción, tuyo para siempre";
@@ -211,9 +211,9 @@
 "settings.replay_onboarding" = "Editar perfil y repetir inicio";
 
 "profile.device.apple_watch" = "Apple Watch";
-"profile.device.apple_watch_sub" = "Usa la app nativa Entreno de Apple — cero cierres inesperados.";
+"profile.device.apple_watch_sub" = "Solo nada con tu Apple Watch — cada largo se sincroniza al salir.";
 "profile.device.garmin" = "Reloj Garmin";
-"profile.device.garmin_sub" = "Importa entrenos sincronizados de Garmin Connect a Salud de Apple.";
+"profile.device.garmin_sub" = "Importa tus sesiones de Garmin automáticamente vía Salud de Apple.";
 "profile.device.manual" = "Reloj de piscina / Manual";
 "profile.device.manual_sub" = "Registra metros, tiempo activo y descanso sin necesidad de reloj.";
 "profile.device.other" = "COROS, Suunto y otros";
@@ -238,16 +238,16 @@
 "profile.level.competitive_hint" = "< 1:30 /100";
 
 /* Kinetic Splash & Cal AI Onboarding */
-"onboarding.kinetic_1" = "Cero cierres en el reloj.";
-"onboarding.kinetic_2" = "Corrige largos al instante.";
-"onboarding.kinetic_3" = "Domina tu SWOLF.";
-"onboarding.kinetic_4" = "Cada largo cuenta.";
+"onboarding.kinetic_1" = "Cada brazada, medida.";
+"onboarding.kinetic_2" = "Descubre tu ritmo real.";
+"onboarding.kinetic_3" = "Los 4 estilos al detalle.";
+"onboarding.kinetic_4" = "Más rápido, largo a largo.";
 "onboarding.skip" = "Omitir";
-"onboarding.tagline" = "TELEMETRÍA DE NATACIÓN • LOCAL";
-"onboarding.welcome_sub" = "Sigue nadando con tu Apple Watch o Garmin. LapPulse convierte cada sesión en ritmo activo, SWOLF y récords — 100 % privado.";
+"onboarding.tagline" = "TELEMETRÍA ACUÁTICA · LAP TELEMETRY";
+"onboarding.welcome_sub" = "Analítica de precisión para Apple Watch y Garmin. Ritmo activo, eficiencia por estilo y muro de constancia con claridad absoluta.";
 "onboarding.chip_private" = "100 % Offline";
 "onboarding.start_cta" = "Crear mi perfil de nadador";
-"onboarding.duration_hint" = "Solo 25 segundos • Sin cuenta ni registro";
+"onboarding.duration_hint" = "25 segundos para calibrar tu perfil de nadador";
 "onboarding.step_device_title" = "¿Cómo registras tus entrenos?";
 "onboarding.step_device_sub" = "Compatible con Salud de Apple y registros manuales.";
 "onboarding.step_goal_title" = "¿Cuál es tu objetivo principal?";
@@ -276,7 +276,7 @@
 "onboarding.target_pace" = "Ritmo objetivo";
 "onboarding.target_swolf" = "SWOLF objetivo";
 "onboarding.est_burn" = "Gasto est. / sesión";
-"onboarding.health_privacy_note" = "La lectura de Salud de Apple ocurre 100 % en tu iPhone. Sin servidores, sin rastreo y sin fallos en el reloj.";
+"onboarding.health_privacy_note" = "Conecta Salud de Apple para iluminar al instante tu muro de constancia, ritmos activos y récords personales.";
 
 
 /* HabitKit Swim Check-In Grid & Plain-Language SWOLF Clarity */
@@ -303,3 +303,29 @@
 "habit.stat_year_volume" = "Volumen anual";
 "habit.full_year_title" = "Actividad de 52 semanas";
 "habit.share_subtitle" = "%1$d días registrados • racha de %2$d sem.";
+
+/* Apple Keynote Splash Chips, Multi-Stroke Sets, RPE & Gear */
+"onboarding.chip_pace" = "Ritmo activo";
+"onboarding.chip_strokes" = "4 estilos";
+"onboarding.chip_prs" = "Muro y PRs";
+"manual.total_preview" = "Resumen de sesión";
+"manual.preset_mix400" = "200 Lib + 200 Bra";
+"manual.preset_im400" = "4×100 Estilos";
+"manual.preset_free1000" = "1000 Crol";
+"manual.preset_combo1000" = "200Br+600Cr+200Es";
+"manual.sets_title" = "Series por estilo";
+"manual.sets_count" = "%d series";
+"manual.add_set" = "Añadir otra serie";
+"rpe.section_title" = "Sensación y esfuerzo (RPE)";
+"rpe.level_1" = "Recuperación";
+"rpe.level_2" = "Aeróbico";
+"rpe.level_3" = "Ritmo constante";
+"rpe.level_4" = "Intenso";
+"rpe.level_5" = "Máximo";
+"gear.section_title" = "Material";
+"gear.kickboard" = "Tabla";
+"gear.paddles" = "Palas";
+"gear.fins" = "Aletas";
+"gear.pull_buoy" = "Pullbuoy";
+"gear.snorkel" = "Tubo";
+"gear.wetsuit" = "Neopreno";

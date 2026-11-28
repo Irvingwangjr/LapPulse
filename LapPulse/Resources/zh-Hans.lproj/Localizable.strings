@@ -48,7 +48,7 @@
 
 /* Pool Hub */
 "hub.welcome_title" = "每一趟进步，清晰可见";
-"hub.welcome_subtitle" = "继续用稳如泰山的苹果原生手表记录！上岸秒看 SWOLF、纯游配速、PR 奖牌墙，还能一键修正手表漏趟与泳姿误判。";
+"hub.welcome_subtitle" = "同步你的 Apple Watch 或佳明泳训——清晰呈现纯游配速、四泳姿拆解、水感效率与个人 PR。";
 "hub.connect_health" = "同步 Apple 健康游泳记录";
 "hub.try_demo" = "先体验 6 场真实示例数据";
 "hub.log_manual" = "或手动记录一场游泳";
@@ -159,14 +159,14 @@
 
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
-"paywall.subtitle" = "拒绝千元天价年费与广告。纯本地解锁无限游泳历史、长期 SWOLF 曲线与全套 PR 荣誉墙。";
+"paywall.subtitle" = "解锁完整游泳生涯——无限历史记录、长期效率曲线、全泳姿 PR 墙与数据导出。";
 "paywall.feat_history" = "无限查看 Apple Watch 与健康全量历史记录";
 "paywall.feat_trends" = "长期 SWOLF 与配速进步可视化曲线";
 "paywall.feat_prs" = "全泳姿 PR 荣誉墙与完整 CSV 导出";
-"paywall.feat_privacy" = "100% 端侧隐私、零广告、零账号登录";
+"paywall.feat_privacy" = "纯粹为游泳打造的沉浸式体验，零干扰专注训练";
 "paywall.load_failed" = "暂时无法加载方案，请检查网络后重试。";
 "paywall.best_value" = "最超值";
-"paywall.yearly_desc" = "按年计费 • 仅为天价大厂泳件 1/9 价格";
+"paywall.yearly_desc" = "按年计费 • 陪伴一整年的泳道进阶";
 "paywall.monthly_desc" = "按月灵活订阅";
 "paywall.lifetime_badge" = "终身买断";
 "paywall.lifetime_desc" = "一次付费 • 告别订阅焦虑，永久解锁";
@@ -211,9 +211,9 @@
 "settings.replay_onboarding" = "编辑档案 / 重播开屏引导";
 
 "profile.device.apple_watch" = "Apple Watch";
-"profile.device.apple_watch_sub" = "继续用稳如泰山的原生「体能训练」，告别第三方手表闪退。";
+"profile.device.apple_watch_sub" = "戴上就游，上岸自动同步每趟距离、配速与泳姿。";
 "profile.device.garmin" = "佳明 Garmin 手表";
-"profile.device.garmin_sub" = "自动读取佳明 Connect 同步到 Apple 健康的泳训数据。";
+"profile.device.garmin_sub" = "自动同步佳明泳训记录，一键生成热力墙与配速曲线。";
 "profile.device.manual" = "泳池大钟 / 手动记录";
 "profile.device.manual_sub" = "不戴手表也能轻松记录距离、纯游时间与休息时间。";
 "profile.device.other" = "高驰 COROS / 颂拓等";
@@ -238,16 +238,16 @@
 "profile.level.competitive_hint" = "< 1:30 /100";
 
 /* Kinetic Splash & Cal AI Onboarding */
-"onboarding.kinetic_1" = "告别手表闪退。";
-"onboarding.kinetic_2" = "一键修正错趟。";
-"onboarding.kinetic_3" = "看懂你的 SWOLF。";
-"onboarding.kinetic_4" = "让每一趟都算数。";
+"onboarding.kinetic_1" = "精准到每一划。";
+"onboarding.kinetic_2" = "看透你的配速曲线。";
+"onboarding.kinetic_3" = "四泳姿，全维拆解。";
+"onboarding.kinetic_4" = "下一趟，更快。";
 "onboarding.skip" = "跳过";
-"onboarding.tagline" = "纯本地泳训分析 • 零账号";
-"onboarding.welcome_sub" = "继续用原生 Apple Watch 或佳明安心游。上岸后 LapPulse 自动拆解纯游配速、SWOLF 效率与个人 PR，数据 100% 留在本地。";
+"onboarding.tagline" = "水下性能遥测 · LAP TELEMETRY";
+"onboarding.welcome_sub" = "专为泳者打造的苹果美学数据引擎。精准呈现纯游配速、四泳姿效率与全年打卡热力墙，让每一次下水的进步清晰可见。";
 "onboarding.chip_private" = "纯本地零上传";
 "onboarding.start_cta" = "开始定制我的泳训档案";
-"onboarding.duration_hint" = "仅需 25 秒 • 无需注册登录";
+"onboarding.duration_hint" = "25 秒定制你的专属泳道蓝图";
 "onboarding.step_device_title" = "你平时怎么记录游泳？";
 "onboarding.step_device_sub" = "无需装第三方手表端，上岸自动同步分析。";
 "onboarding.step_goal_title" = "你最想达成的游泳目标是？";
@@ -276,7 +276,7 @@
 "onboarding.target_pace" = "推荐目标配速";
 "onboarding.target_swolf" = "目标 SWOLF";
 "onboarding.est_burn" = "单次预计消耗";
-"onboarding.health_privacy_note" = "只读同步 Apple 健康游泳数据，全程 100% 在你的 iPhone 本地计算，无服务器、无追踪、零手表崩溃。";
+"onboarding.health_privacy_note" = "授权同步 Apple 健康泳训记录，一秒点亮你的泳池热力墙、配速曲线与个人 PR。";
 
 
 /* HabitKit Swim Check-In Grid & Plain-Language SWOLF Clarity */
@@ -303,3 +303,29 @@
 "habit.stat_year_volume" = "年度总泳量";
 "habit.full_year_title" = "全年 52 周游泳热力格";
 "habit.share_subtitle" = "已打卡 %1$d 天 • 最长连续 %2$d 周";
+
+/* Apple Keynote Splash Chips, Multi-Stroke Sets, RPE & Gear */
+"onboarding.chip_pace" = "纯游配速";
+"onboarding.chip_strokes" = "四泳姿拆解";
+"onboarding.chip_prs" = "打卡墙 · PR";
+"manual.total_preview" = "本次泳训总览";
+"manual.preset_mix400" = "200自 + 200蛙";
+"manual.preset_im400" = "4×100 混合泳";
+"manual.preset_free1000" = "1000 自由泳";
+"manual.preset_combo1000" = "200蛙+600自+200仰";
+"manual.sets_title" = "泳姿分段（支持混游）";
+"manual.sets_count" = "%d 组";
+"manual.add_set" = "添加一组泳姿";
+"rpe.section_title" = "水感与强度 (RPE)";
+"rpe.level_1" = "轻松恢复";
+"rpe.level_2" = "舒适有氧";
+"rpe.level_3" = "节奏刚好";
+"rpe.level_4" = "燃爆微喘";
+"rpe.level_5" = "极限拉爆";
+"gear.section_title" = "辅助装备";
+"gear.kickboard" = "打腿板";
+"gear.paddles" = "划水掌";
+"gear.fins" = "脚蹼";
+"gear.pull_buoy" = "夹腿浮板";
+"gear.snorkel" = "呼吸管";
+"gear.wetsuit" = "防寒胶衣";

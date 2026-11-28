@@ -208,65 +208,106 @@ struct SwimLogListView: View {
         let m = SwimAnalyticsEngine.analyze(session: session)
         let isPR = records.prSessionIDs.contains(session.id)
 
-        return HStack(spacing: 13) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .fill(locked ? Color.white.opacity(0.07) : m.primaryStroke.tintColor.opacity(0.20))
-                    .frame(width: 50, height: 50)
-                Image(systemName: locked ? "lock.fill" : m.primaryStroke.sfSymbol)
-                    .font(.title3.bold())
-                    .foregroundStyle(locked ? .white.opacity(0.45) : m.primaryStroke.tintColor)
-            }
-
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
-                    Text(unit.formatDistance(m.totalDistanceMeters))
-                        .font(.headline.bold().monospacedDigit())
-                        .foregroundStyle(.white)
-                    if isPR {
-                        Text("PR")
-                            .font(.system(size: 10, weight: .heavy))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(PoolPalette.goldPR, in: Capsule())
-                            .foregroundStyle(Color(poolHex: "#040C18"))
-                    }
-                    if session.hasUserEdits {
-                        Image(systemName: "wrench.and.screwdriver.fill")
-                            .font(.caption2)
-                            .foregroundStyle(PoolPalette.aquaGlow)
-                    }
+        return VStack(spacing: 10) {
+            HStack(spacing: 13) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(locked ? Color.white.opacity(0.06) : m.primaryStroke.tintColor.opacity(0.16))
+                        .frame(width: 48, height: 48)
+                    Image(systemName: locked ? "lock.fill" : m.primaryStroke.sfSymbol)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(locked ? .white.opacity(0.40) : m.primaryStroke.tintColor)
                 }
 
-                HStack(spacing: 6) {
-                    Text(session.startDate.formatted(date: .abbreviated, time: .shortened))
-                    Text("·")
-                    Text(session.isOpenWater ? NSLocalizedString("pool.open_water", comment: "") : unit.formatShortPoolLength(session.poolLengthMeters))
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(unit.formatDistance(m.totalDistanceMeters))
+                            .font(.headline.bold().monospacedDigit())
+                            .foregroundStyle(.white)
+                        if isPR {
+                            Text("PR")
+                                .font(.system(size: 10, weight: .heavy))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(PoolPalette.goldPR, in: Capsule())
+                                .foregroundStyle(Color(poolHex: "#000000"))
+                        }
+                        if let rpeVal = session.effortRPE, let rpe = SwimEffortLevel(rawValue: rpeVal) {
+                            Text("RPE \(rpe.rawValue)")
+                                .font(.system(size: 9.5, weight: .bold).monospacedDigit())
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(rpe.tintColor.opacity(0.18), in: Capsule())
+                                .foregroundStyle(rpe.tintColor)
+                        }
+                        if session.hasUserEdits {
+                            Image(systemName: "wrench.and.screwdriver.fill")
+                                .font(.caption2)
+                                .foregroundStyle(PoolPalette.aquaGlow)
+                        }
+                    }
+
+                    HStack(spacing: 6) {
+                        Text(session.startDate.formatted(date: .abbreviated, time: .shortened))
+                        Text("·")
+                        Text(session.isOpenWater ? NSLocalizedString("pool.open_water", comment: "") : unit.formatShortPoolLength(session.poolLengthMeters))
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.52))
+                    .lineLimit(1)
                 }
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.56))
-                .lineLimit(1)
+
+                Spacer(minLength: 4)
+
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)")
+                        .font(.subheadline.bold().monospacedDigit())
+                        .foregroundStyle(locked ? .white.opacity(0.45) : PoolPalette.aquaGlow)
+
+                    if let swolf = m.averageSwolf {
+                        Text("SWOLF \(Int(swolf.rounded())) ↓")
+                            .font(.caption2.bold().monospacedDigit())
+                            .foregroundStyle(PoolPalette.mintLane)
+                    } else {
+                        Text(SwimFormatters.formatDuration(m.activeDurationSeconds))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.50))
+                    }
+                }
             }
 
-            Spacer(minLength: 4)
+            // Proportional Multi-Stroke Ribbon when session contains multiple strokes (e.g. 200m Free + 200m Breast)
+            if m.strokeBreakdown.count >= 2 && !locked {
+                VStack(alignment: .leading, spacing: 6) {
+                    GeometryReader { geo in
+                        let total = max(1.0, m.totalDistanceMeters)
+                        HStack(spacing: 2.5) {
+                            ForEach(m.strokeBreakdown) { slice in
+                                let share = max(0.06, slice.distanceMeters / total)
+                                Capsule()
+                                    .fill(slice.style.tintColor)
+                                    .frame(width: max(6, (geo.size.width - CGFloat(m.strokeBreakdown.count - 1) * 2.5) * share))
+                            }
+                        }
+                    }
+                    .frame(height: 3.5)
 
-            VStack(alignment: .trailing, spacing: 4) {
-                Text("\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)")
-                    .font(.subheadline.bold().monospacedDigit())
-                    .foregroundStyle(locked ? .white.opacity(0.45) : PoolPalette.aquaGlow)
-
-                if let swolf = m.averageSwolf {
-                    Text("SWOLF \(Int(swolf.rounded()))")
-                        .font(.caption2.bold().monospacedDigit())
-                        .foregroundStyle(PoolPalette.mintLane)
-                } else {
-                    Text(SwimFormatters.formatDuration(m.activeDurationSeconds))
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.55))
+                    HStack(spacing: 8) {
+                        ForEach(m.strokeBreakdown.prefix(3)) { slice in
+                            HStack(spacing: 4) {
+                                Circle().fill(slice.style.tintColor).frame(width: 5.5, height: 5.5)
+                                Text("\(slice.style.localizedTitle) \(unit.formatDistance(slice.distanceMeters))")
+                                    .font(.system(size: 10.5, weight: .medium).monospacedDigit())
+                                    .foregroundStyle(.white.opacity(0.65))
+                                    .lineLimit(1)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
                 }
             }
         }
         .poolCard(cornerRadius: 20, padding: 14)
-        .opacity(locked ? 0.68 : 1.0)
+        .opacity(locked ? 0.65 : 1.0)
     }
 }

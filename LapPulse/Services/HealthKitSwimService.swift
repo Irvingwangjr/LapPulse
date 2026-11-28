@@ -114,6 +114,13 @@ final class SwimRepository {
             if !ov.notes.isEmpty {
                 copy.notes = ov.notes
             }
+            if let rpe = ov.effortRPE {
+                copy.effortRPE = rpe
+            }
+            let ovGear = SwimGearTag.decodeCSV(ov.gearTagsCSV)
+            if !ovGear.isEmpty {
+                copy.gearTags = ovGear
+            }
             return copy
         }
 
@@ -125,9 +132,12 @@ final class SwimRepository {
         poolLengthMeters: Double,
         laps: [SwimLap],
         notes: String,
+        effortRPE: Int? = nil,
+        gearTags: [SwimGearTag] = [],
         in context: ModelContext
     ) {
         let encoded = try? JSONEncoder().encode(laps)
+        let gearCSV = SwimGearTag.encodeCSV(gearTags)
         let targetID = session.id
         let descriptor = FetchDescriptor<SwimWorkoutOverride>(
             predicate: #Predicate { $0.workoutID == targetID }
@@ -136,13 +146,17 @@ final class SwimRepository {
             existing.overridePoolLengthMeters = poolLengthMeters
             existing.customLapsJSON = encoded
             existing.notes = notes
+            existing.effortRPE = effortRPE
+            existing.gearTagsCSV = gearCSV
             existing.updatedAt = Date()
         } else {
             let ov = SwimWorkoutOverride(
                 workoutID: targetID,
                 overridePoolLengthMeters: poolLengthMeters,
                 customLapsJSON: encoded,
-                notes: notes
+                notes: notes,
+                effortRPE: effortRPE,
+                gearTagsCSV: gearCSV
             )
             context.insert(ov)
         }

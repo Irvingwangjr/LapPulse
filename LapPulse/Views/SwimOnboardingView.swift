@@ -36,10 +36,10 @@ struct SwimOnboardingView: View {
     private let totalQuizSteps = 5
 
     private let kineticPhrases: [(accentHex: String, textKey: String)] = [
-        ("#38BDF8", "onboarding.kinetic_1"),
-        ("#22D3EE", "onboarding.kinetic_2"),
-        ("#34D399", "onboarding.kinetic_3"),
-        ("#F59E0B", "onboarding.kinetic_4")
+        ("#5AC8FA", "onboarding.kinetic_1"),
+        ("#0A84FF", "onboarding.kinetic_2"),
+        ("#30D158", "onboarding.kinetic_3"),
+        ("#E5C07B", "onboarding.kinetic_4")
     ]
 
     private var unit: SwimUnitSystem {
@@ -76,26 +76,26 @@ struct SwimOnboardingView: View {
 
     var body: some View {
         ZStack {
-            // Dynamic deep-ocean aquatic aurora backdrop
+            // Gallery-grade pure OLED black with whisper glacial studio caustic
             LinearGradient(
                 colors: [
-                    Color(poolHex: "#030A14"),
-                    currentAccent.opacity(0.26),
-                    Color(poolHex: "#051427")
+                    Color(poolHex: "#000000"),
+                    currentAccent.opacity(0.14),
+                    Color(poolHex: "#03060B")
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
-            .animation(.easeInOut(duration: 0.65), value: step)
-            .animation(.easeInOut(duration: 0.85), value: phraseIndex)
+            .animation(.easeInOut(duration: 0.75), value: step)
+            .animation(.easeInOut(duration: 0.90), value: phraseIndex)
 
             Circle()
-                .fill(currentAccent.opacity(0.32))
+                .fill(currentAccent.opacity(0.22))
                 .frame(width: 340, height: 340)
-                .blur(radius: 95)
-                .scaleEffect(orbBreath ? 1.16 : 0.90)
-                .offset(y: step == 0 ? -130 : -250)
+                .blur(radius: 120)
+                .scaleEffect(orbBreath ? 1.12 : 0.92)
+                .offset(y: step == 0 ? -140 : -260)
                 .allowsHitTesting(false)
 
             VStack(spacing: 0) {
@@ -252,11 +252,11 @@ struct SwimOnboardingView: View {
                     .foregroundStyle(.white.opacity(0.76))
                     .lineSpacing(4)
 
-                // Trust & Compatibility Pill Row
+                // Swimmer-First Performance Highlight Pills (Apple Keynote Style)
                 HStack(spacing: 8) {
-                    splashChip(icon: "applewatch", text: "Apple Watch")
-                    splashChip(icon: "heart.fill", text: "Apple Health")
-                    splashChip(icon: "lock.shield.fill", text: NSLocalizedString("onboarding.chip_private", comment: ""))
+                    splashChip(icon: "bolt.fill", text: NSLocalizedString("onboarding.chip_pace", comment: ""))
+                    splashChip(icon: "water.waves", text: NSLocalizedString("onboarding.chip_strokes", comment: ""))
+                    splashChip(icon: "trophy.fill", text: NSLocalizedString("onboarding.chip_prs", comment: ""))
                 }
             }
             .padding(.horizontal, 24)

@@ -28,6 +28,9 @@ struct SwimDetailView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
                     heroTelemetryCard
+                    if session.effortRPE != nil || !session.gearTags.isEmpty || !session.notes.isEmpty {
+                        sessionContextCard
+                    }
                     coachInsightsCard
                     if metrics.activeLaps.count >= 2 {
                         lapChartsCard
@@ -195,16 +198,86 @@ struct SwimDetailView: View {
                 }
             }
         }
-        .padding(20)
+        .padding(22)
         .background(
-            LinearGradient(
-                colors: [PoolPalette.deepOcean, Color(poolHex: "#0369A1"), PoolPalette.poolBlue],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            ),
-            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+            ZStack {
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(poolHex: "#101824"), Color(poolHex: "#080D15")],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                Circle()
+                    .fill(PoolPalette.aquaGlow.opacity(0.14))
+                    .frame(width: 210, height: 210)
+                    .blur(radius: 55)
+                    .offset(x: 110, y: -60)
+                    .allowsHitTesting(false)
+            }
         )
-        .shadow(color: PoolPalette.poolBlue.opacity(0.28), radius: 14, y: 6)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.18), Color.white.opacity(0.05)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 0.75
+                )
+        )
+        .shadow(color: Color.black.opacity(0.5), radius: 20, y: 10)
+    }
+
+    private var sessionContextCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                if let rpeVal = session.effortRPE, let rpe = SwimEffortLevel(rawValue: rpeVal) {
+                    HStack(spacing: 5) {
+                        Circle().fill(rpe.tintColor).frame(width: 7, height: 7)
+                        Text("RPE \(rpe.rawValue)/5 · \(rpe.localizedTitle)")
+                            .font(.caption.bold())
+                            .foregroundStyle(rpe.tintColor)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(rpe.tintColor.opacity(0.14), in: Capsule())
+                }
+
+                Spacer()
+            }
+
+            if !session.gearTags.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 7) {
+                        ForEach(session.gearTags) { gear in
+                            HStack(spacing: 5) {
+                                Image(systemName: gear.icon)
+                                    .font(.caption2)
+                                Text(gear.localizedTitle)
+                                    .font(.caption2.weight(.semibold))
+                            }
+                            .foregroundStyle(.white.opacity(0.86))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color.white.opacity(0.08), in: Capsule())
+                        }
+                    }
+                }
+            }
+
+            if !session.notes.isEmpty {
+                Text(session.notes)
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .poolCard(cornerRadius: 20, padding: 15)
     }
 
     private func heroPill(label: String, value: String) -> some View {
