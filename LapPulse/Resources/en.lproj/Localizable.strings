@@ -203,3 +203,77 @@
 "settings.terms" = "Terms of Service";
 "settings.support" = "Support";
 "settings.privacy_footer" = "All Apple Health swimming data stays 100% locally on your iPhone. LapPulse collects zero personal or health data.";
+
+
+/* Swipe Delete & Swimmer Profile */
+"action.delete" = "Delete";
+"settings.profile_title" = "My Swimmer Blueprint";
+"settings.replay_onboarding" = "Edit Profile & Replay Setup";
+
+"profile.device.apple_watch" = "Apple Watch";
+"profile.device.apple_watch_sub" = "Use Apple's rock-solid native Workout app — zero crashes.";
+"profile.device.garmin" = "Garmin Watch";
+"profile.device.garmin_sub" = "Auto-imports swims synced from Garmin Connect to Apple Health.";
+"profile.device.manual" = "Pool Clock / Manual";
+"profile.device.manual_sub" = "Log distance, active time & rest cleanly without a watch.";
+"profile.device.other" = "COROS, Suunto & Others";
+"profile.device.other_sub" = "Reads any swim workout saved to Apple Health.";
+
+"profile.goal.fitness" = "Fitness & Fat Burn";
+"profile.goal.fitness_sub" = "Stay consistent, burn calories & build aerobic endurance.";
+"profile.goal.pace" = "Faster Pace & Lower SWOLF";
+"profile.goal.pace_sub" = "Sharpen stroke efficiency, DPS & drop your 100m split.";
+"profile.goal.triathlon" = "Triathlon & Open Water";
+"profile.goal.triathlon_sub" = "Track threshold CSS zones & long steady-state distance.";
+"profile.goal.habit" = "Weekly Swim Habit";
+"profile.goal.habit_sub" = "Fill your monthly pool heatmap and protect your streak.";
+
+"profile.level.beginner" = "Starter";
+"profile.level.beginner_hint" = "> 2:30 /100";
+"profile.level.intermediate" = "Regular";
+"profile.level.intermediate_hint" = "1:55–2:30 /100";
+"profile.level.advanced" = "Fast Lane";
+"profile.level.advanced_hint" = "1:30–1:55 /100";
+"profile.level.competitive" = "Masters / Pro";
+"profile.level.competitive_hint" = "< 1:30 /100";
+
+/* Kinetic Splash & Cal AI Onboarding */
+"onboarding.kinetic_1" = "Zero watch crashes.";
+"onboarding.kinetic_2" = "Fix miscounted laps.";
+"onboarding.kinetic_3" = "Master your SWOLF.";
+"onboarding.kinetic_4" = "Every lap counts.";
+"onboarding.skip" = "Skip";
+"onboarding.tagline" = "SWIM TELEMETRY • ON-DEVICE";
+"onboarding.welcome_sub" = "Keep swimming with native Apple Watch or Garmin. LapPulse turns every workout into active pace, SWOLF efficiency & PRs — 100% private.";
+"onboarding.chip_private" = "100% Offline";
+"onboarding.start_cta" = "Build My Swim Blueprint";
+"onboarding.duration_hint" = "Takes 25 seconds • Zero account required";
+"onboarding.step_device_title" = "How do you track swims?";
+"onboarding.step_device_sub" = "LapPulse works seamlessly with native workouts and manual logs.";
+"onboarding.step_goal_title" = "What's your main swim goal?";
+"onboarding.step_goal_sub" = "We calibrate your dashboard targets and insights around this.";
+"onboarding.step_pool_title" = "Pool & Primary Stroke";
+"onboarding.step_pool_sub" = "Sets your default unit system and SWOLF efficiency baseline.";
+"onboarding.home_pool_label" = "Home Pool";
+"onboarding.pool_short" = "Short Course";
+"onboarding.pool_olympic" = "Olympic 50m";
+"onboarding.pool_yards" = "US Yards";
+"onboarding.favorite_stroke_label" = "Primary Stroke";
+"onboarding.step_level_title" = "Pace & Monthly Target";
+"onboarding.step_level_sub" = "Pick your lane speed and slide the ruler to lock your monthly goal.";
+"onboarding.weekly_sessions_label" = "Swims per Week";
+"onboarding.sessions_per_week" = "%d× / wk";
+"onboarding.monthly_ruler_label" = "Monthly Goal";
+"onboarding.drag_ruler_hint" = "Slide ruler";
+"onboarding.continue_cta" = "Continue";
+"onboarding.generate_plan_cta" = "Generate My Swim Plan";
+"onboarding.building_title" = "Calibrating your swim profile…";
+"onboarding.check_pool" = "Locking %@ pool length baseline";
+"onboarding.check_swolf" = "Setting target SWOLF zone (%@)";
+"onboarding.check_goal" = "Configuring %@ monthly goal ring";
+"onboarding.plan_ready_badge" = "BLUEPRINT READY";
+"onboarding.plan_ready_title" = "Your Personal Swim Plan";
+"onboarding.target_pace" = "Target Pace";
+"onboarding.target_swolf" = "Target SWOLF";
+"onboarding.est_burn" = "Est. Burn / Swim";
+"onboarding.health_privacy_note" = "Read-only Apple Health sync runs 100% locally on your iPhone. Zero servers, zero tracking, zero watch app crashes.";

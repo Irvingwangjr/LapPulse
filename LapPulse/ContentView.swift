@@ -7,17 +7,21 @@ struct ContentView: View {
     @Environment(\.requestReview) private var requestReview
     @Environment(StoreManager.self) private var storeManager
     @Environment(SwimRepository.self) private var swimRepo
+    @Environment(SwimmerProfileStore.self) private var profileStore
 
     @Query(sort: \ManualSwimRecord.startDate, order: .reverse) private var manualRecords: [ManualSwimRecord]
     @Query private var overrides: [SwimWorkoutOverride]
 
     @AppStorage("swimUnitSystem") private var unitRaw: String = SwimUnitSystem.systemDefault.rawValue
-    @AppStorage("monthlyGoalMeters") private var monthlyGoalMeters: Double = 10_000
-    @AppStorage("weeklyGoalMeters") private var weeklyGoalMeters: Double = 2_500
+    @AppStorage("monthlyGoalMeters") private var monthlyGoalMeters: Double = 12_000
+    @AppStorage("weeklyGoalMeters") private var weeklyGoalMeters: Double = 3_000
+    @AppStorage("hasCompletedSwimOnboarding") private var hasCompletedOnboarding: Bool = false
 
-    @State private var selectedTab = 0
+    @State private var selectedTab: PoolTab = .hub
+    @State private var pageProgress: CGFloat = 0
     @State private var showingPaywall = false
     @State private var showingManualAdd = false
+    @State private var showingOnboardingReplay = false
     @State private var reviewedSessionsCount = 0
 
     private var unit: SwimUnitSystem {
@@ -33,66 +37,155 @@ struct ContentView: View {
     }
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            PoolHubView(
-                sessions: sessions,
-                records: records,
-                unit: unit,
-                monthlyGoalMeters: monthlyGoalMeters,
-                weeklyGoalMeters: weeklyGoalMeters,
-                onShowPaywall: { showingPaywall = true },
-                onShowManualAdd: { showingManualAdd = true },
-                onSwitchToLog: { selectedTab = 1 },
-                onSessionReviewed: handlePositiveMoment
-            )
-            .tabItem {
-                Label(NSLocalizedString("tab.hub", comment: ""), systemImage: "figure.pool.swim")
+        Group {
+            if !hasCompletedOnboarding {
+                SwimOnboardingView(
+                    unitRaw: $unitRaw,
+                    monthlyGoalMeters: $monthlyGoalMeters,
+                    weeklyGoalMeters: $weeklyGoalMeters,
+                    onComplete: {
+                        withAnimation(PoolMotion.bouncy) {
+                            hasCompletedOnboarding = true
+                        }
+                    }
+                )
+                .environment(swimRepo)
+                .environment(profileStore)
+                .transition(.opacity.combined(with: .scale(scale: 1.03)))
+            } else {
+                mainAppContent
+                    .transition(.opacity)
             }
-            .tag(0)
-
-            SwimLogListView(
-                sessions: sessions,
-                records: records,
-                unit: unit,
-                onShowPaywall: { showingPaywall = true },
-                onShowManualAdd: { showingManualAdd = true },
-                onSessionReviewed: handlePositiveMoment
-            )
-            .tabItem {
-                Label(NSLocalizedString("tab.log", comment: ""), systemImage: "list.bullet.rectangle.portrait")
-            }
-            .tag(1)
-
-            RecordsAndTrendsView(
-                sessions: sessions,
-                records: records,
-                unit: unit,
-                onShowPaywall: { showingPaywall = true }
-            )
-            .tabItem {
-                Label(NSLocalizedString("tab.records", comment: ""), systemImage: "trophy.fill")
-            }
-            .tag(2)
-
-            SettingsView(
-                sessions: sessions,
-                unitRaw: $unitRaw,
-                monthlyGoalMeters: $monthlyGoalMeters,
-                weeklyGoalMeters: $weeklyGoalMeters,
-                onShowPaywall: { showingPaywall = true }
-            )
-            .tabItem {
-                Label(NSLocalizedString("tab.settings", comment: ""), systemImage: "gearshape.fill")
-            }
-            .tag(3)
         }
-        .tint(PoolPalette.poolBlue)
+        .animation(PoolMotion.gentle, value: hasCompletedOnboarding)
+    }
+
+    private var mainAppContent: some View {
+        ZStack(alignment: .bottom) {
+            PoolBackdrop(
+                accent: selectedTab.accentColor,
+                secondaryAccent: selectedTab.secondaryAccentColor
+            )
+            .animation(.easeInOut(duration: 0.45), value: selectedTab)
+
+            TabView(selection: $selectedTab) {
+                PoolHubView(
+                    sessions: sessions,
+                    records: records,
+                    unit: unit,
+                    monthlyGoalMeters: monthlyGoalMeters,
+                    weeklyGoalMeters: weeklyGoalMeters,
+                    onShowPaywall: {
+                        PoolHaptics.impact(.light)
+                        showingPaywall = true
+                    },
+                    onShowManualAdd: {
+                        PoolHaptics.impact(.medium)
+                        showingManualAdd = true
+                    },
+                    onSwitchToLog: {
+                        PoolHaptics.selection()
+                        withAnimation(PoolMotion.bouncy) {
+                            selectedTab = .log
+                        }
+                    },
+                    onEditProfile: {
+                        PoolHaptics.impact(.light)
+                        showingOnboardingReplay = true
+                    },
+                    onSessionReviewed: handlePositiveMoment
+                )
+                .trackPoolTabProgress(index: PoolTab.hub.rawValue, in: "poolTabPager") {
+                    pageProgress = $0
+                }
+                .tag(PoolTab.hub)
+
+                SwimLogListView(
+                    sessions: sessions,
+                    manualRecords: manualRecords,
+                    records: records,
+                    unit: unit,
+                    onShowPaywall: {
+                        PoolHaptics.impact(.light)
+                        showingPaywall = true
+                    },
+                    onShowManualAdd: {
+                        PoolHaptics.impact(.medium)
+                        showingManualAdd = true
+                    },
+                    onSessionReviewed: handlePositiveMoment
+                )
+                .trackPoolTabProgress(index: PoolTab.log.rawValue, in: "poolTabPager") {
+                    pageProgress = $0
+                }
+                .tag(PoolTab.log)
+
+                RecordsAndTrendsView(
+                    sessions: sessions,
+                    records: records,
+                    unit: unit,
+                    onShowPaywall: {
+                        PoolHaptics.impact(.light)
+                        showingPaywall = true
+                    }
+                )
+                .trackPoolTabProgress(index: PoolTab.records.rawValue, in: "poolTabPager") {
+                    pageProgress = $0
+                }
+                .tag(PoolTab.records)
+
+                SettingsView(
+                    sessions: sessions,
+                    unitRaw: $unitRaw,
+                    monthlyGoalMeters: $monthlyGoalMeters,
+                    weeklyGoalMeters: $weeklyGoalMeters,
+                    onShowPaywall: {
+                        PoolHaptics.impact(.light)
+                        showingPaywall = true
+                    },
+                    onReplayOnboarding: {
+                        PoolHaptics.impact(.medium)
+                        showingOnboardingReplay = true
+                    }
+                )
+                .trackPoolTabProgress(index: PoolTab.settings.rawValue, in: "poolTabPager") {
+                    pageProgress = $0
+                }
+                .tag(PoolTab.settings)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .coordinateSpace(name: "poolTabPager")
+            .ignoresSafeArea(.container, edges: .bottom)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onChange(of: selectedTab) { _, newTab in
+                withAnimation(PoolMotion.bouncy) {
+                    pageProgress = CGFloat(newTab.rawValue)
+                }
+            }
+
+            FloatingPoolTabBar(selectedTab: $selectedTab, pageProgress: pageProgress)
+                .zIndex(10)
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .tint(PoolPalette.aquaGlow)
         .sheet(isPresented: $showingPaywall) {
             PaywallView()
                 .environment(storeManager)
         }
         .sheet(isPresented: $showingManualAdd) {
             ManualSwimFormView(unit: unit)
+        }
+        .fullScreenCover(isPresented: $showingOnboardingReplay) {
+            SwimOnboardingView(
+                unitRaw: $unitRaw,
+                monthlyGoalMeters: $monthlyGoalMeters,
+                weeklyGoalMeters: $weeklyGoalMeters,
+                onComplete: {
+                    showingOnboardingReplay = false
+                }
+            )
+            .environment(swimRepo)
+            .environment(profileStore)
         }
         .task {
             if swimRepo.isHealthDataAvailable && swimRepo.healthKitSessions.isEmpty && !swimRepo.useDemoData {

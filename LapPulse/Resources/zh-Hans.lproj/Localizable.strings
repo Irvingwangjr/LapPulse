@@ -203,3 +203,77 @@
 "settings.terms" = "服务条款";
 "settings.support" = "联系支持";
 "settings.privacy_footer" = "所有 Apple 健康游泳数据 100% 仅保存在你的 iPhone 本地，LapPulse 绝不上传或收集任何个人健康数据。";
+
+
+/* Swipe Delete & Swimmer Profile */
+"action.delete" = "删除";
+"settings.profile_title" = "我的泳者训练档案";
+"settings.replay_onboarding" = "编辑档案 / 重播开屏引导";
+
+"profile.device.apple_watch" = "Apple Watch";
+"profile.device.apple_watch_sub" = "继续用稳如泰山的原生「体能训练」，告别第三方手表闪退。";
+"profile.device.garmin" = "佳明 Garmin 手表";
+"profile.device.garmin_sub" = "自动读取佳明 Connect 同步到 Apple 健康的泳训数据。";
+"profile.device.manual" = "泳池大钟 / 手动记录";
+"profile.device.manual_sub" = "不戴手表也能轻松记录距离、纯游时间与休息时间。";
+"profile.device.other" = "高驰 COROS / 颂拓等";
+"profile.device.other_sub" = "兼容任意已写入 Apple 健康的游泳训练记录。";
+
+"profile.goal.fitness" = "燃脂塑形与心肺";
+"profile.goal.fitness_sub" = "稳定打卡消耗热量，打造轻松持久的有氧体能。";
+"profile.goal.pace" = "提升配速与 SWOLF 效率";
+"profile.goal.pace_sub" = "拉长每划距离 DPS，稳步突破你的 100m 巡航配速。";
+"profile.goal.triathlon" = "铁人三项 / 公开水域";
+"profile.goal.triathlon_sub" = "追踪 CSS 临界泳速区间与长距离持续输出。";
+"profile.goal.habit" = "养成每周游泳习惯";
+"profile.goal.habit_sub" = "点亮月度泳池热力日历，守住每周连胜纪录。";
+
+"profile.level.beginner" = "入门畅游";
+"profile.level.beginner_hint" = "> 2:30 /100";
+"profile.level.intermediate" = "进阶常客";
+"profile.level.intermediate_hint" = "1:55–2:30 /100";
+"profile.level.advanced" = "快道高手";
+"profile.level.advanced_hint" = "1:30–1:55 /100";
+"profile.level.competitive" = "竞速大神";
+"profile.level.competitive_hint" = "< 1:30 /100";
+
+/* Kinetic Splash & Cal AI Onboarding */
+"onboarding.kinetic_1" = "告别手表闪退。";
+"onboarding.kinetic_2" = "一键修正错趟。";
+"onboarding.kinetic_3" = "看懂你的 SWOLF。";
+"onboarding.kinetic_4" = "让每一趟都算数。";
+"onboarding.skip" = "跳过";
+"onboarding.tagline" = "纯本地泳训分析 • 零账号";
+"onboarding.welcome_sub" = "继续用原生 Apple Watch 或佳明安心游。上岸后 LapPulse 自动拆解纯游配速、SWOLF 效率与个人 PR，数据 100% 留在本地。";
+"onboarding.chip_private" = "纯本地零上传";
+"onboarding.start_cta" = "开始定制我的泳训档案";
+"onboarding.duration_hint" = "仅需 25 秒 • 无需注册登录";
+"onboarding.step_device_title" = "你平时怎么记录游泳？";
+"onboarding.step_device_sub" = "无需装第三方手表端，上岸自动同步分析。";
+"onboarding.step_goal_title" = "你最想达成的游泳目标是？";
+"onboarding.step_goal_sub" = "我们会据此定制你的仪表盘目标与效率基准。";
+"onboarding.step_pool_title" = "常用泳池与主攻泳姿";
+"onboarding.step_pool_sub" = "自动为你校准距离单位与专属 SWOLF 效率参考区间。";
+"onboarding.home_pool_label" = "常用池长";
+"onboarding.pool_short" = "标准短池";
+"onboarding.pool_olympic" = "奥运标准池";
+"onboarding.pool_yards" = "美标码池";
+"onboarding.favorite_stroke_label" = "主攻泳姿";
+"onboarding.step_level_title" = "配速段位与月度目标";
+"onboarding.step_level_sub" = "选好你的泳道速度，左右拨动刻度尺锁定本月泳量。";
+"onboarding.weekly_sessions_label" = "每周计划游几次";
+"onboarding.sessions_per_week" = "每周 %d 次";
+"onboarding.monthly_ruler_label" = "月度距离目标";
+"onboarding.drag_ruler_hint" = "左右滑动刻度尺";
+"onboarding.continue_cta" = "继续";
+"onboarding.generate_plan_cta" = "生成我的专属泳训方案";
+"onboarding.building_title" = "正在校准你的专属泳训方案…";
+"onboarding.check_pool" = "校准 %@ 泳池长度基线";
+"onboarding.check_swolf" = "测算目标 SWOLF 效率区间（%@）";
+"onboarding.check_goal" = "设定 %@ 月度目标进度环";
+"onboarding.plan_ready_badge" = "专属方案已生成";
+"onboarding.plan_ready_title" = "你的个人游泳蓝图";
+"onboarding.target_pace" = "推荐目标配速";
+"onboarding.target_swolf" = "目标 SWOLF";
+"onboarding.est_burn" = "单次预计消耗";
+"onboarding.health_privacy_note" = "只读同步 Apple 健康游泳数据，全程 100% 在你的 iPhone 本地计算，无服务器、无追踪、零手表崩溃。";

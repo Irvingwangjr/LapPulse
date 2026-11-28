@@ -75,6 +75,7 @@ struct LapFixerSheet: View {
                             Text("33.3 m").tag(33.33)
                         }
                         .onChange(of: poolLengthMeters) { _, newLength in
+                            PoolHaptics.selection()
                             for idx in editableLaps.indices where !editableLaps[idx].isRest {
                                 editableLaps[idx].distanceMeters = newLength
                                 editableLaps[idx].isUserEdited = true
@@ -88,6 +89,7 @@ struct LapFixerSheet: View {
                                 }
                             }
                             Button(NSLocalizedString("fixer.apply_all", comment: "")) {
+                                PoolHaptics.impact(.medium)
                                 for idx in editableLaps.indices where !editableLaps[idx].isRest {
                                     editableLaps[idx].strokeStyle = bulkStroke
                                     editableLaps[idx].isUserEdited = true
@@ -98,10 +100,11 @@ struct LapFixerSheet: View {
                         }
 
                         Button {
+                            PoolHaptics.impact(.medium, intensity: 0.85)
                             addMissedLap()
                         } label: {
                             Label(NSLocalizedString("fixer.add_missed_lap", comment: ""), systemImage: "plus.circle.fill")
-                                .foregroundStyle(PoolPalette.poolBlue)
+                                .foregroundStyle(PoolPalette.aquaGlow)
                         }
                     }
                 }
@@ -149,6 +152,7 @@ struct LapFixerSheet: View {
                 if session.hasUserEdits {
                     Section {
                         Button(role: .destructive) {
+                            PoolHaptics.notify(.warning)
                             swimRepo.resetOverride(for: session.id, in: modelContext)
                             dismiss()
                         } label: {
@@ -165,10 +169,14 @@ struct LapFixerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(NSLocalizedString("action.cancel", comment: "")) { dismiss() }
+                    Button(NSLocalizedString("action.cancel", comment: "")) {
+                        PoolHaptics.impact(.light)
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(NSLocalizedString("action.save", comment: "")) {
+                        PoolHaptics.notify(.success)
                         swimRepo.saveOverride(
                             for: session,
                             poolLengthMeters: poolLengthMeters,

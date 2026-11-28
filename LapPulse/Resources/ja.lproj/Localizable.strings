@@ -203,3 +203,77 @@
 "settings.terms" = "利用規約";
 "settings.support" = "サポート";
 "settings.privacy_footer" = "ヘルスケアの水泳データは100%お使いのiPhone内にのみ保存されます。外部送信や個人情報の収集は一切行いません。";
+
+
+/* Swipe Delete & Swimmer Profile */
+"action.delete" = "削除";
+"settings.profile_title" = "マイスイムプラン";
+"settings.replay_onboarding" = "プロフィール編集・初期設定を再表示";
+
+"profile.device.apple_watch" = "Apple Watch";
+"profile.device.apple_watch_sub" = "安定した純正ワークアウトのまま記録。アプリ落ちゼロ。";
+"profile.device.garmin" = "Garmin ウォッチ";
+"profile.device.garmin_sub" = "Garmin Connect経由でヘルスケアに同期された記録を自動解析。";
+"profile.device.manual" = "プール時計・手入力";
+"profile.device.manual_sub" = "ウォッチなしでも距離・実泳タイム・休憩をスッキリ記録。";
+"profile.device.other" = "COROS・Suunto など";
+"profile.device.other_sub" = "Apple ヘルスケアに保存されたすべての水泳記録に対応。";
+
+"profile.goal.fitness" = "ダイエット・体力づくり";
+"profile.goal.fitness_sub" = "消費カロリーと有酸素ベースを無理なく積み上げる。";
+"profile.goal.pace" = "ペース短縮・SWOLF向上";
+"profile.goal.pace_sub" = "ストローク効率（DPS）を磨き、100mペースを更新。";
+"profile.goal.triathlon" = "トライアスロン・OWS";
+"profile.goal.triathlon_sub" = "CSS閾値ゾーンと長距離の持続ペースを管理。";
+"profile.goal.habit" = "週ごとの水泳習慣";
+"profile.goal.habit_sub" = "月間カレンダーを埋めて連続記録をキープ。";
+
+"profile.level.beginner" = "ビギナー";
+"profile.level.beginner_hint" = "> 2:30 /100";
+"profile.level.intermediate" = "レギュラー";
+"profile.level.intermediate_hint" = "1:55–2:30 /100";
+"profile.level.advanced" = "上級レーン";
+"profile.level.advanced_hint" = "1:30–1:55 /100";
+"profile.level.competitive" = "マスターズ・競泳";
+"profile.level.competitive_hint" = "< 1:30 /100";
+
+/* Kinetic Splash & Cal AI Onboarding */
+"onboarding.kinetic_1" = "ウォッチ落ちゼロ。";
+"onboarding.kinetic_2" = "ラップズレを1タップ修正。";
+"onboarding.kinetic_3" = "SWOLFを見える化。";
+"onboarding.kinetic_4" = "すべての1本を力に。";
+"onboarding.skip" = "スキップ";
+"onboarding.tagline" = "完全オフライン水泳分析";
+"onboarding.welcome_sub" = "Apple Watch純正やGarminで安心して泳ぐだけ。LapPulseが実泳ペース・SWOLF効率・自己ベストを端末内で自動解析します。";
+"onboarding.chip_private" = "完全ローカル";
+"onboarding.start_cta" = "マイスイムプランを作成";
+"onboarding.duration_hint" = "約25秒で完了 • アカウント登録不要";
+"onboarding.step_device_title" = "普段どのデバイスで記録しますか？";
+"onboarding.step_device_sub" = "専用ウォッチアプリ不要で、ヘルスケアから自動取り込み。";
+"onboarding.step_goal_title" = "一番かなえたい水泳目標は？";
+"onboarding.step_goal_sub" = "目標に合わせてダッシュボードと効率指標を最適化します。";
+"onboarding.step_pool_title" = "ホームプールと得意泳法";
+"onboarding.step_pool_sub" = "距離単位とSWOLFの目標基準を自動で合わせます。";
+"onboarding.home_pool_label" = "よく泳ぐプール";
+"onboarding.pool_short" = "短水路 25m";
+"onboarding.pool_olympic" = "長水路 50m";
+"onboarding.pool_yards" = "ヤードプール";
+"onboarding.favorite_stroke_label" = "メイン泳法";
+"onboarding.step_level_title" = "泳力と月間目標";
+"onboarding.step_level_sub" = "ペース帯を選び、ルーラーをスライドして月間目標を決定。";
+"onboarding.weekly_sessions_label" = "週の目標回数";
+"onboarding.sessions_per_week" = "週 %d 回";
+"onboarding.monthly_ruler_label" = "月間距離目標";
+"onboarding.drag_ruler_hint" = "左右にスライド";
+"onboarding.continue_cta" = "次へ";
+"onboarding.generate_plan_cta" = "専用スイムプランを作成";
+"onboarding.building_title" = "スイムプロフィールを最適化中…";
+"onboarding.check_pool" = "%@ プールの基準ラインを調整";
+"onboarding.check_swolf" = "目標SWOLFゾーン（%@）を算出";
+"onboarding.check_goal" = "月間 %@ の目標リングを設定";
+"onboarding.plan_ready_badge" = "プラン完成";
+"onboarding.plan_ready_title" = "あなた専用の水泳設計図";
+"onboarding.target_pace" = "目標ペース";
+"onboarding.target_swolf" = "目標SWOLF";
+"onboarding.est_burn" = "1回の目安消費";
+"onboarding.health_privacy_note" = "Apple ヘルスケアの読み取りはすべてiPhone内で完結。外部送信・追跡・ウォッチアプリ落ちは一切ありません。";

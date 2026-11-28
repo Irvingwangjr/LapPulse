@@ -135,6 +135,7 @@ struct ManualSwimFormView: View {
         )
         modelContext.insert(record)
         try? modelContext.save()
+        PoolHaptics.notify(.success)
         dismiss()
     }
 }

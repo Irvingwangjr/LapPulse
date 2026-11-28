@@ -41,7 +41,8 @@ struct SwimDetailView: View {
                     lapSplitsTableCard
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .padding(.top, 12)
+                .padding(.bottom, 108)
             }
         }
         .navigationTitle(session.startDate.formatted(date: .abbreviated, time: .omitted))
@@ -49,6 +50,7 @@ struct SwimDetailView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
+                    PoolHaptics.impact(.light)
                     showingLapFixer = true
                 } label: {
                     Image(systemName: "wrench.and.screwdriver.fill")
@@ -56,6 +58,7 @@ struct SwimDetailView: View {
                 .accessibilityLabel(NSLocalizedString("fixer.title", comment: ""))
 
                 Button {
+                    PoolHaptics.impact(.light)
                     showingShareCard = true
                 } label: {
                     Image(systemName: "square.and.arrow.up")
@@ -148,6 +151,7 @@ struct SwimDetailView: View {
 
             HStack(spacing: 10) {
                 Button {
+                    PoolHaptics.impact(.light)
                     showingSwolfGuide = true
                 } label: {
                     HStack(spacing: 4) {
@@ -224,6 +228,7 @@ struct SwimDetailView: View {
                     .font(.headline.bold())
                 Spacer()
                 Button {
+                    PoolHaptics.impact(.light)
                     showingLapFixer = true
                 } label: {
                     Label(NSLocalizedString("detail.fix_laps_cta", comment: ""), systemImage: "wrench.and.screwdriver")
