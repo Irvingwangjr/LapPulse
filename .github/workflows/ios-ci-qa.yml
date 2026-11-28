@@ -1,0 +1,55 @@
+name: iOS CI (Lint, Unit Tests & Simulator Visual QA)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-visual-qa:
+    runs-on: xcode-27
+    env:
+      APP_NAME: "LapPulse"
+      DERIVED_DATA: "/tmp/lappulse_ci_dd"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest stable Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | grep -v beta | sort -V | tail -n 1)
+          if [ -z "$LATEST_XCODE" ]; then
+            LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          fi
+          echo "Selecting $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Static Preflight Checks (Strings, Plist, Icon, Copy Hygiene)
+        run: |
+          for f in "${APP_NAME}"/Resources/*.lproj/*.strings; do
+            plutil -lint "$f"
+          done
+          plutil -lint "${APP_NAME}/Info.plist"
+          test -f "${APP_NAME}/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+          grep -q '"AppIcon.png"' "${APP_NAME}/Assets.xcassets/AppIcon.appiconset/Contents.json"
+          # Ensure zero geek/defensive/competitor-bashing terms leak back into user copy
+          if grep -rnE '闪退|崩溃|零账号|无服务器|\$180' "${APP_NAME}/Resources"/*.lproj/*.strings; then
+            echo "ERROR: Banned copy detected in Localizable.strings!" >&2
+            exit 1
+          fi
+
+      - name: Run XCTest Unit Suite & 14-Screen Simulator Visual QA
+        run: |
+          chmod +x scripts/sim_visual_qa.sh
+          QA_LANG="zh-Hans" QA_OUT_DIR="build/qa_screenshots" ./scripts/sim_visual_qa.sh
+
+      - name: Upload 14-Screen Simulator QA Screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-visual-qa-screenshots
+          path: build/qa_screenshots/
+          retention-days: 14

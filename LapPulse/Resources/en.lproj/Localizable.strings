@@ -154,7 +154,7 @@
 "share.card_title" = "Swim Session Card";
 "share.rhythm_strip" = "LAP PACE RHYTHM";
 "share.channel_progress" = "Channel %.1f%%";
-"share.watermark" = "Analyzed privately on-device with LapPulse";
+"share.watermark" = "LapPulse · Lap Telemetry";
 "share.cta" = "Share Swim Card";
 
 /* Paywall */
@@ -329,3 +329,6 @@
 "gear.pull_buoy" = "Pull Buoy";
 "gear.snorkel" = "Snorkel";
 "gear.wetsuit" = "Wetsuit";
+"sample.note_1" = "Negative split felt effortless — long glide on the last 500m.";
+"sample.note_2" = "Mixed stroke drill focus — tap the wrench icon to adjust any lap.";
+"sample.note_3" = "50m long-course aerobic endurance set.";

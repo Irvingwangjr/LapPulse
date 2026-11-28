@@ -154,7 +154,7 @@
 "share.card_title" = "Schwimm-Share-Card";
 "share.rhythm_strip" = "BAHN-PACE-RHYTHMUS";
 "share.channel_progress" = "Kanal %.1f%%";
-"share.watermark" = "100 % lokal analysiert mit LapPulse";
+"share.watermark" = "LapPulse · Lap Telemetry";
 "share.cta" = "Karte teilen";
 
 /* Paywall */
@@ -329,3 +329,6 @@
 "gear.pull_buoy" = "Pullbuoy";
 "gear.snorkel" = "Schnorchel";
 "gear.wetsuit" = "Neopren";
+"sample.note_1" = "Starker Negative Split — langes, ruhiges Gleiten auf den letzten 500 m.";
+"sample.note_2" = "Technik-Mix — über das Werkzeug-Symbol lassen sich einzelne Bahnen anpassen.";
+"sample.note_3" = "50-m-Langbahn-Ausdauereinheit im stabilen Grundlagenbereich.";

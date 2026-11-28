@@ -24,12 +24,11 @@ struct SwolfSummary {
             color = PoolPalette.mintLane
         case 40..<48:
             grade = NSLocalizedString("swolf.grade_steady", comment: "")
-            color = PoolPalette.poolBlue
+            color = .white
         default:
             grade = NSLocalizedString("swolf.grade_building", comment: "")
             color = PoolPalette.goldPR
         }
-        // Map norm25 in [24 ... 62] -> [0.04 ... 0.96]
         let clamped = min(62.0, max(24.0, norm25))
         let fraction = (clamped - 24.0) / (62.0 - 24.0)
         return SwolfSummary(
@@ -42,7 +41,7 @@ struct SwolfSummary {
     }
 }
 
-// MARK: - Reusable Compact Visual SWOLF Spectrum Gauge (Lower on Left = Better!)
+// MARK: - Reusable Precision SWOLF Spectrum Gauge (Lower on Left = Better!)
 
 struct SwolfVisualGauge: View {
     let swolfValue: Double?
@@ -51,11 +50,11 @@ struct SwolfVisualGauge: View {
     var body: some View {
         let summary = swolfValue.map { SwolfSummary.evaluate(swolf: $0, poolLengthMeters: poolLengthMeters) }
 
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack {
                 Text(NSLocalizedString("swolf.lower_is_better", comment: ""))
-                    .font(.caption2.bold())
-                    .foregroundStyle(PoolPalette.aquaGlow)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.55))
                 Spacer()
                 if let summary {
                     Text("SWOLF \(summary.rawValue) · \(summary.gradeLabel)")
@@ -73,43 +72,42 @@ struct SwolfVisualGauge: View {
                                 colors: [
                                     PoolPalette.aquaGlow,
                                     PoolPalette.mintLane,
-                                    PoolPalette.poolBlue,
+                                    Color.white.opacity(0.55),
                                     PoolPalette.goldPR
                                 ],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
                         )
-                        .frame(height: 8)
-                        .opacity(0.88)
+                        .frame(height: 5)
+                        .opacity(0.85)
 
                     if let summary {
-                        let markerX = min(w - 14, max(0, w * summary.gaugeFraction - 7))
+                        let markerX = min(w - 12, max(0, w * summary.gaugeFraction - 6))
                         Circle()
                             .fill(Color.white)
-                            .frame(width: 14, height: 14)
-                            .overlay(Circle().strokeBorder(summary.tintColor, lineWidth: 2.5))
-                            .shadow(color: summary.tintColor.opacity(0.8), radius: 6)
+                            .frame(width: 12, height: 12)
+                            .overlay(Circle().strokeBorder(PoolPalette.abyssalBase, lineWidth: 2))
                             .offset(x: markerX)
                     }
                 }
             }
-            .frame(height: 14)
+            .frame(height: 12)
 
             HStack {
                 Text(NSLocalizedString("swolf.scale_fast", comment: ""))
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(PoolPalette.aquaGlow.opacity(0.9))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.52))
                 Spacer()
                 Text(NSLocalizedString("swolf.scale_starter", comment: ""))
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.white.opacity(0.40))
             }
         }
     }
 }
 
-// MARK: - 3-Second Visual SWOLF Explainer Sheet
+// MARK: - 3-Second Visual SWOLF Explainer Sheet (Flat Editorial Hierarchy)
 
 struct SwolfExplainerSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -120,22 +118,14 @@ struct SwolfExplainerSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                PoolBackdrop(accent: PoolPalette.aquaGlow, secondaryAccent: PoolPalette.mintLane)
+                PoolBackdrop()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        // Hero badge: Swim + Golf = Lower is Better!
+                    VStack(alignment: .leading, spacing: 20) {
                         VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "arrow.down.circle.fill")
-                                    .foregroundStyle(PoolPalette.mintLane)
-                                Text(NSLocalizedString("swolf.lower_is_better", comment: ""))
-                                    .font(.caption.bold())
-                                    .foregroundStyle(PoolPalette.mintLane)
-                            }
-                            .padding(.horizontal, 11)
-                            .padding(.vertical, 5)
-                            .background(PoolPalette.mintLane.opacity(0.16), in: Capsule())
+                            Text(NSLocalizedString("swolf.lower_is_better", comment: ""))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(PoolPalette.mintLane)
 
                             Text(NSLocalizedString("swolf.explain_headline", comment: ""))
                                 .font(.title2.bold())
@@ -143,47 +133,50 @@ struct SwolfExplainerSheet: View {
 
                             Text(NSLocalizedString("swolf.explain_body", comment: ""))
                                 .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.76))
+                                .foregroundStyle(.white.opacity(0.64))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
-                        // 3-Box Visual Equation Card: 25s + 15 strokes = 40 SWOLF
-                        VStack(alignment: .leading, spacing: 12) {
+                        // Flat Architectural Formula Strip (ZERO Nested Colored Boxes)
+                        VStack(alignment: .leading, spacing: 14) {
                             Text(NSLocalizedString("swolf.example_title", comment: ""))
-                                .font(.caption.bold())
-                                .foregroundStyle(.white.opacity(0.62))
+                                .font(.system(size: 11, weight: .semibold))
+                                .tracking(1.0)
+                                .foregroundStyle(.white.opacity(0.46))
                                 .textCase(.uppercase)
 
-                            HStack(spacing: 8) {
-                                formulaBox(
+                            HStack(spacing: 0) {
+                                formulaColumn(
                                     value: "25s",
                                     label: NSLocalizedString("swolf.box_time", comment: ""),
-                                    color: PoolPalette.poolBlue
+                                    color: .white
                                 )
                                 Text("+")
-                                    .font(.title3.bold())
-                                    .foregroundStyle(.white.opacity(0.55))
-                                formulaBox(
+                                    .font(.title3.weight(.light))
+                                    .foregroundStyle(.white.opacity(0.35))
+                                    .frame(width: 24)
+                                formulaColumn(
                                     value: "15",
                                     label: NSLocalizedString("swolf.box_strokes", comment: ""),
                                     color: PoolPalette.aquaGlow
                                 )
                                 Text("=")
-                                    .font(.title3.bold())
-                                    .foregroundStyle(.white.opacity(0.55))
-                                formulaBox(
+                                    .font(.title3.weight(.light))
+                                    .foregroundStyle(.white.opacity(0.35))
+                                    .frame(width: 24)
+                                formulaColumn(
                                     value: "40",
                                     label: "SWOLF",
                                     color: PoolPalette.mintLane
                                 )
                             }
                         }
-                        .poolCard(cornerRadius: 22, padding: 16)
+                        .poolCard()
 
                         // Live Visual Spectrum Gauge + 25m Tier Table
                         VStack(alignment: .leading, spacing: 14) {
                             Text(NSLocalizedString("swolf.tiers_title", comment: ""))
-                                .font(.headline.bold())
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.white)
 
                             SwolfVisualGauge(
@@ -191,28 +184,30 @@ struct SwolfExplainerSheet: View {
                                 poolLengthMeters: poolLengthMeters
                             )
 
-                            VStack(spacing: 8) {
+                            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
+
+                            VStack(spacing: 9) {
                                 tierRow(range: "< 30", title: NSLocalizedString("swolf.grade_elite", comment: ""), color: PoolPalette.aquaGlow)
                                 tierRow(range: "30 – 37", title: NSLocalizedString("swolf.grade_smooth", comment: ""), color: PoolPalette.mintLane)
-                                tierRow(range: "38 – 45", title: NSLocalizedString("swolf.grade_steady", comment: ""), color: PoolPalette.poolBlue)
+                                tierRow(range: "38 – 45", title: NSLocalizedString("swolf.grade_steady", comment: ""), color: .white)
                                 tierRow(range: "50+", title: NSLocalizedString("swolf.grade_building", comment: ""), color: PoolPalette.goldPR)
                             }
                         }
-                        .poolCard(cornerRadius: 22, padding: 16)
+                        .poolCard()
 
                         // Apple Watch Baseline Tip
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: "applewatch")
-                                .font(.title3)
-                                .foregroundStyle(PoolPalette.aquaGlow)
+                                .font(.subheadline)
+                                .foregroundStyle(.white.opacity(0.75))
+                                .padding(.top, 1)
                             Text(NSLocalizedString("swolf.explain_apple_watch", comment: ""))
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.76))
+                                .foregroundStyle(.white.opacity(0.62))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(PoolPalette.aquaGlow.opacity(0.11), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .poolCard()
                     }
                     .padding(18)
                 }
@@ -225,6 +220,7 @@ struct SwolfExplainerSheet: View {
                         PoolHaptics.impact(.light)
                         dismiss()
                     }
+                    .foregroundStyle(.white)
                 }
             }
         }
@@ -232,37 +228,30 @@ struct SwolfExplainerSheet: View {
         .presentationDetents([.large])
     }
 
-    private func formulaBox(value: String, label: String, color: Color) -> some View {
+    private func formulaColumn(value: String, label: String, color: Color) -> some View {
         VStack(spacing: 4) {
             Text(value)
                 .font(.title2.bold().monospacedDigit())
                 .foregroundStyle(color)
             Text(label)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.72))
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.white.opacity(0.48))
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .padding(.horizontal, 6)
-        .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(color.opacity(0.28), lineWidth: 0.8)
-        )
     }
 
     private func tierRow(range: String, title: String, color: Color) -> some View {
         HStack {
-            Circle().fill(color).frame(width: 8, height: 8)
+            Circle().fill(color).frame(width: 6, height: 6)
             Text(range)
-                .font(.caption.bold().monospacedDigit())
+                .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.white)
                 .frame(width: 64, alignment: .leading)
             Text(title)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.white.opacity(0.76))
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.68))
             Spacer()
         }
     }

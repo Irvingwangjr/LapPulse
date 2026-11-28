@@ -23,6 +23,9 @@ struct ContentView: View {
     @State private var showingManualAdd = false
     @State private var showingOnboardingReplay = false
     @State private var reviewedSessionsCount = 0
+    #if DEBUG
+    @State private var qaOverlaySheet: String?
+    #endif
 
     // Memoized analytics cache — recomputed ONLY when underlying workout data or unit changes (NEVER on 120Hz swipes!)
     @State private var cachedSessions: [SwimSession] = []
@@ -67,6 +70,9 @@ struct ContentView: View {
             applyDebugLaunchOverrides()
             #endif
             recomputeDerivedCache()
+            #if DEBUG
+            scheduleDebugOverlaySheetIfNeeded()
+            #endif
         }
         .onChange(of: dataFingerprint) { _, _ in
             recomputeDerivedCache()
@@ -182,6 +188,42 @@ struct ContentView: View {
         .sheet(isPresented: $showingManualAdd) {
             ManualSwimFormView(unit: unit)
         }
+        #if DEBUG
+        .sheet(isPresented: Binding(
+            get: { qaOverlaySheet != nil },
+            set: { if !$0 { qaOverlaySheet = nil } }
+        )) {
+            if let first = cachedSessions.first {
+                let firstM = cachedMetricsByID[first.id] ?? SwimAnalyticsEngine.analyze(session: first, allSessions: cachedSessions)
+                switch qaOverlaySheet {
+                case "detail":
+                    NavigationStack {
+                        SwimDetailView(
+                            session: first,
+                            allSessions: cachedSessions,
+                            records: cachedRecords,
+                            unit: unit,
+                            onSessionReviewed: {}
+                        )
+                    }
+                case "lapfixer":
+                    LapFixerSheet(session: first, unit: unit)
+                case "sharecard":
+                    SwimShareCardSheet(
+                        session: first,
+                        metrics: firstM,
+                        records: cachedRecords,
+                        unit: unit,
+                        isPR: cachedRecords.prSessionIDs.contains(first.id)
+                    )
+                case "swolf":
+                    SwolfExplainerSheet(highlightSwolf: firstM.averageSwolf, poolLengthMeters: first.poolLengthMeters)
+                default:
+                    EmptyView()
+                }
+            }
+        }
+        #endif
         .fullScreenCover(isPresented: $showingOnboardingReplay) {
             SwimOnboardingView(
                 unitRaw: $unitRaw,
@@ -262,9 +304,37 @@ struct ContentView: View {
             hasCompletedOnboarding = true
             selectedTab = .hub
             pagerState.progress = 0
-            showingManualAdd = true
+        case "paywall":
+            hasCompletedOnboarding = true
+            selectedTab = .hub
+            pagerState.progress = 0
+        case "detail", "lapfixer", "sharecard", "swolf":
+            hasCompletedOnboarding = true
+            selectedTab = .hub
+            pagerState.progress = 0
         default:
             break
+        }
+    }
+
+    private func scheduleDebugOverlaySheetIfNeeded() {
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: "-qaScreen"), idx + 1 < args.count else { return }
+        let target = args[idx + 1]
+        guard ["manual", "paywall", "detail", "lapfixer", "sharecard", "swolf"].contains(target) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            if cachedSessions.isEmpty {
+                recomputeDerivedCache()
+            }
+            switch target {
+            case "manual":
+                showingManualAdd = true
+            case "paywall":
+                showingPaywall = true
+            default:
+                qaOverlaySheet = target
+            }
         }
     }
     #endif

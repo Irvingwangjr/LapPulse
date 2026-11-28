@@ -47,11 +47,12 @@ enum SwimHabitGridBuilder {
         metricsByID: [String: SwimSessionMetrics],
         records: SwimPersonalRecords,
         unit: SwimUnitSystem,
-        weekCount: Int
+        weekCount: Int,
+        now: Date = Date()
     ) -> SwimHabitGridSnapshot {
         var cal = Calendar.current
         cal.firstWeekday = 2
-        let today = cal.startOfDay(for: Date())
+        let today = cal.startOfDay(for: now)
 
         var grouped: [Date: [SwimSession]] = [:]
         for s in sessions {
@@ -141,18 +142,18 @@ enum SwimHabitGridBuilder {
     }
 
     static func tileColor(level: Int, isFuture: Bool) -> Color {
-        if isFuture { return Color.white.opacity(0.02) }
+        if isFuture { return Color.white.opacity(0.025) }
         switch level {
-        case 0: return Color(poolHex: "#151B24")
-        case 1: return Color(poolHex: "#0A4A7A")
-        case 2: return Color(poolHex: "#0A84FF")
-        case 3: return Color(poolHex: "#5AC8FA")
-        default: return Color(poolHex: "#A5E8FF")
+        case 0: return Color(poolHex: "#171B22")
+        case 1: return Color(poolHex: "#0B3954")
+        case 2: return Color(poolHex: "#0E6BA8")
+        case 3: return Color(poolHex: "#38BDF8")
+        default: return Color(poolHex: "#BAE6FD")
         }
     }
 }
 
-// MARK: - Single-Pass Metal Canvas HabitKit Grid (119 Tiles in 1 Draw Call — Locked 120FPS!)
+// MARK: - Single-Pass Metal Canvas Swim Check-In Grid (119 Tiles in 1 Draw Call — Locked 120FPS!)
 
 struct SwimHabitGridCard: View {
     let sessions: [SwimSession]
@@ -177,19 +178,10 @@ struct SwimHabitGridCard: View {
         let swumToday = data.swumToday
 
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .fill(PoolPalette.poolBlue.opacity(0.18))
-                        .frame(width: 42, height: 42)
-                    Image(systemName: "figure.pool.swim")
-                        .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(PoolPalette.aquaGlow)
-                }
-
+            HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(NSLocalizedString("habit.grid_title", comment: ""))
-                        .font(.headline.bold())
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                     Text(String(
                         format: NSLocalizedString("habit.grid_subtitle", comment: ""),
@@ -198,7 +190,7 @@ struct SwimHabitGridCard: View {
                         records.currentWeekStreak
                     ))
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.56))
+                    .foregroundStyle(.white.opacity(0.48))
                     .lineLimit(1)
                 }
 
@@ -209,10 +201,14 @@ struct SwimHabitGridCard: View {
                     showingGridShareSheet = true
                 } label: {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.75))
-                        .frame(width: 36, height: 36)
-                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.72))
+                        .frame(width: 32, height: 32)
+                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
+                        )
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
                 .accessibilityLabel(NSLocalizedString("habit.share_wall", comment: ""))
@@ -226,33 +222,28 @@ struct SwimHabitGridCard: View {
                         onQuickLogToday()
                     }
                 } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(
-                                swumToday
-                                    ? AnyShapeStyle(LinearGradient(colors: [PoolPalette.poolBlue, PoolPalette.aquaGlow], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                    : AnyShapeStyle(Color.white.opacity(0.08))
-                            )
-                            .frame(width: 40, height: 40)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .strokeBorder(swumToday ? Color.white.opacity(0.28) : PoolPalette.aquaGlow.opacity(0.45), lineWidth: 1)
-                            )
-
-                        Image(systemName: swumToday ? "checkmark" : "plus")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(swumToday ? Color(poolHex: "#000000") : PoolPalette.aquaGlow)
-                    }
+                    Image(systemName: swumToday ? "checkmark" : "plus")
+                        .font(.system(size: 13.5, weight: .bold))
+                        .foregroundStyle(swumToday ? PoolPalette.abyssalBase : .white)
+                        .frame(width: 32, height: 32)
+                        .background(
+                            swumToday ? Color.white : Color.white.opacity(0.08),
+                            in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .strokeBorder(swumToday ? Color.clear : PoolPalette.hairline, lineWidth: 0.5)
+                        )
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.88))
             }
 
             if let picked = selectedDay {
-                selectedDayPill(for: picked, summary: data.summaryByDay[picked])
+                selectedDayStrip(for: picked, summary: data.summaryByDay[picked])
                     .transition(.opacity)
             }
 
-            // Single-Pass SwiftUI Canvas for 17x7 (119) Tiles + Exact Coordinate Tap Hit-Testing
+            // Single-Pass SwiftUI Canvas for 17x7 (119) Tiles + Exact Tap Hit-Testing
             GeometryReader { geo in
                 let cols = max(1, data.weeks.count)
                 let gap: CGFloat = 4
@@ -264,7 +255,7 @@ struct SwimHabitGridCard: View {
                             let x = CGFloat(c) * (cellSize + gap)
                             let y = CGFloat(r) * (cellSize + gap)
                             let rect = CGRect(x: x, y: y, width: cellSize, height: cellSize)
-                            let path = Path(roundedRect: rect, cornerRadius: 3.5)
+                            let path = Path(roundedRect: rect, cornerRadius: 3)
 
                             let summary = data.summaryByDay[day]
                             let level = summary?.intensityLevel ?? 0
@@ -276,11 +267,11 @@ struct SwimHabitGridCard: View {
                             ctx.fill(path, with: .color(SwimHabitGridBuilder.tileColor(level: level, isFuture: isFuture)))
 
                             if isSelected {
-                                ctx.stroke(path, with: .color(.white), lineWidth: 1.6)
+                                ctx.stroke(path, with: .color(.white), lineWidth: 1.5)
                             } else if hasPR {
-                                ctx.stroke(path, with: .color(PoolPalette.goldPR), lineWidth: 1.2)
+                                ctx.stroke(path, with: .color(PoolPalette.goldPR), lineWidth: 1.0)
                             } else if isToday {
-                                ctx.stroke(path, with: .color(.white.opacity(0.70)), lineWidth: 1.1)
+                                ctx.stroke(path, with: .color(.white.opacity(0.65)), lineWidth: 1.0)
                             }
                         }
                     }
@@ -305,44 +296,39 @@ struct SwimHabitGridCard: View {
             }
             .aspectRatio(CGFloat(max(1, data.weeks.count)) / 7.0, contentMode: .fit)
 
-            // Footer: Year Stats + Classic HabitKit Legend
+            // Whisper-Clean Footer: Year Summary Link + Compact Intensity Legend
             HStack(spacing: 8) {
                 Button {
                     PoolHaptics.impact(.light)
                     showingFullYearSheet = true
                 } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "calendar")
-                            .font(.caption2.bold())
+                    HStack(spacing: 4) {
                         Text(String(
                             format: NSLocalizedString("habit.days_this_year", comment: ""),
                             data.totalSwimDaysThisYear
                         ))
-                        .font(.caption2.bold())
+                        .font(.caption.weight(.medium))
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.system(size: 9, weight: .semibold))
                     }
-                    .foregroundStyle(PoolPalette.aquaGlow)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(PoolPalette.aquaGlow.opacity(0.14), in: Capsule())
+                    .foregroundStyle(.white.opacity(0.66))
                 }
-                .buttonStyle(BouncyButtonStyle(scale: 0.94))
+                .buttonStyle(.plain)
 
                 Spacer()
 
                 HStack(spacing: 3) {
                     Text(NSLocalizedString("habit.legend_less", comment: ""))
                         .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.40))
                     ForEach(0..<5, id: \.self) { lvl in
-                        RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(SwimHabitGridBuilder.tileColor(level: lvl, isFuture: false))
-                            .frame(width: 10, height: 10)
+                            .frame(width: 9, height: 9)
                     }
                     Text(NSLocalizedString("habit.legend_more", comment: ""))
                         .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.40))
                 }
             }
         }
@@ -355,24 +341,24 @@ struct SwimHabitGridCard: View {
         }
     }
 
-    private func selectedDayPill(for date: Date, summary: SwimDaySummary?) -> some View {
+    private func selectedDayStrip(for date: Date, summary: SwimDaySummary?) -> some View {
         HStack(spacing: 8) {
             Circle()
-                .fill(summary != nil ? PoolPalette.aquaGlow : Color.white.opacity(0.3))
-                .frame(width: 7, height: 7)
+                .fill(summary != nil ? PoolPalette.aquaGlow : Color.white.opacity(0.30))
+                .frame(width: 6, height: 6)
             Text(date.formatted(date: .abbreviated, time: .omitted))
-                .font(.caption.bold())
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(.white)
 
             if let s = summary {
-                Text("·").foregroundStyle(.white.opacity(0.4))
+                Text("·").foregroundStyle(.white.opacity(0.35))
                 Text(unit.formatDistance(s.totalDistanceMeters))
                     .font(.caption.bold().monospacedDigit())
                     .foregroundStyle(PoolPalette.aquaGlow)
                 if let pace = s.bestPaceSeconds {
                     Text("· \(SwimFormatters.formatPace(pace))\(unit.paceUnitLabel)")
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.75))
+                        .foregroundStyle(.white.opacity(0.68))
                 }
                 if let sw = s.avgSwolf {
                     Text("· SWOLF \(Int(sw.rounded()))")
@@ -382,13 +368,14 @@ struct SwimHabitGridCard: View {
             } else {
                 Text("· \(NSLocalizedString("habit.rest_day", comment: ""))")
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.white.opacity(0.48))
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.vertical, 6)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
+        }
     }
 }
 
@@ -418,31 +405,35 @@ private struct FullYearHabitGridSheet: View {
 
         NavigationStack {
             ZStack {
-                PoolBackdrop(accent: PoolPalette.poolBlue, secondaryAccent: PoolPalette.aquaGlow)
+                PoolBackdrop()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        HStack(spacing: 10) {
-                            statBox(
+                    VStack(alignment: .leading, spacing: 20) {
+                        // Open 3-Column Hairline Stats Strip (Zero Card-In-Card)
+                        HStack(spacing: 0) {
+                            statColumn(
                                 label: NSLocalizedString("habit.stat_swim_days", comment: ""),
                                 value: "\(data.totalSwimDaysThisYear)",
-                                color: PoolPalette.aquaGlow
+                                color: .white
                             )
-                            statBox(
+                            Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 12)
+                            statColumn(
                                 label: NSLocalizedString("habit.stat_best_streak", comment: ""),
                                 value: String(format: NSLocalizedString("hub.week_streak", comment: ""), data.longestWeekStreak),
                                 color: PoolPalette.goldPR
                             )
-                            statBox(
+                            Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 12)
+                            statColumn(
                                 label: NSLocalizedString("habit.stat_year_volume", comment: ""),
                                 value: unit.formatDistance(records.yearlyDistanceMeters),
-                                color: PoolPalette.mintLane
+                                color: PoolPalette.aquaGlow
                             )
                         }
+                        .poolCard()
 
                         VStack(alignment: .leading, spacing: 12) {
                             Text(NSLocalizedString("habit.full_year_title", comment: ""))
-                                .font(.headline.bold())
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.white)
 
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -455,7 +446,7 @@ private struct FullYearHabitGridSheet: View {
                                                 width: cell,
                                                 height: cell
                                             )
-                                            let path = Path(roundedRect: rect, cornerRadius: 3.5)
+                                            let path = Path(roundedRect: rect, cornerRadius: 3)
                                             let summary = data.summaryByDay[day]
                                             let level = summary?.intensityLevel ?? 0
                                             ctx.fill(path, with: .color(SwimHabitGridBuilder.tileColor(level: level, isFuture: day > today)))
@@ -481,18 +472,17 @@ private struct FullYearHabitGridSheet: View {
 
                             if let day = selectedDay {
                                 let s = data.summaryByDay[day]
+                                Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
                                 HStack {
                                     Text(day.formatted(date: .abbreviated, time: .omitted))
-                                        .font(.caption.bold())
+                                        .font(.caption.weight(.semibold))
                                         .foregroundStyle(.white)
-                                    Text("·").foregroundStyle(.white.opacity(0.4))
+                                    Text("·").foregroundStyle(.white.opacity(0.35))
                                     Text(s != nil ? unit.formatDistance(s!.totalDistanceMeters) : NSLocalizedString("habit.rest_day", comment: ""))
                                         .font(.caption.bold().monospacedDigit())
-                                        .foregroundStyle(s != nil ? PoolPalette.aquaGlow : .white.opacity(0.55))
+                                        .foregroundStyle(s != nil ? PoolPalette.aquaGlow : .white.opacity(0.48))
                                     Spacer()
                                 }
-                                .padding(10)
-                                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             }
                         }
                         .poolCard()
@@ -523,24 +513,23 @@ private struct FullYearHabitGridSheet: View {
         .preferredColorScheme(.dark)
     }
 
-    private func statBox(label: String, value: String, color: Color) -> some View {
+    private func statColumn(label: String, value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
                 .font(.caption2)
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.white.opacity(0.48))
                 .lineLimit(1)
             Text(value)
                 .font(.headline.bold().monospacedDigit())
                 .foregroundStyle(color)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.72)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .poolCard(cornerRadius: 16, padding: 12)
     }
 }
 
-// MARK: - HabitKit-Style 4:5 Shareable Annual Swim Check-In Wall Card
+// MARK: - Gallery-Grade 4:5 Shareable Annual Swim Check-In Poster
 
 private struct SwimHabitWallShareSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -559,41 +548,44 @@ private struct SwimHabitWallShareSheet: View {
 
         return ZStack {
             LinearGradient(
-                colors: [Color(poolHex: "#000000"), Color(poolHex: "#08121E"), Color(poolHex: "#03060B")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+                colors: [Color(poolHex: "#000000"), Color(poolHex: "#090D14")],
+                startPoint: .top,
+                endPoint: .bottom
             )
 
             RadialGradient(
-                colors: [PoolPalette.aquaGlow.opacity(0.18), Color.clear],
-                center: UnitPoint(x: 0.85, y: 0.08),
+                colors: [PoolPalette.aquaGlow.opacity(0.11), Color.clear],
+                center: UnitPoint(x: 0.85, y: 0.06),
                 startRadius: 10,
-                endRadius: 240
+                endRadius: 230
             )
 
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 20) {
                 HStack {
-                    HStack(spacing: 8) {
-                        Image(systemName: "figure.pool.swim")
-                            .font(.headline.bold())
-                            .foregroundStyle(PoolPalette.aquaGlow)
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("LAPPULSE")
-                            .font(.caption.weight(.heavy))
-                            .tracking(2.2)
+                            .font(.system(size: 11, weight: .heavy))
+                            .tracking(2.6)
                             .foregroundStyle(.white)
+                        Text("LAP TELEMETRY")
+                            .font(.system(size: 9, weight: .semibold))
+                            .tracking(1.6)
+                            .foregroundStyle(.white.opacity(0.42))
                     }
                     Spacer()
                     Text("\(Calendar.current.component(.year, from: Date()))")
                         .font(.caption.bold().monospacedDigit())
-                        .foregroundStyle(PoolPalette.aquaGlow)
+                        .foregroundStyle(.white.opacity(0.75))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                        .background(PoolPalette.aquaGlow.opacity(0.16), in: Capsule())
+                        .background(Color.white.opacity(0.08), in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5))
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(unit.formatDistance(records.yearlyDistanceMeters))
-                        .font(.system(size: 42, weight: .bold, design: .rounded))
+                        .font(.system(size: 46, weight: .bold, design: .rounded))
+                        .tracking(-0.8)
                         .monospacedDigit()
                         .foregroundStyle(.white)
                     Text(String(
@@ -602,10 +594,10 @@ private struct SwimHabitWallShareSheet: View {
                         data.longestWeekStreak
                     ))
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.72))
+                    .foregroundStyle(.white.opacity(0.58))
                 }
 
-                // Glowing 20-week HabitKit Canvas Wall
+                // 20-Week Swim Grid Canvas
                 Canvas { ctx, size in
                     let cols = max(1, data.weeks.count)
                     let gap: CGFloat = 3.5
@@ -613,7 +605,7 @@ private struct SwimHabitWallShareSheet: View {
                     for (c, week) in data.weeks.enumerated() {
                         for (r, day) in week.enumerated() {
                             let rect = CGRect(x: CGFloat(c) * (cell + gap), y: CGFloat(r) * (cell + gap), width: cell, height: cell)
-                            let path = Path(roundedRect: rect, cornerRadius: 3)
+                            let path = Path(roundedRect: rect, cornerRadius: 2.5)
                             let s = data.summaryByDay[day]
                             ctx.fill(path, with: .color(SwimHabitGridBuilder.tileColor(level: s?.intensityLevel ?? 0, isFuture: day > today)))
                             if s?.hasPR ?? false {
@@ -623,44 +615,50 @@ private struct SwimHabitWallShareSheet: View {
                     }
                 }
                 .frame(height: 108)
-                .padding(14)
-                .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .padding(12)
+                .background(Color.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 0.7)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
                 )
 
-                HStack(spacing: 10) {
-                    sharePill(
+                Rectangle().fill(PoolPalette.hairline).frame(height: 0.5)
+
+                // Open 3-Column Hairline Stats (Zero Nested Colored Boxes)
+                HStack(spacing: 0) {
+                    posterStat(
                         label: NSLocalizedString("pr.best_swolf", comment: ""),
                         value: records.bestSwolfOverall.map { "\($0) ↓" } ?? "—",
                         color: PoolPalette.mintLane
                     )
-                    sharePill(
+                    Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 32).padding(.horizontal, 10)
+                    posterStat(
                         label: NSLocalizedString("pr.fastest_100", comment: ""),
                         value: "\(SwimFormatters.formatPace(records.fastest100PaceSeconds))\(unit.paceUnitLabel)",
-                        color: PoolPalette.aquaGlow
+                        color: .white
                     )
-                    sharePill(
+                    Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 32).padding(.horizontal, 10)
+                    posterStat(
                         label: NSLocalizedString("pr.landmark_title", comment: ""),
                         value: String(format: "%.1f%%", records.englishChannelPercent),
-                        color: PoolPalette.goldPR
+                        color: PoolPalette.aquaGlow
                     )
                 }
 
                 Spacer(minLength: 4)
 
                 Text(NSLocalizedString("share.watermark", comment: ""))
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.45))
+                    .font(.system(size: 10, weight: .medium))
+                    .tracking(0.8)
+                    .foregroundStyle(.white.opacity(0.36))
             }
             .padding(24)
         }
         .frame(width: 360, height: 450)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.14), lineWidth: 0.6)
         )
     }
 
@@ -678,12 +676,12 @@ private struct SwimHabitWallShareSheet: View {
                         ) {
                             Label(NSLocalizedString("habit.share_wall", comment: ""), systemImage: "square.and.arrow.up")
                                 .font(.headline.bold())
-                                .foregroundStyle(Color(poolHex: "#000000"))
+                                .foregroundStyle(PoolPalette.abyssalBase)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 16)
-                                .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
-                        .buttonStyle(BouncyButtonStyle(scale: 0.96))
+                        .buttonStyle(BouncyButtonStyle(scale: 0.97))
                         .padding(.horizontal, 22)
                     }
                 }
@@ -712,20 +710,18 @@ private struct SwimHabitWallShareSheet: View {
         .preferredColorScheme(.dark)
     }
 
-    private func sharePill(label: String, value: String, color: Color) -> some View {
+    private func posterStat(label: String, value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label)
                 .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.white.opacity(0.46))
                 .lineLimit(1)
             Text(value)
-                .font(.caption.bold().monospacedDigit())
+                .font(.subheadline.bold().monospacedDigit())
                 .foregroundStyle(color)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.72)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

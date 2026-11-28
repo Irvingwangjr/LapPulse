@@ -27,18 +27,20 @@ struct SwimLogListView: View {
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 14) {
+                LazyVStack(spacing: 12) {
                     headerBar
+                        .padding(.bottom, 2)
                     strokeFilterStrip
+                        .padding(.bottom, 4)
 
                     if filteredSessions.isEmpty {
                         VStack(spacing: 10) {
                             Image(systemName: "figure.pool.swim")
-                                .font(.title)
-                                .foregroundStyle(.white.opacity(0.35))
+                                .font(.title2)
+                                .foregroundStyle(.white.opacity(0.32))
                             Text(NSLocalizedString("log.empty_filter", comment: ""))
                                 .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(.white.opacity(0.54))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 44)
@@ -50,12 +52,11 @@ struct SwimLogListView: View {
                                 Button(action: onShowPaywall) {
                                     sessionRow(session: session, locked: true)
                                 }
-                                .buttonStyle(BouncyButtonStyle(scale: 0.98))
-                                .poolScrollMotion()
+                                .buttonStyle(BouncyButtonStyle(scale: 0.985))
                             } else if session.isManualRecord, let manualObj = manualRecords.first(where: { $0.recordID == session.id }) {
                                 SwipeToDeleteCard(
                                     itemID: session.id,
-                                    cornerRadius: 20,
+                                    cornerRadius: 16,
                                     activeSwipeID: $activeSwipeID
                                 ) {
                                     modelContext.delete(manualObj)
@@ -72,10 +73,9 @@ struct SwimLogListView: View {
                                     } label: {
                                         sessionRow(session: session, locked: false)
                                     }
-                                    .buttonStyle(BouncyButtonStyle(scale: 0.98))
+                                    .buttonStyle(BouncyButtonStyle(scale: 0.985))
                                     .simultaneousGesture(TapGesture().onEnded { PoolHaptics.impact(.light) })
                                 }
-                                .poolScrollMotion()
                             } else {
                                 NavigationLink {
                                     SwimDetailView(
@@ -88,9 +88,8 @@ struct SwimLogListView: View {
                                 } label: {
                                     sessionRow(session: session, locked: false)
                                 }
-                                .buttonStyle(BouncyButtonStyle(scale: 0.98))
+                                .buttonStyle(BouncyButtonStyle(scale: 0.985))
                                 .simultaneousGesture(TapGesture().onEnded { PoolHaptics.impact(.light) })
-                                .poolScrollMotion()
                             }
                         }
                     }
@@ -99,31 +98,25 @@ struct SwimLogListView: View {
                         Button(action: onShowPaywall) {
                             HStack(spacing: 8) {
                                 Image(systemName: "lock.open.fill")
+                                    .font(.subheadline.weight(.semibold))
                                 Text(String(
                                     format: NSLocalizedString("log.unlock_history_cta", comment: ""),
                                     sessions.count
                                 ))
                                 .font(.subheadline.bold())
                             }
-                            .foregroundStyle(Color(poolHex: "#040C18"))
+                            .foregroundStyle(PoolPalette.abyssalBase)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
-                            .background(
-                                LinearGradient(
-                                    colors: [PoolPalette.aquaGlow, Color(poolHex: "#38BDF8")],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                ),
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            )
-                            .shadow(color: PoolPalette.aquaGlow.opacity(0.32), radius: 14, y: 6)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
                         .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                        .padding(.top, 6)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 18)
                 .padding(.top, 10)
-                .padding(.bottom, 102)
+                .padding(.bottom, 104)
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
@@ -134,33 +127,24 @@ struct SwimLogListView: View {
 
     private var headerBar: some View {
         HStack {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(NSLocalizedString("tab.log", comment: ""))
-                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .font(.system(size: 31, weight: .bold))
+                    .tracking(-0.6)
                     .foregroundStyle(.white)
                 Text("\(sessions.count)")
-                    .font(.caption.bold().monospacedDigit())
-                    .foregroundStyle(PoolPalette.aquaGlow)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(PoolPalette.aquaGlow.opacity(0.16), in: Capsule())
+                    .font(.title3.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.36))
             }
             Spacer()
             Button(action: onShowManualAdd) {
                 ZStack {
                     Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [PoolPalette.poolBlue, PoolPalette.aquaGlow],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(width: 40, height: 40)
-                        .shadow(color: PoolPalette.poolBlue.opacity(0.4), radius: 10, y: 4)
+                        .fill(Color.white)
+                        .frame(width: 36, height: 36)
                     Image(systemName: "plus")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(.white)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(PoolPalette.abyssalBase)
                 }
             }
             .buttonStyle(BouncyButtonStyle(scale: 0.90))
@@ -188,21 +172,19 @@ struct SwimLogListView: View {
     private func filterPill(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.caption.weight(.bold))
+                .font(.caption.weight(.semibold))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(
-                    isSelected
-                        ? AnyShapeStyle(LinearGradient(colors: [PoolPalette.poolBlue, PoolPalette.aquaGlow], startPoint: .leading, endPoint: .trailing))
-                        : AnyShapeStyle(Color.white.opacity(0.08)),
+                    isSelected ? Color.white : PoolPalette.abyssalCard,
                     in: Capsule()
                 )
                 .overlay(
-                    Capsule().strokeBorder(isSelected ? Color.clear : Color.white.opacity(0.12), lineWidth: 0.7)
+                    Capsule().strokeBorder(isSelected ? Color.clear : PoolPalette.hairline, lineWidth: 0.5)
                 )
-                .foregroundStyle(isSelected ? Color(poolHex: "#040C18") : .white.opacity(0.84))
+                .foregroundStyle(isSelected ? PoolPalette.abyssalBase : .white.opacity(0.76))
         }
-        .buttonStyle(BouncyButtonStyle(scale: 0.94))
+        .buttonStyle(BouncyButtonStyle(scale: 0.95))
     }
 
     private func sessionRow(session: SwimSession, locked: Bool) -> some View {
@@ -210,14 +192,17 @@ struct SwimLogListView: View {
         let isPR = records.prSessionIDs.contains(session.id)
 
         return VStack(spacing: 10) {
-            HStack(spacing: 13) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(locked ? Color.white.opacity(0.06) : m.primaryStroke.tintColor.opacity(0.16))
-                        .frame(width: 48, height: 48)
-                    Image(systemName: locked ? "lock.fill" : m.primaryStroke.sfSymbol)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(locked ? .white.opacity(0.40) : m.primaryStroke.tintColor)
+            HStack(spacing: 12) {
+                // Clean vertical stroke accent indicator (replaces bulky 48x48 tinted square!)
+                if locked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.36))
+                        .frame(width: 18)
+                } else {
+                    Capsule()
+                        .fill(m.primaryStroke.tintColor)
+                        .frame(width: 3, height: 34)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -227,34 +212,38 @@ struct SwimLogListView: View {
                             .foregroundStyle(.white)
                         if isPR {
                             Text("PR")
-                                .font(.system(size: 10, weight: .heavy))
-                                .padding(.horizontal, 7)
+                                .font(.system(size: 9.5, weight: .bold))
+                                .tracking(0.5)
+                                .foregroundStyle(PoolPalette.goldPR)
+                                .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(PoolPalette.goldPR, in: Capsule())
-                                .foregroundStyle(Color(poolHex: "#000000"))
+                                .background(PoolPalette.goldPR.opacity(0.14), in: Capsule())
                         }
                         if let rpeVal = session.effortRPE, let rpe = SwimEffortLevel(rawValue: rpeVal) {
                             Text("RPE \(rpe.rawValue)")
-                                .font(.system(size: 9.5, weight: .bold).monospacedDigit())
+                                .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.66))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(rpe.tintColor.opacity(0.18), in: Capsule())
-                                .foregroundStyle(rpe.tintColor)
+                                .background(Color.white.opacity(0.07), in: Capsule())
                         }
                         if session.hasUserEdits {
                             Image(systemName: "wrench.and.screwdriver.fill")
-                                .font(.caption2)
-                                .foregroundStyle(PoolPalette.aquaGlow)
+                                .font(.system(size: 10))
+                                .foregroundStyle(.white.opacity(0.48))
                         }
                     }
 
-                    HStack(spacing: 6) {
+                    HStack(spacing: 5) {
+                        Text(m.primaryStroke.localizedTitle)
+                            .foregroundStyle(.white.opacity(0.68))
+                        Text("·")
                         Text(session.startDate.formatted(date: .abbreviated, time: .shortened))
                         Text("·")
                         Text(session.isOpenWater ? NSLocalizedString("pool.open_water", comment: "") : unit.formatShortPoolLength(session.poolLengthMeters))
                     }
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.52))
+                    .foregroundStyle(.white.opacity(0.45))
                     .lineLimit(1)
                 }
 
@@ -263,21 +252,20 @@ struct SwimLogListView: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)")
                         .font(.subheadline.bold().monospacedDigit())
-                        .foregroundStyle(locked ? .white.opacity(0.45) : PoolPalette.aquaGlow)
+                        .foregroundStyle(locked ? .white.opacity(0.40) : .white)
 
                     if let swolf = m.averageSwolf {
                         Text("SWOLF \(Int(swolf.rounded())) ↓")
-                            .font(.caption2.bold().monospacedDigit())
+                            .font(.caption2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(PoolPalette.mintLane)
                     } else {
                         Text(SwimFormatters.formatDuration(m.activeDurationSeconds))
                             .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.white.opacity(0.50))
+                            .foregroundStyle(.white.opacity(0.46))
                     }
                 }
             }
 
-            // Proportional Multi-Stroke Ribbon when session contains multiple strokes (e.g. 200m Free + 200m Breast)
             if m.strokeBreakdown.count >= 2 && !locked {
                 VStack(alignment: .leading, spacing: 6) {
                     GeometryReader { geo in
@@ -291,24 +279,25 @@ struct SwimLogListView: View {
                             }
                         }
                     }
-                    .frame(height: 3.5)
+                    .frame(height: 2.5)
 
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
                         ForEach(m.strokeBreakdown.prefix(3)) { slice in
                             HStack(spacing: 4) {
-                                Circle().fill(slice.style.tintColor).frame(width: 5.5, height: 5.5)
+                                Circle().fill(slice.style.tintColor).frame(width: 5, height: 5)
                                 Text("\(slice.style.localizedTitle) \(unit.formatDistance(slice.distanceMeters))")
                                     .font(.system(size: 10.5, weight: .medium).monospacedDigit())
-                                    .foregroundStyle(.white.opacity(0.65))
+                                    .foregroundStyle(.white.opacity(0.56))
                                     .lineLimit(1)
                             }
                         }
                         Spacer(minLength: 0)
                     }
                 }
+                .padding(.leading, 15)
             }
         }
-        .poolCard(cornerRadius: 20, padding: 14)
-        .opacity(locked ? 0.65 : 1.0)
+        .poolCard(cornerRadius: 16, padding: 15)
+        .opacity(locked ? 0.56 : 1.0)
     }
 }

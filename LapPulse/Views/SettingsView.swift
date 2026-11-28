@@ -25,21 +25,21 @@ struct SettingsView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
                     headerBar
-                    swimmerBlueprintCard.poolScrollMotion()
-                    proStatusCard.poolScrollMotion()
-                    healthSourceCard.poolScrollMotion()
-                    poolPreferencesCard.poolScrollMotion()
-                    exportCard.poolScrollMotion()
-                    legalCard.poolScrollMotion()
+                    swimmerBlueprintCard
+                    proStatusCard
+                    healthSourceCard
+                    poolPreferencesCard
+                    exportCard
+                    legalCard
 
                     Text(NSLocalizedString("settings.privacy_footer", comment: ""))
                         .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.38))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
                         .padding(.top, 2)
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 18)
                 .padding(.top, 10)
                 .padding(.bottom, 106)
             }
@@ -57,79 +57,88 @@ struct SettingsView: View {
     private var headerBar: some View {
         HStack {
             Text(NSLocalizedString("tab.settings", comment: ""))
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
+                .font(.system(size: 31, weight: .bold))
+                .tracking(-0.6)
                 .foregroundStyle(.white)
             Spacer()
         }
     }
 
-    // MARK: - Swimmer Profile Blueprint Card (Cal AI Style)
+    // MARK: - Swimmer Profile Blueprint (Flat 3-Column Hairline Strip — Zero Nested Boxes!)
 
     private var swimmerBlueprintCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                HStack(spacing: 10) {
-                    ZStack {
-                        Circle()
-                            .fill(PoolPalette.aquaGlow.opacity(0.20))
-                            .frame(width: 40, height: 40)
-                        Image(systemName: profileStore.favoriteStroke.sfSymbol)
-                            .font(.headline.bold())
-                            .foregroundStyle(PoolPalette.aquaGlow)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(NSLocalizedString("settings.profile_title", comment: ""))
-                            .font(.headline.bold())
-                            .foregroundStyle(.white)
-                        Text("\(profileStore.device.localizedTitle) · \(profileStore.skillLevel.localizedTitle)")
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.62))
-                    }
+        VStack(alignment: .leading, spacing: 15) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(NSLocalizedString("settings.profile_title", comment: ""))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                    Text("\(profileStore.device.localizedTitle) · \(profileStore.skillLevel.localizedTitle)")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.50))
                 }
                 Spacer()
+                Image(systemName: profileStore.favoriteStroke.sfSymbol)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(PoolPalette.aquaGlow)
             }
 
-            HStack(spacing: 8) {
-                profilePill(label: NSLocalizedString("onboarding.target_pace", comment: ""), value: "\(SwimFormatters.formatPace(profileStore.targetPaceSeconds(unit: unit)))\(unit.paceUnitLabel)", color: PoolPalette.poolBlue)
-                profilePill(label: NSLocalizedString("onboarding.target_swolf", comment: ""), value: profileStore.targetSwolfLabel, color: PoolPalette.mintLane)
-                profilePill(label: NSLocalizedString("onboarding.home_pool_label", comment: ""), value: unit.formatShortPoolLength(profileStore.poolLengthMeters), color: PoolPalette.aquaGlow)
+            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
+
+            HStack(spacing: 0) {
+                blueprintColumn(
+                    label: NSLocalizedString("onboarding.target_pace", comment: ""),
+                    value: "\(SwimFormatters.formatPace(profileStore.targetPaceSeconds(unit: unit)))\(unit.paceUnitLabel)",
+                    color: .white
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 32).padding(.horizontal, 10)
+                blueprintColumn(
+                    label: NSLocalizedString("onboarding.target_swolf", comment: ""),
+                    value: profileStore.targetSwolfLabel,
+                    color: PoolPalette.mintLane
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 32).padding(.horizontal, 10)
+                blueprintColumn(
+                    label: NSLocalizedString("onboarding.home_pool_label", comment: ""),
+                    value: unit.formatShortPoolLength(profileStore.poolLengthMeters),
+                    color: PoolPalette.aquaGlow
+                )
             }
 
             Button(action: onReplayOnboarding) {
-                HStack(spacing: 8) {
+                HStack(spacing: 7) {
                     Image(systemName: "slider.horizontal.3")
+                        .font(.caption.weight(.semibold))
                     Text(NSLocalizedString("settings.replay_onboarding", comment: ""))
-                        .font(.subheadline.bold())
+                        .font(.caption.weight(.semibold))
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(.white.opacity(0.88))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.vertical, 11)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.14), lineWidth: 0.8)
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
                 )
             }
-            .buttonStyle(BouncyButtonStyle(scale: 0.96))
+            .buttonStyle(BouncyButtonStyle(scale: 0.97))
         }
         .poolCard()
     }
 
-    private func profilePill(label: String, value: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    private func blueprintColumn(label: String, value: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
             Text(label)
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.55))
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundStyle(.white.opacity(0.46))
                 .lineLimit(1)
             Text(value)
-                .font(.caption.bold().monospacedDigit())
+                .font(.subheadline.bold().monospacedDigit())
                 .foregroundStyle(color)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.72)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     // MARK: - Pro Card
@@ -145,7 +154,7 @@ struct SettingsView: View {
                                 : NSLocalizedString("settings.pro_active", comment: ""),
                             systemImage: "checkmark.seal.fill"
                         )
-                        .font(.headline.bold())
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(PoolPalette.mintLane)
                         Spacer()
                         Text(
@@ -153,10 +162,7 @@ struct SettingsView: View {
                                 ? NSLocalizedString("settings.pro_badge_lifetime", comment: "")
                                 : NSLocalizedString("settings.pro_badge_active", comment: "")
                         )
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(PoolPalette.mintLane.opacity(0.18), in: Capsule())
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(PoolPalette.mintLane)
                     }
                     if storeManager.hasActiveSubscription {
@@ -164,39 +170,41 @@ struct SettingsView: View {
                             PoolHaptics.impact(.light)
                             showingManageSubscriptions = true
                         }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(PoolPalette.aquaGlow)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.78))
                     }
                 }
                 .poolCard()
             } else {
                 Button(action: onShowPaywall) {
-                    HStack(spacing: 14) {
-                        ZStack {
-                            Circle()
-                                .fill(PoolPalette.goldPR.opacity(0.22))
-                                .frame(width: 46, height: 46)
-                            Image(systemName: "crown.fill")
-                                .font(.title3.bold())
-                                .foregroundStyle(PoolPalette.goldPR)
-                        }
-                        VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "crown.fill")
+                            .font(.subheadline)
+                            .foregroundStyle(PoolPalette.goldPR)
+                            .frame(width: 34, height: 34)
+                            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
+                            )
+
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(NSLocalizedString("settings.upgrade_pro", comment: ""))
-                                .font(.headline.bold())
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.white)
                             Text(NSLocalizedString("settings.pro_subtitle", comment: ""))
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.68))
+                                .foregroundStyle(.white.opacity(0.52))
                                 .lineLimit(2)
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.caption.bold())
-                            .foregroundStyle(.white.opacity(0.45))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.35))
                     }
                     .poolCard()
                 }
-                .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                .buttonStyle(BouncyButtonStyle(scale: 0.98))
             }
         }
     }
@@ -206,8 +214,9 @@ struct SettingsView: View {
     private var healthSourceCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(NSLocalizedString("settings.data_source", comment: ""))
-                .font(.caption.bold())
-                .foregroundStyle(.white.opacity(0.55))
+                .font(.system(size: 11, weight: .semibold))
+                .tracking(1.1)
+                .foregroundStyle(.white.opacity(0.46))
                 .textCase(.uppercase)
 
             Button {
@@ -216,24 +225,21 @@ struct SettingsView: View {
             } label: {
                 HStack {
                     Label(NSLocalizedString("hub.connect_health", comment: ""), systemImage: "heart.text.square.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white)
                     Spacer()
                     if swimRepo.isLoading {
                         ProgressView().tint(.white)
                     } else {
                         Text("\(swimRepo.healthKitSessions.count)")
-                            .font(.caption.bold().monospacedDigit())
-                            .foregroundStyle(PoolPalette.aquaGlow)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
-                            .background(PoolPalette.aquaGlow.opacity(0.16), in: Capsule())
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.60))
                     }
                 }
             }
             .buttonStyle(BouncyButtonStyle(scale: 0.98))
 
-            Divider().overlay(Color.white.opacity(0.10))
+            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
 
             Toggle(
                 isOn: Binding(
@@ -253,23 +259,22 @@ struct SettingsView: View {
         .poolCard()
     }
 
-    // MARK: - Pool Preferences Card (Apple-Grade Segmented Unit Switch + Tactile Goal Steppers)
+    // MARK: - Pool Preferences Card
 
     private var poolPreferencesCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(NSLocalizedString("settings.preferences", comment: ""))
                 .font(.system(size: 11, weight: .semibold))
-                .tracking(1.2)
-                .foregroundStyle(.white.opacity(0.50))
+                .tracking(1.1)
+                .foregroundStyle(.white.opacity(0.46))
                 .textCase(.uppercase)
 
-            // Distance Unit System: crisp full-width 2-pill Apple segmented control (zero menu-picker wrapping!)
             VStack(alignment: .leading, spacing: 8) {
                 Text(NSLocalizedString("settings.unit_system", comment: ""))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white)
 
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     ForEach(SwimUnitSystem.allCases) { u in
                         let isSelected = unit == u
                         Button {
@@ -283,25 +288,24 @@ struct SettingsView: View {
                                 .font(.caption.weight(.semibold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.78)
-                                .foregroundStyle(isSelected ? Color(poolHex: "#000000") : .white.opacity(0.76))
+                                .foregroundStyle(isSelected ? PoolPalette.abyssalBase : .white.opacity(0.72))
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
+                                .padding(.vertical, 9)
                                 .padding(.horizontal, 8)
                                 .background(
-                                    isSelected ? Color.white : Color.white.opacity(0.06),
-                                    in: RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    isSelected ? Color.white : Color.clear,
+                                    in: RoundedRectangle(cornerRadius: 9, style: .continuous)
                                 )
                         }
-                        .buttonStyle(BouncyButtonStyle(scale: 0.96))
+                        .buttonStyle(BouncyButtonStyle(scale: 0.97))
                     }
                 }
-                .padding(4)
-                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(3)
+                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
-            Divider().overlay(Color.white.opacity(0.08))
+            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
 
-            // Weekly Goal Tactile Stepper (supports any custom value from onboarding ruler!)
             goalStepperRow(
                 title: NSLocalizedString("settings.weekly_goal", comment: ""),
                 valueText: unit.formatDistance(weeklyGoalMeters),
@@ -321,9 +325,8 @@ struct SettingsView: View {
                 }
             )
 
-            Divider().overlay(Color.white.opacity(0.08))
+            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
 
-            // Monthly Goal Tactile Stepper (supports any custom value from onboarding ruler!)
             goalStepperRow(
                 title: NSLocalizedString("settings.monthly_goal", comment: ""),
                 valueText: unit.formatDistance(monthlyGoalMeters),
@@ -363,9 +366,9 @@ struct SettingsView: View {
                 Button(action: onDecrement) {
                     Image(systemName: "minus")
                         .font(.caption.bold())
-                        .foregroundStyle(canDecrement ? .white.opacity(0.88) : .white.opacity(0.25))
-                        .frame(width: 30, height: 30)
-                        .background(Color.white.opacity(0.08), in: Circle())
+                        .foregroundStyle(canDecrement ? .white.opacity(0.85) : .white.opacity(0.22))
+                        .frame(width: 28, height: 28)
+                        .background(Color.white.opacity(0.07), in: Circle())
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
                 .disabled(!canDecrement)
@@ -373,16 +376,16 @@ struct SettingsView: View {
                 Text(valueText)
                     .font(.subheadline.bold().monospacedDigit())
                     .contentTransition(.numericText())
-                    .foregroundStyle(PoolPalette.aquaGlow)
+                    .foregroundStyle(.white)
                     .frame(minWidth: 74)
                     .multilineTextAlignment(.center)
 
                 Button(action: onIncrement) {
                     Image(systemName: "plus")
                         .font(.caption.bold())
-                        .foregroundStyle(canIncrement ? .white.opacity(0.88) : .white.opacity(0.25))
-                        .frame(width: 30, height: 30)
-                        .background(Color.white.opacity(0.08), in: Circle())
+                        .foregroundStyle(canIncrement ? .white.opacity(0.85) : .white.opacity(0.22))
+                        .frame(width: 28, height: 28)
+                        .background(Color.white.opacity(0.07), in: Circle())
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
                 .disabled(!canIncrement)
@@ -395,8 +398,9 @@ struct SettingsView: View {
     private var exportCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(NSLocalizedString("settings.export_section", comment: ""))
-                .font(.caption.bold())
-                .foregroundStyle(.white.opacity(0.55))
+                .font(.system(size: 11, weight: .semibold))
+                .tracking(1.1)
+                .foregroundStyle(.white.opacity(0.46))
                 .textCase(.uppercase)
 
             if storeManager.isPro {
@@ -404,12 +408,12 @@ struct SettingsView: View {
                     ShareLink(item: csvURL) {
                         HStack {
                             Label(NSLocalizedString("settings.export_csv", comment: ""), systemImage: "square.and.arrow.up")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(PoolPalette.aquaGlow)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.white)
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.4))
+                                .foregroundStyle(.white.opacity(0.35))
                         }
                     }
                 }
@@ -418,14 +422,16 @@ struct SettingsView: View {
                     HStack {
                         Label(NSLocalizedString("settings.export_csv", comment: ""), systemImage: "lock.fill")
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.85))
+                            .foregroundStyle(.white.opacity(0.84))
                         Spacer()
                         Text("PRO")
-                            .font(.caption2.bold())
+                            .font(.system(size: 10, weight: .bold))
+                            .tracking(0.8)
+                            .foregroundStyle(.white.opacity(0.75))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
-                            .background(PoolPalette.poolBlue.opacity(0.24), in: Capsule())
-                            .foregroundStyle(PoolPalette.aquaGlow)
+                            .background(Color.white.opacity(0.07), in: Capsule())
+                            .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
                     }
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.98))
@@ -439,14 +445,15 @@ struct SettingsView: View {
     private var legalCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(NSLocalizedString("settings.legal", comment: ""))
-                .font(.caption.bold())
-                .foregroundStyle(.white.opacity(0.55))
+                .font(.system(size: 11, weight: .semibold))
+                .tracking(1.1)
+                .foregroundStyle(.white.opacity(0.46))
                 .textCase(.uppercase)
 
             linkRow(title: NSLocalizedString("settings.privacy", comment: ""), url: AppConfig.privacyPolicyURL)
-            Divider().overlay(Color.white.opacity(0.10))
+            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
             linkRow(title: NSLocalizedString("settings.terms", comment: ""), url: AppConfig.termsOfServiceURL)
-            Divider().overlay(Color.white.opacity(0.10))
+            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
             linkRow(title: NSLocalizedString("settings.support", comment: ""), url: AppConfig.supportURL)
         }
         .poolCard()
@@ -461,7 +468,7 @@ struct SettingsView: View {
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(.white.opacity(0.38))
             }
         }
     }

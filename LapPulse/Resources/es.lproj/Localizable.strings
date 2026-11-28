@@ -154,7 +154,7 @@
 "share.card_title" = "Tarjeta de natación";
 "share.rhythm_strip" = "RITMO POR LARGO";
 "share.channel_progress" = "Canal %.1f%%";
-"share.watermark" = "Analizado en privado con LapPulse";
+"share.watermark" = "LapPulse · Lap Telemetry";
 "share.cta" = "Compartir tarjeta";
 
 /* Paywall */
@@ -329,3 +329,6 @@
 "gear.pull_buoy" = "Pullbuoy";
 "gear.snorkel" = "Tubo";
 "gear.wetsuit" = "Neopreno";
+"sample.note_1" = "Negative split muy fluido — gran deslizamiento en los últimos 500 m.";
+"sample.note_2" = "Sesión técnica mixta — toca la herramienta para ajustar cualquier largo.";
+"sample.note_3" = "Serie aeróbica de resistencia en piscina olímpica de 50 m.";

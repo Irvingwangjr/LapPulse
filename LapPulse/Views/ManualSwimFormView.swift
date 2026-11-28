@@ -150,7 +150,7 @@ struct ManualSwimFormView: View {
                 }
             }
         }
-        .poolCard(cornerRadius: 24, padding: 18)
+        .poolCard(cornerRadius: 16, padding: 18)
     }
 
     // MARK: - 1-Tap Workout Templates Strip
@@ -201,8 +201,8 @@ struct ManualSwimFormView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(Color.white.opacity(0.07), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.6))
+            .background(PoolPalette.abyssalCard, in: Capsule())
+            .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
         }
         .buttonStyle(BouncyButtonStyle(scale: 0.94))
     }
@@ -241,18 +241,18 @@ struct ManualSwimFormView: View {
                     Text(NSLocalizedString("manual.add_set", comment: ""))
                         .font(.subheadline.weight(.semibold))
                 }
-                .foregroundStyle(PoolPalette.aquaGlow)
+                .foregroundStyle(.white.opacity(0.88))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(PoolPalette.aquaGlow.opacity(0.10), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        .strokeBorder(PoolPalette.aquaGlow.opacity(0.32), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(PoolPalette.hairline, style: StrokeStyle(lineWidth: 0.8, dash: [4, 4]))
                 )
             }
-            .buttonStyle(BouncyButtonStyle(scale: 0.96))
+            .buttonStyle(BouncyButtonStyle(scale: 0.97))
         }
-        .poolCard(cornerRadius: 24, padding: 18)
+        .poolCard(cornerRadius: 16, padding: 18)
     }
 
     private func segmentEditorRow(index: Int) -> some View {
@@ -380,10 +380,10 @@ struct ManualSwimFormView: View {
             }
         }
         .padding(14)
-        .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(seg.strokeStyle.tintColor.opacity(0.24), lineWidth: 0.7)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
         )
     }
 
@@ -443,7 +443,7 @@ struct ManualSwimFormView: View {
             }
             .onChange(of: restMinutes) { _, _ in PoolHaptics.selection() }
         }
-        .poolCard(cornerRadius: 24, padding: 18)
+        .poolCard(cornerRadius: 16, padding: 18)
     }
 
     private func poolChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -525,17 +525,17 @@ struct ManualSwimFormView: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.72)
                         }
-                        .foregroundStyle(active ? Color(poolHex: "#000000") : .white.opacity(0.76))
+                        .foregroundStyle(active ? PoolPalette.abyssalBase : .white.opacity(0.74))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
                         .padding(.horizontal, 6)
-                        .background(active ? PoolPalette.aquaGlow : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        .background(active ? Color.white : Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(BouncyButtonStyle(scale: 0.94))
                 }
             }
         }
-        .poolCard(cornerRadius: 24, padding: 18)
+        .poolCard(cornerRadius: 16, padding: 18)
     }
 
     // MARK: - Optional Metrics & Notes
@@ -586,7 +586,7 @@ struct ManualSwimFormView: View {
                 .padding(12)
                 .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .poolCard(cornerRadius: 24, padding: 18)
+        .poolCard(cornerRadius: 16, padding: 18)
     }
 
     // MARK: - Helpers

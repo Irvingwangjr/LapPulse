@@ -53,7 +53,7 @@ enum SampleSwimData {
             maxHeartRate: 171,
             heartRateZoneMinutes: [1: 2.0, 2: 5.5, 3: 11.2, 4: 8.1, 5: 1.4],
             laps: s1Laps,
-            notes: "Negative split felt effortless — long glide on the last 500m.",
+            notes: NSLocalizedString("sample.note_1", comment: ""),
             hasUserEdits: false,
             rawDistanceMeters: 1500,
             rawDurationSeconds: 1690
@@ -100,7 +100,7 @@ enum SampleSwimData {
             maxHeartRate: 158,
             heartRateZoneMinutes: [1: 3.1, 2: 9.0, 3: 10.4, 4: 4.0, 5: 0.0],
             laps: s2Laps,
-            notes: "4-stroke drill focus; try Lap Fixer to re-tag any misread lap!",
+            notes: NSLocalizedString("sample.note_2", comment: ""),
             hasUserEdits: false,
             rawDistanceMeters: 1200,
             rawDurationSeconds: 1590
@@ -133,7 +133,7 @@ enum SampleSwimData {
             maxHeartRate: 168,
             heartRateZoneMinutes: [1: 1.5, 2: 8.2, 3: 18.5, 4: 11.8, 5: 2.0],
             laps: s3Laps,
-            notes: "50m long-course aerobic endurance set.",
+            notes: NSLocalizedString("sample.note_3", comment: ""),
             hasUserEdits: false,
             rawDistanceMeters: 2000,
             rawDurationSeconds: 2520

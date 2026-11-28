@@ -154,7 +154,7 @@
 "share.card_title" = "スイム記録カード";
 "share.rhythm_strip" = "ラップペースのリズム";
 "share.channel_progress" = "海峡横断 %.1f%%";
-"share.watermark" = "LapPulse で完全オフライン分析中";
+"share.watermark" = "LapPulse · Lap Telemetry";
 "share.cta" = "記録カードをシェア・保存";
 
 /* Paywall */
@@ -249,7 +249,7 @@
 "onboarding.start_cta" = "マイスイムプランを作成";
 "onboarding.duration_hint" = "約25秒であなた専用のスイム設計図を作成";
 "onboarding.step_device_title" = "普段どのデバイスで記録しますか？";
-"onboarding.step_device_sub" = "専用ウォッチアプリ不要で、ヘルスケアから自動取り込み。";
+"onboarding.step_device_sub" = "Appleヘルスケアの自動同期にも、手入力にも対応。";
 "onboarding.step_goal_title" = "一番かなえたい水泳目標は？";
 "onboarding.step_goal_sub" = "目標に合わせてダッシュボードと効率指標を最適化します。";
 "onboarding.step_pool_title" = "ホームプールと得意泳法";
@@ -329,3 +329,6 @@
 "gear.pull_buoy" = "プルブイ";
 "gear.snorkel" = "シュノーケル";
 "gear.wetsuit" = "ウェットスーツ";
+"sample.note_1" = "後半のネガティブスプリットが快調。ラスト500mの伸びが抜群。";
+"sample.note_2" = "複数泳法ドリル。右上の工具アイコンからラップ修正も可能。";
+"sample.note_3" = "50m長水路での有酸素エンデュランス・セット。";

@@ -11,7 +11,7 @@ final class PoolTabPagerState {
     var progress: CGFloat = 0
 }
 
-// MARK: - App Tabs (Full-Screen Horizontal Swipe + Machined Glass Pill)
+// MARK: - App Tabs (Full-Screen Horizontal Swipe + Machined Obsidian Pill)
 
 enum PoolTab: Int, CaseIterable, Identifiable {
     case hub = 0
@@ -41,8 +41,8 @@ enum PoolTab: Int, CaseIterable, Identifiable {
 
     var accentColor: Color {
         switch self {
-        case .hub: return PoolPalette.poolBlue
-        case .log: return Color(poolHex: "#3B82F6")
+        case .hub: return PoolPalette.aquaGlow
+        case .log: return PoolPalette.poolBlue
         case .records: return PoolPalette.goldPR
         case .settings: return Color(poolHex: "#64748B")
         }
@@ -50,24 +50,29 @@ enum PoolTab: Int, CaseIterable, Identifiable {
 
     var secondaryAccentColor: Color {
         switch self {
-        case .hub: return PoolPalette.aquaGlow
+        case .hub: return PoolPalette.poolBlue
         case .log: return PoolPalette.aquaGlow
-        case .records: return PoolPalette.mintLane
+        case .records: return PoolPalette.aquaGlow
         case .settings: return PoolPalette.poolBlue
         }
     }
 }
 
-// MARK: - Apple Keynote / Watch Ultra Quiet-Luxury Palette
+// MARK: - Apple Editorial / Quiet-Luxury OLED Palette (Disciplined 1-Accent System)
 
 enum PoolPalette {
     static let abyssalBase = Color(poolHex: "#000000")
-    static let abyssalCard = Color(poolHex: "#0E1218")
-    static let abyssalElevated = Color(poolHex: "#151B24")
-    static let deepOcean = Color(poolHex: "#08121E")
+    static let abyssalCard = Color(poolHex: "#0E1116")
+    static let abyssalElevated = Color(poolHex: "#151A22")
+    static let deepOcean = Color(poolHex: "#070C14")
+    static let hairline = Color.white.opacity(0.09)
+    static let hairlineSubtle = Color.white.opacity(0.06)
 
+    // Primary disciplined precision accent (Glacial Telemetry Blue)
     static let poolBlue = Color(poolHex: "#0A84FF")
-    static let aquaGlow = Color(poolHex: "#5AC8FA")
+    static let aquaGlow = Color(poolHex: "#38BDF8")
+
+    // Semantic micro-signals ONLY (text, thin rules, 6pt dots — never tinted card backgrounds)
     static let mintLane = Color(poolHex: "#30D158")
     static let goldPR = Color(poolHex: "#E5C07B")
     static let coralAlert = Color(poolHex: "#FF453A")
@@ -76,9 +81,9 @@ enum PoolPalette {
 // MARK: - Centralized Apple Spring Motion Tokens
 
 enum PoolMotion {
-    static let snappy = Animation.spring(response: 0.30, dampingFraction: 0.82)
-    static let bouncy = Animation.spring(response: 0.42, dampingFraction: 0.74)
-    static let gentle = Animation.spring(response: 0.56, dampingFraction: 0.88)
+    static let snappy = Animation.spring(response: 0.30, dampingFraction: 0.84)
+    static let bouncy = Animation.spring(response: 0.40, dampingFraction: 0.78)
+    static let gentle = Animation.spring(response: 0.54, dampingFraction: 0.88)
 }
 
 // MARK: - CoreHaptics Kinetic & Ratchet Engine + Cached Haptic Generators (Zero Alloc Lag!)
@@ -176,59 +181,45 @@ enum PoolHaptics {
 // MARK: - Tactile Bouncy Button Style
 
 struct BouncyButtonStyle: ButtonStyle {
-    var scale: CGFloat = 0.965
+    var scale: CGFloat = 0.97
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? scale : 1.0)
-            .opacity(configuration.isPressed ? 0.88 : 1.0)
+            .opacity(configuration.isPressed ? 0.86 : 1.0)
             .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
-// MARK: - Subtle Breathing Precision Pulse Dot
+// MARK: - Subtle Precision Pulse Dot
 
 struct PoolPulseDot: View {
     let color: Color
-    var size: CGFloat = 6
+    var size: CGFloat = 5.5
 
     var body: some View {
         Circle()
             .fill(color)
             .frame(width: size, height: size)
-            .overlay(
-                Circle()
-                    .stroke(color.opacity(0.35), lineWidth: 2.5)
-                    .frame(width: size + 4, height: size + 4)
-            )
     }
 }
 
-// MARK: - Zero-Blur 120FPS OLED Ambient Backdrop (Pure GPU RadialGradients — 100× Faster than .blur(120)!)
+// MARK: - Quiet-Luxury Zero-Blur OLED Backdrop (Whisper Atmospheric Sheen, 120FPS Locked)
 
 struct PoolBackdrop: View {
-    var accent: Color = PoolPalette.poolBlue
-    var secondaryAccent: Color = PoolPalette.aquaGlow
+    var accent: Color = PoolPalette.aquaGlow
+    var secondaryAccent: Color = PoolPalette.poolBlue
 
     var body: some View {
         ZStack {
-            Color(poolHex: "#000000")
+            PoolPalette.abyssalBase
                 .ignoresSafeArea()
 
-            // Pure shader RadialGradients — ZERO off-screen Gaussian blur render passes!
+            // Whisper-subtle atmospheric depth — never competes with typography
             RadialGradient(
-                colors: [accent.opacity(0.16), accent.opacity(0.04), Color.clear],
-                center: UnitPoint(x: 0.85, y: 0.04),
-                startRadius: 10,
-                endRadius: 340
-            )
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-
-            RadialGradient(
-                colors: [secondaryAccent.opacity(0.10), secondaryAccent.opacity(0.02), Color.clear],
-                center: UnitPoint(x: 0.12, y: 0.78),
-                startRadius: 10,
+                colors: [accent.opacity(0.07), Color.clear],
+                center: UnitPoint(x: 0.85, y: 0.02),
+                startRadius: 8,
                 endRadius: 300
             )
             .ignoresSafeArea()
@@ -237,10 +228,10 @@ struct PoolBackdrop: View {
     }
 }
 
-// MARK: - Machined Titanium Obsidian Card Modifier (Zero Shadow Overdraw on OLED Black!)
+// MARK: - Quiet-Luxury Hairline Surface Modifier (Craft Floor: 16pt Radius, Crisp 0.5pt Border)
 
 struct PoolTelemetryCardModifier: ViewModifier {
-    var cornerRadius: CGFloat = 24
+    var cornerRadius: CGFloat = 16
     var padding: CGFloat = 18
 
     func body(content: Content) -> some View {
@@ -248,38 +239,21 @@ struct PoolTelemetryCardModifier: ViewModifier {
             .padding(padding)
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(poolHex: "#121720"), PoolPalette.abyssalCard],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
+                    .fill(PoolPalette.abyssalCard)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.15),
-                                Color.white.opacity(0.06),
-                                Color.white.opacity(0.03)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 0.65
-                    )
+                    .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
             )
     }
 }
 
 extension View {
-    func poolCard(cornerRadius: CGFloat = 24, padding: CGFloat = 18) -> some View {
+    func poolCard(cornerRadius: CGFloat = 16, padding: CGFloat = 18) -> some View {
         modifier(PoolTelemetryCardModifier(cornerRadius: cornerRadius, padding: padding))
     }
 
-    /// Lightweight no-offscreen-pass scroll polish (avoids 120Hz layer re-rasterization jank)
+    /// Lightweight no-offscreen-pass scroll hook (preserves 120Hz ProMotion smoothness)
     func poolScrollMotion() -> some View {
         self
     }
@@ -304,7 +278,6 @@ extension View {
             } action: { _, progress in
                 let maxPage = CGFloat(PoolTab.allCases.count - 1)
                 if progress >= -0.25 && progress <= maxPage + 0.25 {
-                    // Snap tiny floating jitter to avoid needless updates
                     if abs(pagerState.progress - progress) > 0.004 {
                         pagerState.progress = progress
                     }
@@ -316,7 +289,7 @@ extension View {
     }
 }
 
-// MARK: - Floating Obsidian Frosted Glass Pill Tab Bar (Reads Isolated pagerState for Locked 120FPS!)
+// MARK: - Floating Obsidian Glass Pill Tab Bar (Monochrome Pure-White Active State)
 
 struct FloatingPoolTabBar: View {
     @Binding var selectedTab: PoolTab
@@ -340,23 +313,14 @@ struct FloatingPoolTabBar: View {
                 innerWidth - slotWidth + 6,
                 max(-6, effectiveProgress * slotWidth)
             )
-            let stretch: CGFloat = scrubProgress != nil ? 1.05 : 1.0
+            let stretch: CGFloat = scrubProgress != nil ? 1.04 : 1.0
 
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.20),
-                                Color.white.opacity(0.11)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
+                    .fill(Color.white.opacity(0.12))
                     .overlay(
                         Capsule()
-                            .strokeBorder(Color.white.opacity(0.24), lineWidth: 0.6)
+                            .strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5)
                     )
                     .frame(width: slotWidth, height: geo.size.height)
                     .scaleEffect(x: stretch, y: 1.0)
@@ -378,8 +342,8 @@ struct FloatingPoolTabBar: View {
                         } label: {
                             VStack(spacing: 3) {
                                 Image(systemName: tab.icon)
-                                    .font(.system(size: 17.5, weight: closeness > 0.5 ? .semibold : .regular))
-                                    .scaleEffect(0.96 + 0.08 * closeness)
+                                    .font(.system(size: 17, weight: closeness > 0.5 ? .semibold : .regular))
+                                    .scaleEffect(0.96 + 0.06 * closeness)
 
                                 Text(tab.title)
                                     .font(.system(size: 10, weight: closeness > 0.5 ? .semibold : .medium))
@@ -387,7 +351,7 @@ struct FloatingPoolTabBar: View {
                                     .minimumScaleFactor(0.75)
                             }
                             .foregroundStyle(
-                                closeness > 0.5 ? PoolPalette.aquaGlow : Color.white.opacity(0.46)
+                                closeness > 0.5 ? Color.white : Color.white.opacity(0.42)
                             )
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .contentShape(Capsule())
@@ -427,25 +391,18 @@ struct FloatingPoolTabBar: View {
                     }
             )
         }
-        .frame(height: 54)
+        .frame(height: 52)
         .padding(5)
         .frame(maxWidth: horizontalSizeClass == .regular ? 440 : .infinity)
         .background(
             ZStack {
-                Capsule().fill(Color(poolHex: "#0B0E14").opacity(0.84))
+                Capsule().fill(Color(poolHex: "#0B0D12").opacity(0.88))
                 Capsule().fill(.ultraThinMaterial)
             }
         )
         .overlay(
             Capsule()
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [Color.white.opacity(0.18), Color.white.opacity(0.06)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    lineWidth: 0.75
-                )
+                .strokeBorder(Color.white.opacity(0.11), lineWidth: 0.5)
         )
         .padding(.horizontal, 18)
         .padding(.bottom, 6)
@@ -457,7 +414,7 @@ struct FloatingPoolTabBar: View {
 
 struct SwipeToDeleteCard<Content: View>: View {
     let itemID: String
-    var cornerRadius: CGFloat = 22
+    var cornerRadius: CGFloat = 16
     @Binding var activeSwipeID: String?
     let onDelete: () -> Void
     @ViewBuilder let content: () -> Content
@@ -487,20 +444,16 @@ struct SwipeToDeleteCard<Content: View>: View {
                 } label: {
                     VStack(spacing: 4) {
                         Image(systemName: "trash.fill")
-                            .font(.system(size: 18, weight: .bold))
-                            .scaleEffect(offset <= -fullSwipeThreshold ? 1.18 : 1.0)
+                            .font(.system(size: 17, weight: .semibold))
+                            .scaleEffect(offset <= -fullSwipeThreshold ? 1.15 : 1.0)
                         Text(NSLocalizedString("action.delete", comment: ""))
-                            .font(.caption2.weight(.bold))
+                            .font(.caption2.weight(.semibold))
                     }
                     .foregroundStyle(.white)
                     .frame(width: deleteButtonWidth)
                     .frame(maxHeight: .infinity)
                     .background(
-                        LinearGradient(
-                            colors: [Color(poolHex: "#FF453A"), Color(poolHex: "#DC2626")],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
+                        PoolPalette.coralAlert,
                         in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     )
                     .opacity(revealProgress)

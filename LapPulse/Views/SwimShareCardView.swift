@@ -12,7 +12,7 @@ struct ShareableSwimCard: Transferable {
     }
 }
 
-/// Privacy-safe 4:5 Deep-Pool Session Share Card (pure SwiftUI bars for crisp 1080x1350 @3x ImageRenderer output).
+/// Gallery-Grade 4:5 OLED Obsidian Swim Poster (1080×1350 @3x ImageRenderer Output)
 struct SwimShareCardGraphic: View {
     let session: SwimSession
     let metrics: SwimSessionMetrics
@@ -21,172 +21,182 @@ struct SwimShareCardGraphic: View {
     let isPR: Bool
 
     private var lapBars: [Double] {
-        let paces = metrics.activeLaps.prefix(24).compactMap { $0.paceSecondsPer100(unit: unit) }
+        let paces = metrics.activeLaps.prefix(28).compactMap { $0.paceSecondsPer100(unit: unit) }
         guard let minP = paces.min(), let maxP = paces.max(), maxP > minP else {
             return paces.map { _ in 0.65 }
         }
-        // Faster pace (lower seconds) -> taller bar!
+        // Faster pace (lower seconds) -> taller precision bar
         return paces.map { p in
             let norm = 1.0 - ((p - minP) / max(1.0, maxP - minP))
-            return 0.28 + norm * 0.72
+            return 0.24 + norm * 0.76
         }
     }
 
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [
-                    Color(poolHex: "#021124"),
-                    Color(poolHex: "#033B6B"),
-                    Color(poolHex: "#0284C7")
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+                colors: [Color(poolHex: "#000000"), Color(poolHex: "#090D14")],
+                startPoint: .top,
+                endPoint: .bottom
             )
 
-            Circle()
-                .fill(Color(poolHex: "#22D3EE").opacity(0.28))
-                .frame(width: 240, height: 240)
-                .blur(radius: 52)
-                .offset(x: 110, y: -150)
+            RadialGradient(
+                colors: [PoolPalette.aquaGlow.opacity(0.11), Color.clear],
+                center: UnitPoint(x: 0.86, y: 0.08),
+                startRadius: 8,
+                endRadius: 230
+            )
 
-            Circle()
-                .fill(Color(poolHex: "#10B981").opacity(0.22))
-                .frame(width: 200, height: 200)
-                .blur(radius: 54)
-                .offset(x: -110, y: 170)
-
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("LapPulse")
-                            .font(.system(size: 20, weight: .bold, design: .rounded))
+                        Text("LAPPULSE")
+                            .font(.system(size: 11, weight: .heavy))
+                            .tracking(2.6)
                             .foregroundStyle(.white)
                         Text(session.startDate.formatted(date: .abbreviated, time: .omitted))
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.76))
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.46))
                     }
                     Spacer()
                     if isPR {
-                        Label("NEW PR", systemImage: "trophy.fill")
-                            .font(.caption2.bold())
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(PoolPalette.goldPR, in: Capsule())
-                            .foregroundStyle(.white)
+                        Text("NEW PR")
+                            .font(.system(size: 10, weight: .bold))
+                            .tracking(0.8)
+                            .foregroundStyle(PoolPalette.goldPR)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(PoolPalette.goldPR.opacity(0.14), in: Capsule())
+                            .overlay(Capsule().strokeBorder(PoolPalette.goldPR.opacity(0.32), lineWidth: 0.5))
                     } else {
                         Text(session.isOpenWater ? NSLocalizedString("pool.open_water", comment: "") : unit.formatShortPoolLength(session.poolLengthMeters))
-                            .font(.caption.bold())
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(.white.opacity(0.18), in: Capsule())
-                            .foregroundStyle(.white)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.74))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(Color.white.opacity(0.07), in: Capsule())
+                            .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(metrics.primaryStroke.localizedTitle.uppercased())
-                        .font(.caption2.bold())
-                        .foregroundStyle(Color(poolHex: "#A5F3FC"))
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(metrics.primaryStroke.tintColor)
+                            .frame(width: 6, height: 6)
+                        Text(metrics.primaryStroke.localizedTitle.uppercased())
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .tracking(1.4)
+                            .foregroundStyle(.white.opacity(0.55))
+                    }
+
                     Text(unit.formatDistance(metrics.totalDistanceMeters))
-                        .font(.system(size: 48, weight: .bold, design: .rounded))
+                        .font(.system(size: 52, weight: .bold, design: .rounded))
+                        .tracking(-1.0)
                         .monospacedDigit()
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.70)
                 }
 
-                HStack(spacing: 10) {
-                    cardStat(
+                Rectangle().fill(PoolPalette.hairline).frame(height: 0.5)
+
+                // Open 3-Column Hairline Telemetry (Zero Nested Boxes)
+                HStack(spacing: 0) {
+                    posterStat(
                         label: NSLocalizedString("metric.active_pace", comment: ""),
-                        value: "\(SwimFormatters.formatPace(metrics.activePacePer100(unit: unit)))\(unit.paceUnitLabel)"
+                        value: "\(SwimFormatters.formatPace(metrics.activePacePer100(unit: unit)))\(unit.paceUnitLabel)",
+                        color: PoolPalette.aquaGlow
                     )
-                    cardStat(
+                    Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 32).padding(.horizontal, 10)
+                    posterStat(
                         label: "SWOLF",
-                        value: metrics.averageSwolf.map { String(format: "%.0f", $0) } ?? "—"
+                        value: metrics.averageSwolf.map { String(format: "%.0f ↓", $0) } ?? "—",
+                        color: PoolPalette.mintLane
                     )
-                    cardStat(
+                    Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 32).padding(.horizontal, 10)
+                    posterStat(
                         label: NSLocalizedString("metric.active_time", comment: ""),
-                        value: SwimFormatters.formatDuration(metrics.activeDurationSeconds)
+                        value: SwimFormatters.formatDuration(metrics.activeDurationSeconds),
+                        color: .white
                     )
                 }
 
                 if !lapBars.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(NSLocalizedString("share.rhythm_strip", comment: ""))
-                            .font(.caption2.bold())
-                            .foregroundStyle(.white.opacity(0.78))
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .tracking(1.4)
+                            .foregroundStyle(.white.opacity(0.42))
 
-                        HStack(alignment: .bottom, spacing: 4) {
+                        HStack(alignment: .bottom, spacing: 3.5) {
                             ForEach(Array(lapBars.enumerated()), id: \.offset) { _, h in
                                 Capsule()
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [Color(poolHex: "#67E8F9"), Color(poolHex: "#34D399")],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                    )
+                                    .fill(h > 0.78 ? Color.white : PoolPalette.aquaGlow.opacity(0.78))
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: max(10, 62 * h))
+                                    .frame(height: max(8, 60 * h))
                             }
                         }
-                        .frame(height: 64, alignment: .bottom)
+                        .frame(height: 62, alignment: .bottom)
                     }
                     .padding(14)
-                    .background(.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Color.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
+                    )
                 }
+
+                Spacer(minLength: 2)
 
                 HStack(spacing: 10) {
                     if let hr = session.averageHeartRate {
-                        Label("\(Int(hr.rounded())) bpm", systemImage: "heart.fill")
-                            .font(.caption.bold().monospacedDigit())
-                            .foregroundStyle(Color(poolHex: "#FDA4AF"))
+                        HStack(spacing: 4) {
+                            Image(systemName: "heart.fill")
+                                .font(.system(size: 9))
+                                .foregroundStyle(Color(poolHex: "#FDA4AF"))
+                            Text("\(Int(hr.rounded())) bpm")
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.76))
+                        }
                     }
                     Spacer()
                     Text(String(
                         format: NSLocalizedString("share.channel_progress", comment: ""),
                         records.englishChannelPercent
                     ))
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(Color(poolHex: "#A5F3FC"))
+                    .font(.caption2.weight(.medium).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.48))
                 }
 
-                Spacer(minLength: 2)
-
-                HStack(spacing: 6) {
-                    Image(systemName: "lock.shield.fill")
-                        .font(.caption2)
-                    Text(NSLocalizedString("share.watermark", comment: ""))
-                        .font(.caption2.weight(.medium))
-                }
-                .foregroundStyle(.white.opacity(0.72))
+                Text(NSLocalizedString("share.watermark", comment: ""))
+                    .font(.system(size: 10, weight: .medium))
+                    .tracking(0.8)
+                    .foregroundStyle(.white.opacity(0.36))
             }
             .padding(24)
         }
         .frame(width: 360, height: 450)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .strokeBorder(.white.opacity(0.22), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.14), lineWidth: 0.6)
         )
     }
 
-    private func cardStat(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    private func posterStat(label: String, value: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
             Text(label)
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.72))
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.white.opacity(0.46))
                 .lineLimit(1)
             Text(value)
                 .font(.subheadline.bold().monospacedDigit())
-                .foregroundStyle(.white)
+                .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -217,9 +227,8 @@ struct SwimShareCardSheet: View {
             ZStack {
                 PoolBackdrop()
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 18) {
+                    VStack(spacing: 22) {
                         graphic
-                            .shadow(color: PoolPalette.deepOcean.opacity(0.35), radius: 20, y: 10)
                             .scaleEffect(0.95)
 
                         if let shareableCard, let renderedUIImage {
@@ -232,21 +241,15 @@ struct SwimShareCardSheet: View {
                             ) {
                                 Label(NSLocalizedString("share.cta", comment: ""), systemImage: "square.and.arrow.up")
                                     .font(.headline.bold())
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(PoolPalette.abyssalBase)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 15)
-                                    .background(
-                                        LinearGradient(
-                                            colors: [PoolPalette.poolBlue, PoolPalette.aquaGlow],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        ),
-                                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    )
+                                    .padding(.vertical, 16)
+                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
+                            .buttonStyle(BouncyButtonStyle(scale: 0.97))
                             .padding(.horizontal, 20)
                         } else {
-                            ProgressView().padding()
+                            ProgressView().tint(.white).padding()
                         }
                     }
                     .padding(.vertical, 16)
@@ -256,13 +259,15 @@ struct SwimShareCardSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(NSLocalizedString("action.cancel", comment: "")) { dismiss() }
+                    Button(NSLocalizedString("action.done", comment: "")) { dismiss() }
+                        .foregroundStyle(.white.opacity(0.82))
                 }
             }
             .task {
                 renderImage()
             }
         }
+        .preferredColorScheme(.dark)
     }
 
     @MainActor

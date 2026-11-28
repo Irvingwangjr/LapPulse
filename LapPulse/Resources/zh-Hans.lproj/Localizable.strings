@@ -84,7 +84,7 @@
 
 /* Session Detail */
 "detail.edited_badge" = "已修正";
-"detail.coach_debrief" = "本机人话复盘";
+"detail.coach_debrief" = "智能训练复盘";
 "detail.fix_laps_cta" = "错趟修正";
 "detail.lap_chart_title" = "每趟遥测曲线";
 "detail.no_swolf_data" = "本场训练未记录划水次数（常见于公开水域或部分外部手表同步）。";
@@ -154,7 +154,7 @@
 "share.card_title" = "泳池战报卡片";
 "share.rhythm_strip" = "单趟配速节奏条";
 "share.channel_progress" = "英吉利海峡 %.1f%%";
-"share.watermark" = "由 LapPulse 纯本地隐私分析";
+"share.watermark" = "LapPulse · Lap Telemetry";
 "share.cta" = "分享 / 保存泳池战报";
 
 /* Paywall */
@@ -249,7 +249,7 @@
 "onboarding.start_cta" = "开始定制我的泳训档案";
 "onboarding.duration_hint" = "25 秒定制你的专属泳道蓝图";
 "onboarding.step_device_title" = "你平时怎么记录游泳？";
-"onboarding.step_device_sub" = "无需装第三方手表端，上岸自动同步分析。";
+"onboarding.step_device_sub" = "与 Apple 健康无缝同步，也支持手动记录。";
 "onboarding.step_goal_title" = "你最想达成的游泳目标是？";
 "onboarding.step_goal_sub" = "我们会据此定制你的仪表盘目标与效率基准。";
 "onboarding.step_pool_title" = "常用泳池与主攻泳姿";
@@ -329,3 +329,6 @@
 "gear.pull_buoy" = "夹腿浮板";
 "gear.snorkel" = "呼吸管";
 "gear.wetsuit" = "防寒胶衣";
+"sample.note_1" = "后程加速水感极佳，最后 500 米抱水与滑行非常舒展。";
+"sample.note_2" = "多泳姿技术分解练习，可点右上角体验单趟泳姿修正。";
+"sample.note_3" = "50 米标准长池耐力巡航，心率稳定在有氧节奏区。";

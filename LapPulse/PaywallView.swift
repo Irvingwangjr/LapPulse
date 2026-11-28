@@ -25,52 +25,59 @@ struct PaywallView: View {
                 PoolBackdrop()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
-                        VStack(spacing: 10) {
+                    VStack(spacing: 22) {
+                        VStack(spacing: 12) {
                             ZStack {
-                                Circle()
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [PoolPalette.poolBlue, PoolPalette.aquaGlow],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .fill(PoolPalette.abyssalCard)
+                                    .frame(width: 62, height: 62)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                            .strokeBorder(PoolPalette.hairline, lineWidth: 0.6)
                                     )
-                                    .frame(width: 72, height: 72)
                                 Image(systemName: "figure.pool.swim")
-                                    .font(.system(size: 32, weight: .bold))
+                                    .font(.system(size: 26, weight: .semibold))
                                     .foregroundStyle(.white)
                             }
                             Text(NSLocalizedString("paywall.title", comment: ""))
                                 .font(.title.bold())
+                                .foregroundStyle(.white)
                             Text(NSLocalizedString("paywall.subtitle", comment: ""))
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.white.opacity(0.58))
                                 .multilineTextAlignment(.center)
                         }
 
                         VStack(alignment: .leading, spacing: 12) {
                             proFeatureRow(icon: "infinity", title: NSLocalizedString("paywall.feat_history", comment: ""))
+                            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
                             proFeatureRow(icon: "chart.xyaxis.line", title: NSLocalizedString("paywall.feat_trends", comment: ""))
+                            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
                             proFeatureRow(icon: "trophy.fill", title: NSLocalizedString("paywall.feat_prs", comment: ""))
-                            proFeatureRow(icon: "lock.shield.fill", title: NSLocalizedString("paywall.feat_privacy", comment: ""))
+                            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
+                            proFeatureRow(icon: "sparkles", title: NSLocalizedString("paywall.feat_privacy", comment: ""))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .poolCard()
 
                         if storeManager.isLoadingProducts {
-                            ProgressView().padding()
+                            ProgressView().tint(.white).padding()
                         } else if storeManager.products.isEmpty {
-                            VStack(spacing: 10) {
+                            VStack(spacing: 12) {
                                 Text(NSLocalizedString("paywall.load_failed", comment: ""))
                                     .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.white.opacity(0.62))
                                     .multilineTextAlignment(.center)
                                 Button(NSLocalizedString("action.retry", comment: "")) {
                                     Task { await storeManager.loadProducts() }
                                 }
-                                .buttonStyle(.bordered)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 9)
+                                .background(Color.white.opacity(0.10), in: Capsule())
                             }
+                            .frame(maxWidth: .infinity)
                             .poolCard()
                         } else {
                             VStack(spacing: 10) {
@@ -101,7 +108,7 @@ struct PaywallView: View {
                         if let msg = storeManager.errorMessage ?? statusBanner {
                             Text(msg)
                                 .font(.caption)
-                                .foregroundStyle(.red)
+                                .foregroundStyle(PoolPalette.coralAlert)
                                 .multilineTextAlignment(.center)
                         }
 
@@ -117,7 +124,7 @@ struct PaywallView: View {
                         } label: {
                             HStack {
                                 if storeManager.isPurchasing {
-                                    ProgressView().tint(Color(poolHex: "#040C18"))
+                                    ProgressView().tint(PoolPalette.abyssalBase)
                                 } else {
                                     Text(
                                         isLifetimeSelected
@@ -125,23 +132,16 @@ struct PaywallView: View {
                                             : NSLocalizedString("paywall.continue", comment: "")
                                     )
                                     .font(.headline.bold())
-                                    .foregroundStyle(Color(poolHex: "#040C18"))
+                                    .foregroundStyle(PoolPalette.abyssalBase)
                                 }
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
-                            .background(
-                                LinearGradient(
-                                    colors: [PoolPalette.aquaGlow, Color(poolHex: "#38BDF8")],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                ),
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            )
-                            .shadow(color: PoolPalette.aquaGlow.opacity(0.35), radius: 14, y: 6)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
-                        .buttonStyle(BouncyButtonStyle(scale: 0.96))
+                        .buttonStyle(BouncyButtonStyle(scale: 0.97))
                         .disabled(selectedProduct == nil || storeManager.isPurchasing)
+                        .opacity(selectedProduct == nil ? 0.45 : 1.0)
 
                         Button(NSLocalizedString("paywall.restore", comment: "")) {
                             Task {
@@ -152,7 +152,8 @@ struct PaywallView: View {
                                 }
                             }
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.75))
 
                         VStack(spacing: 8) {
                             Text(
@@ -161,15 +162,16 @@ struct PaywallView: View {
                                     : NSLocalizedString("paywall.legal_disclosure", comment: "")
                             )
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.42))
                             .multilineTextAlignment(.center)
 
                             HStack(spacing: 14) {
                                 Link(NSLocalizedString("settings.terms", comment: ""), destination: AppConfig.termsOfServiceURL)
-                                Text("•").foregroundStyle(.tertiary)
+                                Text("·").foregroundStyle(.white.opacity(0.32))
                                 Link(NSLocalizedString("settings.privacy", comment: ""), destination: AppConfig.privacyPolicyURL)
                             }
                             .font(.caption)
+                            .foregroundStyle(.white.opacity(0.66))
                         }
                     }
                     .padding(20)
@@ -178,6 +180,7 @@ struct PaywallView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(NSLocalizedString("action.cancel", comment: "")) { dismiss() }
+                        .foregroundStyle(.white.opacity(0.78))
                 }
             }
             .task {
@@ -186,16 +189,18 @@ struct PaywallView: View {
                 }
             }
         }
+        .preferredColorScheme(.dark)
     }
 
     private func proFeatureRow(icon: String, title: String) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.subheadline.bold())
-                .foregroundStyle(PoolPalette.poolBlue)
-                .frame(width: 24)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(PoolPalette.aquaGlow)
+                .frame(width: 22)
             Text(title)
                 .font(.subheadline.weight(.medium))
+                .foregroundStyle(.white.opacity(0.88))
         }
     }
 
@@ -209,32 +214,40 @@ struct PaywallView: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(product.displayName).font(.headline).foregroundStyle(.white)
+                    HStack(spacing: 7) {
+                        Text(product.displayName)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
                         if let badge {
                             Text(badge)
-                                .font(.caption2.bold())
+                                .font(.system(size: 9.5, weight: .bold))
+                                .tracking(0.5)
+                                .foregroundStyle(PoolPalette.goldPR)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
-                                .background(PoolPalette.aquaGlow, in: Capsule())
-                                .foregroundStyle(Color(poolHex: "#040C18"))
+                                .background(PoolPalette.goldPR.opacity(0.14), in: Capsule())
                         }
                     }
                     Text(subtitle)
                         .font(.caption)
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(.white.opacity(0.52))
                 }
                 Spacer()
-                Text(product.displayPrice).font(.title3.bold().monospacedDigit()).foregroundStyle(.white)
+                Text(product.displayPrice)
+                    .font(.headline.bold().monospacedDigit())
+                    .foregroundStyle(.white)
             }
-            .poolCard(cornerRadius: 18, padding: 15)
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(isSelected ? PoolPalette.aquaGlow : Color.clear, lineWidth: 2)
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(isSelected ? PoolPalette.abyssalElevated : PoolPalette.abyssalCard)
             )
-            .scaleEffect(isSelected ? 1.015 : 1.0)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(isSelected ? Color.white : PoolPalette.hairline, lineWidth: isSelected ? 1.4 : 0.5)
+            )
         }
-        .buttonStyle(BouncyButtonStyle(scale: 0.97))
+        .buttonStyle(BouncyButtonStyle(scale: 0.98))
     }
 
     private func trialSubtitle(for product: Product) -> String? {

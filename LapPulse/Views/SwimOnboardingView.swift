@@ -81,10 +81,10 @@ struct SwimOnboardingView: View {
                 .ignoresSafeArea()
 
             RadialGradient(
-                colors: [currentAccent.opacity(0.24), currentAccent.opacity(0.05), Color.clear],
-                center: UnitPoint(x: 0.5, y: step == 0 ? 0.24 : 0.08),
+                colors: [currentAccent.opacity(0.11), Color.clear],
+                center: UnitPoint(x: 0.5, y: step == 0 ? 0.22 : 0.06),
                 startRadius: 10,
-                endRadius: 340
+                endRadius: 310
             )
             .ignoresSafeArea()
             .animation(.easeInOut(duration: 0.65), value: step)
@@ -117,6 +117,17 @@ struct SwimOnboardingView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             draftMonthlyMeters = max(2_000, min(40_000, monthlyGoalMeters > 0 ? monthlyGoalMeters : profile.skillLevel.recommendedMonthlyMeters))
+            #if DEBUG
+            let args = ProcessInfo.processInfo.arguments
+            if let idx = args.firstIndex(of: "-qaOnbStep"), idx + 1 < args.count, let s = Int(args[idx + 1]) {
+                step = s
+                if s == 5 {
+                    buildProgress = 1.0
+                    completedChecks = 3
+                    planReady = true
+                }
+            }
+            #endif
             withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
                 orbBreath = true
             }
@@ -199,24 +210,16 @@ struct SwimOnboardingView: View {
             VStack(alignment: .leading, spacing: 22) {
                 HStack(spacing: 14) {
                     ZStack {
-                        Circle()
-                            .fill(currentAccent.opacity(0.18))
-                            .frame(width: 74, height: 74)
-                            .scaleEffect(orbBreath ? 1.10 : 0.96)
-
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [PoolPalette.poolBlue, currentAccent],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(PoolPalette.abyssalCard)
+                            .frame(width: 56, height: 56)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .strokeBorder(currentAccent.opacity(orbBreath ? 0.55 : 0.26), lineWidth: 1)
                             )
-                            .frame(width: 58, height: 58)
-                            .shadow(color: currentAccent.opacity(0.55), radius: 18, y: 6)
 
                         Image(systemName: "figure.pool.swim")
-                            .font(.system(size: 26, weight: .bold))
+                            .font(.system(size: 24, weight: .semibold))
                             .foregroundStyle(.white)
                             .symbolEffect(.pulse, value: phraseIndex)
                     }
@@ -225,10 +228,10 @@ struct SwimOnboardingView: View {
                         Text("LAPPULSE")
                             .font(.caption.weight(.heavy))
                             .tracking(2.6)
-                            .foregroundStyle(.white.opacity(0.82))
+                            .foregroundStyle(.white)
                         Text(NSLocalizedString("onboarding.tagline", comment: ""))
                             .font(.caption.weight(.medium))
-                            .foregroundStyle(currentAccent)
+                            .foregroundStyle(currentAccent.opacity(0.92))
                     }
                 }
 
@@ -266,17 +269,16 @@ struct SwimOnboardingView: View {
                         Image(systemName: "arrow.right")
                             .font(.subheadline.weight(.bold))
                     }
-                    .foregroundStyle(Color(poolHex: "#040C18"))
+                    .foregroundStyle(PoolPalette.abyssalBase)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 17)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .shadow(color: .white.opacity(0.24), radius: 18, y: 6)
+                    .padding(.vertical, 16)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                .buttonStyle(BouncyButtonStyle(scale: 0.96))
+                .buttonStyle(BouncyButtonStyle(scale: 0.97))
 
                 Text(NSLocalizedString("onboarding.duration_hint", comment: ""))
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.48))
+                    .foregroundStyle(.white.opacity(0.42))
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 26)
@@ -286,17 +288,17 @@ struct SwimOnboardingView: View {
     private func splashChip(icon: String, text: String) -> some View {
         HStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.caption2.bold())
-                .foregroundStyle(PoolPalette.aquaGlow)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.68))
             Text(text)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.86))
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.white.opacity(0.80))
                 .lineLimit(1)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Color.white.opacity(0.08), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.7))
+        .background(PoolPalette.abyssalCard, in: Capsule())
+        .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
     }
 
     // MARK: - Step 1: Watch / Device Selector
@@ -432,12 +434,12 @@ struct SwimOnboardingView: View {
                                     }
                                     .padding(12)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                            .fill(selected ? Color.white.opacity(0.15) : Color.white.opacity(0.06))
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .fill(selected ? PoolPalette.abyssalElevated : PoolPalette.abyssalCard)
                                     )
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                            .strokeBorder(selected ? stroke.tintColor : Color.white.opacity(0.10), lineWidth: selected ? 2 : 0.8)
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .strokeBorder(selected ? Color.white : PoolPalette.hairline, lineWidth: selected ? 1.4 : 0.5)
                                     )
                                 }
                                 .buttonStyle(BouncyButtonStyle(scale: 0.95))
@@ -474,14 +476,14 @@ struct SwimOnboardingView: View {
                     .minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
+            .padding(.vertical, 15)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(selected ? PoolPalette.poolBlue.opacity(0.28) : Color.white.opacity(0.06))
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(selected ? PoolPalette.abyssalElevated : PoolPalette.abyssalCard)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(selected ? PoolPalette.aquaGlow : Color.white.opacity(0.10), lineWidth: selected ? 2 : 0.8)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(selected ? Color.white : PoolPalette.hairline, lineWidth: selected ? 1.4 : 0.5)
             )
         }
         .buttonStyle(BouncyButtonStyle(scale: 0.95))
@@ -532,12 +534,12 @@ struct SwimOnboardingView: View {
                                 .padding(13)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                        .fill(selected ? PoolPalette.poolBlue.opacity(0.24) : Color.white.opacity(0.06))
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .fill(selected ? PoolPalette.abyssalElevated : PoolPalette.abyssalCard)
                                 )
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                        .strokeBorder(selected ? PoolPalette.aquaGlow : Color.white.opacity(0.10), lineWidth: selected ? 2 : 0.8)
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .strokeBorder(selected ? Color.white : PoolPalette.hairline, lineWidth: selected ? 1.4 : 0.5)
                                 )
                             }
                             .buttonStyle(BouncyButtonStyle(scale: 0.95))
@@ -692,78 +694,79 @@ struct SwimOnboardingView: View {
                         }
                         .padding(.top, 4)
 
-                        // Personalized Blueprint Card (Cal AI Signature Output)
+                        // Personalized Blueprint Card (Swiss 2×2 Cross-Hairline Grid — ZERO Nested Colored Boxes!)
                         VStack(alignment: .leading, spacing: 14) {
                             HStack {
-                                Label(profile.favoriteStroke.localizedTitle, systemImage: profile.favoriteStroke.sfSymbol)
-                                    .font(.caption.bold())
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
-                                    .background(profile.favoriteStroke.tintColor.opacity(0.24), in: Capsule())
-                                    .foregroundStyle(.white)
+                                HStack(spacing: 6) {
+                                    Circle()
+                                        .fill(profile.favoriteStroke.tintColor)
+                                        .frame(width: 6.5, height: 6.5)
+                                    Text(profile.favoriteStroke.localizedTitle)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.white)
+                                }
                                 Spacer()
                                 Text(unit.formatShortPoolLength(profile.poolLengthMeters))
-                                    .font(.caption.bold().monospacedDigit())
-                                    .foregroundStyle(PoolPalette.aquaGlow)
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(.white.opacity(0.54))
                             }
 
-                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                                blueprintMetric(
-                                    label: NSLocalizedString("hub.monthly_distance", comment: ""),
-                                    value: unit.formatDistance(monthlyGoalMeters),
-                                    accent: PoolPalette.aquaGlow
-                                )
-                                blueprintMetric(
-                                    label: NSLocalizedString("onboarding.target_pace", comment: ""),
-                                    value: "\(SwimFormatters.formatPace(profile.targetPaceSeconds(unit: unit)))\(unit.paceUnitLabel)",
-                                    accent: PoolPalette.poolBlue
-                                )
-                                Button {
-                                    PoolHaptics.impact(.light)
-                                    showingSwolfHelp = true
-                                } label: {
+                            Rectangle().fill(PoolPalette.hairline).frame(height: 0.5)
+
+                            VStack(spacing: 0) {
+                                HStack(spacing: 0) {
                                     blueprintMetric(
-                                        label: "\(NSLocalizedString("onboarding.target_swolf", comment: "")) ⓘ",
-                                        value: "\(profile.targetSwolfLabel) ↓",
-                                        accent: PoolPalette.mintLane
+                                        label: NSLocalizedString("hub.monthly_distance", comment: ""),
+                                        value: unit.formatDistance(monthlyGoalMeters),
+                                        accent: .white
+                                    )
+                                    Rectangle().fill(PoolPalette.hairline).frame(width: 0.5)
+                                    blueprintMetric(
+                                        label: NSLocalizedString("onboarding.target_pace", comment: ""),
+                                        value: "\(SwimFormatters.formatPace(profile.targetPaceSeconds(unit: unit)))\(unit.paceUnitLabel)",
+                                        accent: PoolPalette.aquaGlow
                                     )
                                 }
-                                .buttonStyle(BouncyButtonStyle(scale: 0.96))
-                                blueprintMetric(
-                                    label: NSLocalizedString("onboarding.est_burn", comment: ""),
-                                    value: "~\(profile.skillLevel.estimatedCaloriesPerSession) kcal",
-                                    accent: PoolPalette.goldPR
-                                )
+
+                                Rectangle().fill(PoolPalette.hairline).frame(height: 0.5)
+
+                                HStack(spacing: 0) {
+                                    Button {
+                                        PoolHaptics.impact(.light)
+                                        showingSwolfHelp = true
+                                    } label: {
+                                        blueprintMetric(
+                                            label: "\(NSLocalizedString("onboarding.target_swolf", comment: "")) ⓘ",
+                                            value: "\(profile.targetSwolfLabel) ↓",
+                                            accent: PoolPalette.mintLane
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    Rectangle().fill(PoolPalette.hairline).frame(width: 0.5)
+
+                                    blueprintMetric(
+                                        label: NSLocalizedString("onboarding.est_burn", comment: ""),
+                                        value: "~\(profile.skillLevel.estimatedCaloriesPerSession) kcal",
+                                        accent: PoolPalette.goldPR
+                                    )
+                                }
                             }
                         }
-                        .padding(18)
-                        .background(
-                            LinearGradient(
-                                colors: [Color(poolHex: "#0B2440"), Color(poolHex: "#091930")],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                .strokeBorder(PoolPalette.aquaGlow.opacity(0.32), lineWidth: 1.2)
-                        )
-                        .shadow(color: PoolPalette.poolBlue.opacity(0.25), radius: 18, y: 8)
+                        .poolCard()
 
-                        // Privacy & Zero-Crash Reassurance Pill
+                        // Quiet HealthKit Reassurance Note
                         HStack(spacing: 10) {
-                            Image(systemName: "lock.shield.fill")
-                                .font(.title3)
-                                .foregroundStyle(PoolPalette.mintLane)
+                            Image(systemName: "heart.text.square.fill")
+                                .font(.subheadline)
+                                .foregroundStyle(.white.opacity(0.76))
                             Text(NSLocalizedString("onboarding.health_privacy_note", comment: ""))
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.78))
+                                .foregroundStyle(.white.opacity(0.64))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .poolCard(cornerRadius: 14, padding: 14)
                     }
                     .padding(.horizontal, 22)
                 }
@@ -787,27 +790,30 @@ struct SwimOnboardingView: View {
                                     .font(.headline.weight(.bold))
                             }
                         }
-                        .foregroundStyle(Color(poolHex: "#040C18"))
+                        .foregroundStyle(PoolPalette.abyssalBase)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 17)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .shadow(color: .white.opacity(0.24), radius: 16, y: 6)
+                        .padding(.vertical, 16)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .buttonStyle(BouncyButtonStyle(scale: 0.96))
+                    .buttonStyle(BouncyButtonStyle(scale: 0.97))
                     .disabled(isConnectingHealth)
 
                     Button {
                         PoolHaptics.impact(.light)
                         persistAndFinish(connectHealth: false, enableDemoIfEmpty: true)
                     } label: {
-                        Label(NSLocalizedString("hub.try_demo", comment: ""), systemImage: "sparkles")
+                        Text(NSLocalizedString("hub.try_demo", comment: ""))
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.88))
+                            .foregroundStyle(.white.opacity(0.82))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 13)
-                            .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(PoolPalette.abyssalCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
+                            )
                     }
-                    .buttonStyle(BouncyButtonStyle(scale: 0.96))
+                    .buttonStyle(BouncyButtonStyle(scale: 0.97))
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 24)
@@ -831,8 +837,8 @@ struct SwimOnboardingView: View {
     private func blueprintMetric(label: String, value: String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.65))
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.white.opacity(0.46))
                 .lineLimit(1)
             Text(value)
                 .font(.title3.bold().monospacedDigit())
@@ -841,8 +847,8 @@ struct SwimOnboardingView: View {
                 .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.vertical, 12)
+        .padding(.horizontal, 10)
     }
 
     // MARK: - Shared Step Components
@@ -893,20 +899,19 @@ struct SwimOnboardingView: View {
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isSelected ? PoolPalette.aquaGlow : .white.opacity(0.28))
+                    .foregroundStyle(isSelected ? Color.white : .white.opacity(0.24))
             }
             .padding(15)
             .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(isSelected ? Color.white.opacity(0.14) : Color.white.opacity(0.06))
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(isSelected ? PoolPalette.abyssalElevated : PoolPalette.abyssalCard)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(isSelected ? PoolPalette.aquaGlow : Color.white.opacity(0.10), lineWidth: isSelected ? 2 : 0.8)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(isSelected ? Color.white : PoolPalette.hairline, lineWidth: isSelected ? 1.4 : 0.5)
             )
-            .scaleEffect(isSelected ? 1.015 : 1.0)
         }
-        .buttonStyle(BouncyButtonStyle(scale: 0.97))
+        .buttonStyle(BouncyButtonStyle(scale: 0.98))
     }
 
     private func primaryContinueButton(title: String, action: @escaping () -> Void) -> some View {
@@ -920,13 +925,12 @@ struct SwimOnboardingView: View {
                 Image(systemName: "arrow.right")
                     .font(.subheadline.weight(.bold))
             }
-            .foregroundStyle(Color(poolHex: "#040C18"))
+            .foregroundStyle(PoolPalette.abyssalBase)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 17)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .shadow(color: .white.opacity(0.22), radius: 14, y: 5)
+            .padding(.vertical, 16)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(BouncyButtonStyle(scale: 0.96))
+        .buttonStyle(BouncyButtonStyle(scale: 0.97))
         .padding(.horizontal, 22)
         .padding(.bottom, 24)
         .padding(.top, 4)
@@ -1198,10 +1202,10 @@ private struct HapticDistanceRuler: View {
         }
         .padding(.vertical, 16)
         .padding(.horizontal, 14)
-        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(PoolPalette.abyssalCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(PoolPalette.aquaGlow.opacity(0.26), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(PoolPalette.hairline, lineWidth: 0.5)
         )
         .onDisappear {
             haptics.stop()
