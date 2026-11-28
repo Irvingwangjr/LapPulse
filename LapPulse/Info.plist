@@ -24,6 +24,8 @@
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
 	<string>LapPulse reads your swimming workouts, lap splits, stroke counts, and heart rate locally on-device to calculate SWOLF, active pace, and personal records. Your health data never leaves your iPhone.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>LapPulse uses Apple Health permissions solely to sync your swimming workouts and optional manual swim logs on-device. Your health data stays 100% private on your iPhone.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

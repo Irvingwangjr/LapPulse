@@ -1,1 +1,2 @@
 "NSHealthShareUsageDescription" = "LapPulse 仅在你的 iPhone 本地读取 Apple 健康中的游泳训练、单趟、划水次数与心率数据，用于计算 SWOLF、纯游配速与个人 PR，绝不上传任何健康数据。";
+"NSHealthUpdateUsageDescription" = "LapPulse 仅在 iPhone 本地同步你的游泳训练与手动游泳日志，所有健康数据均留在设备本地，绝不上传。";

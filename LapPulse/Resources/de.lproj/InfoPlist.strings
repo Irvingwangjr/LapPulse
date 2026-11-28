@@ -1,1 +1,2 @@
 "NSHealthShareUsageDescription" = "LapPulse liest deine Schwimmtrainings, Bahnen, Zugzahlen und Herzfrequenz ausschließlich lokal auf deinem iPhone, um SWOLF, aktive Pace und Bestzeiten zu berechnen.";
+"NSHealthUpdateUsageDescription" = "LapPulse nutzt Apple Health-Berechtigungen ausschließlich zur lokalen Synchronisierung deiner Schwimmtrainings und optionaler manueller Einträge auf deinem iPhone.";
