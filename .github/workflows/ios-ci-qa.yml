@@ -27,6 +27,13 @@ jobs:
           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
           xcodebuild -version
 
+      - name: Generate Xcode project via XcodeGen
+        run: |
+          if [ ! -d "${APP_NAME}.xcodeproj" ]; then
+            command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+            xcodegen generate
+          fi
+
       - name: Static Preflight Checks (Strings, Plist, Icon, Copy Hygiene)
         run: |
           for f in "${APP_NAME}"/Resources/*.lproj/*.strings; do
