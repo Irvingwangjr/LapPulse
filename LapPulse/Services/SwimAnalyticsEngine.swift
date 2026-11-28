@@ -335,8 +335,9 @@ enum SwimAnalyticsEngine {
         var longestID: String?
         var longestDate: Date?
 
-        let cal = Calendar.current
-        let weekStart = cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: now)) ?? now
+        var cal = Calendar.current
+        cal.firstWeekday = 2 // Monday-start ISO week, aligned with HabitKit grid & Apple Fitness
+        let weekStart = cal.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: now)) ?? now
         let yearStart = cal.date(from: cal.dateComponents([.year], from: now)) ?? now
 

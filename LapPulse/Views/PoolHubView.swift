@@ -333,19 +333,20 @@ struct PoolHubView: View {
                             .overlay(Capsule().strokeBorder(PoolPalette.goldPR.opacity(0.25), lineWidth: 0.6))
 
                             if let swolf = records.bestSwolfOverall {
-                                let swInfo = SwolfSummary.evaluate(swolf: Double(swolf), poolLengthMeters: profileStore.poolLengthMeters)
                                 Button {
                                     PoolHaptics.impact(.light)
                                     showingSwolfExplainer = true
                                 } label: {
                                     HStack(spacing: 4) {
-                                        Text("SWOLF \(swolf) ↓ · \(swInfo.gradeLabel)")
+                                        Text("SWOLF \(swolf) ↓")
                                             .font(.caption.weight(.semibold).monospacedDigit())
                                             .foregroundStyle(.white.opacity(0.92))
+                                            .lineLimit(1)
                                         Image(systemName: "questionmark.circle")
                                             .font(.caption2)
                                             .foregroundStyle(PoolPalette.aquaGlow.opacity(0.85))
                                     }
+                                    .fixedSize(horizontal: true, vertical: false)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 5)
                                     .background(Color.white.opacity(0.06), in: Capsule())

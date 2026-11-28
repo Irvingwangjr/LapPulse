@@ -63,6 +63,9 @@ struct ContentView: View {
         }
         .animation(PoolMotion.gentle, value: hasCompletedOnboarding)
         .onAppear {
+            #if DEBUG
+            applyDebugLaunchOverrides()
+            #endif
             recomputeDerivedCache()
         }
         .onChange(of: dataFingerprint) { _, _ in
@@ -229,4 +232,40 @@ struct ContentView: View {
             requestReview()
         }
     }
+
+    #if DEBUG
+    private func applyDebugLaunchOverrides() {
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: "-qaScreen"), idx + 1 < args.count else { return }
+        let target = args[idx + 1]
+        swimRepo.useDemoData = true
+        switch target {
+        case "splash":
+            hasCompletedOnboarding = false
+        case "hub":
+            hasCompletedOnboarding = true
+            selectedTab = .hub
+            pagerState.progress = 0
+        case "log":
+            hasCompletedOnboarding = true
+            selectedTab = .log
+            pagerState.progress = 1
+        case "records":
+            hasCompletedOnboarding = true
+            selectedTab = .records
+            pagerState.progress = 2
+        case "settings":
+            hasCompletedOnboarding = true
+            selectedTab = .settings
+            pagerState.progress = 3
+        case "manual":
+            hasCompletedOnboarding = true
+            selectedTab = .hub
+            pagerState.progress = 0
+            showingManualAdd = true
+        default:
+            break
+        }
+    }
+    #endif
 }
