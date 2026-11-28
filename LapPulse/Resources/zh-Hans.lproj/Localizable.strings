@@ -1,0 +1,32 @@
+/* Home */
+"home.tagline" = "纯本地零上传，免注册即开即用";
+
+/* Actions */
+"action.cancel" = "取消";
+"action.retry" = "重试";
+
+/* Paywall */
+"paywall.upgrade_cta" = "升级 Pro";
+"paywall.title" = "LapPulse Pro";
+"paywall.subtitle" = "全部完整功能已开放，升级 Pro 解锁无限制使用。";
+"paywall.load_failed" = "暂时无法加载订阅方案，请检查网络后重试。";
+"paywall.best_value" = "最超值";
+"paywall.yearly_desc" = "按年计费 • 相比月付省超 40%";
+"paywall.monthly_desc" = "按月灵活订阅";
+"paywall.free_trial_then" = "先免费试用 %1$@，之后 %2$@/年";
+"paywall.trial_days" = "%d 天";
+"paywall.trial_months" = "%d 个月";
+"paywall.trial_years" = "%d 年";
+"paywall.continue" = "继续";
+"paywall.restore" = "恢复购买";
+"paywall.restore_none" = "当前 Apple 账户下未找到生效中的 Pro 订阅。";
+"paywall.legal_disclosure" = "确认购买后费用将从您的 Apple 账户扣除。除非在当前订阅期结束前至少 24 小时关闭自动续订，否则订阅将自动续期。您可随时在系统「设置」中管理或取消订阅。";
+"store.pending" = "购买正在等待确认。";
+
+/* Settings */
+"settings.privacy" = "隐私政策";
+"settings.terms" = "服务条款";
+"paywall.lifetime_badge" = "终身买断";
+"paywall.lifetime_desc" = "一次付费 • 告别订阅焦虑，永久解锁";
+"paywall.unlock_lifetime" = "解锁终身买断 Pro";
+"paywall.legal_lifetime" = "本项为一次性买断制购买，确认后仅从您的 Apple 账户扣款一次，无自动续费，永久有效。";

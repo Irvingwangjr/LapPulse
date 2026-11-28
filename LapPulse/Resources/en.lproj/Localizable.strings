@@ -1,0 +1,32 @@
+/* Home */
+"home.tagline" = "100% on-device, zero accounts";
+
+/* Actions */
+"action.cancel" = "Cancel";
+"action.retry" = "Retry";
+
+/* Paywall */
+"paywall.upgrade_cta" = "Upgrade to Pro";
+"paywall.title" = "LapPulse Pro";
+"paywall.subtitle" = "Every feature is unlocked. Upgrade to Pro for unlimited access.";
+"paywall.load_failed" = "Unable to load subscription options. Please check your connection and retry.";
+"paywall.best_value" = "BEST VALUE";
+"paywall.yearly_desc" = "Billed annually • Save over 40%";
+"paywall.monthly_desc" = "Flexible monthly billing";
+"paywall.free_trial_then" = "%1$@ free trial, then %2$@/yr";
+"paywall.trial_days" = "%d-day";
+"paywall.trial_months" = "%d-month";
+"paywall.trial_years" = "%d-year";
+"paywall.continue" = "Continue";
+"paywall.restore" = "Restore Purchases";
+"paywall.restore_none" = "No active Pro subscription found for this Apple Account.";
+"paywall.legal_disclosure" = "Payment will be charged to your Apple Account at confirmation of purchase. Subscription automatically renews unless auto-renew is turned off at least 24 hours before the end of the current period. You can manage or cancel anytime in your Apple Account Settings.";
+"store.pending" = "Purchase is pending approval.";
+
+/* Settings */
+"settings.privacy" = "Privacy Policy";
+"settings.terms" = "Terms of Service";
+"paywall.lifetime_badge" = "ONE-TIME";
+"paywall.lifetime_desc" = "Pay once • No recurring sub, yours forever";
+"paywall.unlock_lifetime" = "Unlock Lifetime Pro";
+"paywall.legal_lifetime" = "One-time purchase with no recurring billing. Payment is charged once to your Apple Account for permanent Pro access.";

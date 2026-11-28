@@ -1,0 +1,40 @@
+{
+  "target_version": "1.0.0",
+  "locales": {
+    "en-US": {
+      "name": "LapPulse: Swim & SWOLF Log",
+      "subtitle": "Apple Watch Laps, Pace & PRs",
+      "keywords": "swim,swolf,apple watch,lap tracker,swimming log,pace,stroke,pool,healthkit,triathlon,garmin,pr",
+      "promotionalText": "Analyze Apple Watch swims without buggy watch apps. Fix miscounted laps, track SWOLF, active pace, PRs & share cards — 100% private.",
+      "description": "LapPulse transforms your native Apple Watch and Apple Health swim workouts into clear, human-readable insights — zero third-party watch crashes, zero accounts, zero $180/yr subscriptions."
+    },
+    "ja": {
+      "name": "水泳分析・ラップパル (LapPulse)",
+      "subtitle": "Apple Watch水泳・SWOLF・ラップ修正",
+      "keywords": "水泳,スイミング,SWOLF,ラップ,記録,分析,Apple Watch,配速,ペース,競泳,泳法,プール,トライアスロン,自己ベスト",
+      "promotionalText": "Apple Watch純正の安定した計測そのままに！泳法誤認識やラップ数のズレを1タップ修正し、SWOLF・100mペース・自己ベストをスッキリ見える化。",
+      "description": "LapPulse（ラップパル）は、Apple Watchやヘルスケアの水泳記録を完全オフラインで詳細分析するスイマー専用ログアプリ。広告なし・アカウント登録不要。"
+    },
+    "de-DE": {
+      "name": "LapPulse: Schwimm- & SWOLF-Log",
+      "subtitle": "Apple Watch Bahnen, Pace & PRs",
+      "keywords": "schwimmen,swolf,apple watch,bahnen,tracker,pace,schwimmstil,healthkit,triathlon,training,log",
+      "promotionalText": "Analysiere Apple Watch Schwimmtrainings ohne Watch-App-Abstürze: Fehlbahnen korrigieren, SWOLF, aktive Pace, Bestzeiten & Share-Cards.",
+      "description": "LapPulse macht aus deinen nativen Apple Watch- und Apple Health-Schwimmtrainings klare Auswertungen zu SWOLF, Zügen, Pace und Bestzeiten — 100 % lokal ohne Konto."
+    },
+    "es-MX": {
+      "name": "LapPulse: Natación y SWOLF",
+      "subtitle": "Apple Watch • Ritmo y Récords",
+      "keywords": "natacion,swolf,apple watch,largos,ritmo,piscina,estilos,entrenamiento,triatlon,diario,salud",
+      "promotionalText": "Analiza tus entrenamientos de natación de Apple Watch sin apps que se cierren: corrige largos, mide SWOLF, ritmo activo y récords.",
+      "description": "LapPulse convierte tus sesiones de natación de Apple Watch y Salud de Apple en análisis claros de SWOLF, ritmo por 100m, estilos y marcas personales, 100 % privado."
+    },
+    "zh-Hans": {
+      "name": "LapPulse: 游泳数据与SWOLF分析",
+      "subtitle": "Apple Watch泳姿配速・错趟修正・PR墙",
+      "keywords": "游泳,SWOLF,Apple Watch,配速,泳姿,划水,游泳记录,佳明,铁人三项,单趟分析,健身,运动日志",
+      "promotionalText": "继续用稳如泰山的苹果原生手表记录！上岸秒看每趟配速、SWOLF效率、四泳姿拆解与PR奖牌墙，支持1键修正手表漏趟与泳姿误判。",
+      "description": "LapPulse 专为 Apple Watch 与佳明（通过 Apple 健康同步）泳者打造的纯本地游泳分析工具：零手表端崩溃、零广告、零账号，让每一趟进步清晰可见。"
+    }
+  }
+}

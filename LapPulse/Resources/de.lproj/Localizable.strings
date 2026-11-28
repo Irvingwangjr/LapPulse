@@ -1,0 +1,32 @@
+/* Home */
+"home.tagline" = "100 % lokal auf deinem iPhone — ganz ohne Konto";
+
+/* Actions */
+"action.cancel" = "Abbrechen";
+"action.retry" = "Erneut versuchen";
+
+/* Paywall */
+"paywall.upgrade_cta" = "Auf Pro upgraden";
+"paywall.title" = "LapPulse Pro";
+"paywall.subtitle" = "Alle Funktionen sind bereits aktiv. Mit Pro nutzt du alles ohne Limit.";
+"paywall.load_failed" = "Abo-Optionen konnten nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen.";
+"paywall.best_value" = "BESTER PREIS";
+"paywall.yearly_desc" = "Jährliche Abrechnung • Über 40 % sparen";
+"paywall.monthly_desc" = "Flexibel monatlich kündbar";
+"paywall.free_trial_then" = "%1$@ kostenlos testen, danach %2$@/Jahr";
+"paywall.trial_days" = "%d Tage";
+"paywall.trial_months" = "%d Monate";
+"paywall.trial_years" = "%d Jahre";
+"paywall.continue" = "Weiter";
+"paywall.restore" = "Käufe wiederherstellen";
+"paywall.restore_none" = "Kein aktives Pro-Abo für diesen Apple Account gefunden.";
+"paywall.legal_disclosure" = "Die Zahlung wird bei Kaufbestätigung über deinen Apple Account abgerechnet. Das Abo verlängert sich automatisch, sofern die automatische Verlängerung nicht mindestens 24 Stunden vor Ablauf deaktiviert wird. Du kannst dein Abo jederzeit in den Apple Account-Einstellungen verwalten oder kündigen.";
+"store.pending" = "Kauf wartet auf Bestätigung.";
+
+/* Settings */
+"settings.privacy" = "Datenschutz";
+"settings.terms" = "Nutzungsbedingungen";
+"paywall.lifetime_badge" = "EINMALZAHLUNG";
+"paywall.lifetime_desc" = "Einmal zahlen • Kein Abo, für immer freigeschaltet";
+"paywall.unlock_lifetime" = "Lifetime Pro freischalten";
+"paywall.legal_lifetime" = "Einmaliger Kauf ohne automatische Verlängerung. Die Zahlung wird einmalig über deinen Apple Account abgerechnet — dauerhafter Zugriff inklusive.";

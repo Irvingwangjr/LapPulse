@@ -1,0 +1,32 @@
+/* Home */
+"home.tagline" = "アカウント登録不要・完全オフラインでスッキリ管理";
+
+/* Actions */
+"action.cancel" = "キャンセル";
+"action.retry" = "再試行";
+
+/* Paywall */
+"paywall.upgrade_cta" = "Pro にアップグレード";
+"paywall.title" = "LapPulse Pro";
+"paywall.subtitle" = "すべての機能はすでに開放済みです。Pro で登録数の上限を解除して無制限に使えます。";
+"paywall.load_failed" = "プランを読み込めませんでした。通信環境をご確認のうえ再試行してください。";
+"paywall.best_value" = "一番お得";
+"paywall.yearly_desc" = "年額プラン • 月額より40%以上お得";
+"paywall.monthly_desc" = "いつでも解約できる月額プラン";
+"paywall.free_trial_then" = "%1$@無料トライアル後、年額 %2$@";
+"paywall.trial_days" = "%d日間";
+"paywall.trial_months" = "%dヶ月間";
+"paywall.trial_years" = "%d年間";
+"paywall.continue" = "続ける";
+"paywall.restore" = "購入を復元";
+"paywall.restore_none" = "この Apple Account で有効な Pro プランは見つかりませんでした。";
+"paywall.legal_disclosure" = "購入確定時にお使いの Apple Account に課金されます。現在の契約期間が終了する24時間前までに自動更新をオフにしない限り、契約は自動更新されます。購入後は iPhone の「設定」からいつでも管理・解約できます。";
+"store.pending" = "購入の承認待ちです。";
+
+/* Settings */
+"settings.privacy" = "プライバシーポリシー";
+"settings.terms" = "利用規約";
+"paywall.lifetime_badge" = "買い切り";
+"paywall.lifetime_desc" = "1回きりの買い切り • サブスク不要でずっと使える";
+"paywall.unlock_lifetime" = "買い切りで Pro を解除";
+"paywall.legal_lifetime" = "1回限りの買い切り購入です。購入確定時にお使いの Apple Account に課金され、自動更新や追加課金は一切ありません。";

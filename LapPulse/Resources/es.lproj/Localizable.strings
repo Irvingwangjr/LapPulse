@@ -1,0 +1,32 @@
+/* Home */
+"home.tagline" = "100 % privado en tu iPhone, sin crear cuentas";
+
+/* Actions */
+"action.cancel" = "Cancelar";
+"action.retry" = "Reintentar";
+
+/* Paywall */
+"paywall.upgrade_cta" = "Pasar a Pro";
+"paywall.title" = "LapPulse Pro";
+"paywall.subtitle" = "Todas las funciones ya están activas. Con Pro disfrutas de acceso ilimitado.";
+"paywall.load_failed" = "No se pudieron cargar los planes. Revisa tu conexión e inténtalo de nuevo.";
+"paywall.best_value" = "MEJOR OPCIÓN";
+"paywall.yearly_desc" = "Pago anual • Ahorra más del 40 %";
+"paywall.monthly_desc" = "Pago mensual flexible";
+"paywall.free_trial_then" = "Prueba gratis %1$@, luego %2$@/año";
+"paywall.trial_days" = "%d días";
+"paywall.trial_months" = "%d meses";
+"paywall.trial_years" = "%d años";
+"paywall.continue" = "Continuar";
+"paywall.restore" = "Restaurar compras";
+"paywall.restore_none" = "No se encontró ninguna suscripción Pro activa en esta Cuenta de Apple.";
+"paywall.legal_disclosure" = "El pago se cargará a tu Cuenta de Apple al confirmar la compra. La suscripción se renueva automáticamente salvo que se desactive al menos 24 horas antes del fin del período actual. Puedes gestionarla o cancelarla en cualquier momento en los Ajustes de tu Cuenta de Apple.";
+"store.pending" = "Compra pendiente de aprobación.";
+
+/* Settings */
+"settings.privacy" = "Política de privacidad";
+"settings.terms" = "Términos de servicio";
+"paywall.lifetime_badge" = "PAGO ÚNICO";
+"paywall.lifetime_desc" = "Paga una sola vez • Sin suscripción, tuyo para siempre";
+"paywall.unlock_lifetime" = "Desbloquear Pro de por vida";
+"paywall.legal_lifetime" = "Compra única sin renovación automática. El pago se realiza una sola vez en tu Cuenta de Apple para acceso permanente.";
