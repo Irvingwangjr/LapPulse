@@ -255,7 +255,6 @@ struct SwimHabitGridCard: View {
             // Single-Pass SwiftUI Canvas for 17x7 (119) Tiles + Exact Coordinate Tap Hit-Testing
             GeometryReader { geo in
                 let cols = max(1, data.weeks.count)
-                let rows = 7
                 let gap: CGFloat = 4
                 let cellSize = max(4, (geo.size.width - gap * CGFloat(cols - 1)) / CGFloat(cols))
 

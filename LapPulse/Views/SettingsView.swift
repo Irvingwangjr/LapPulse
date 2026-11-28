@@ -253,72 +253,141 @@ struct SettingsView: View {
         .poolCard()
     }
 
-    // MARK: - Pool Preferences Card
+    // MARK: - Pool Preferences Card (Apple-Grade Segmented Unit Switch + Tactile Goal Steppers)
 
     private var poolPreferencesCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             Text(NSLocalizedString("settings.preferences", comment: ""))
-                .font(.caption.bold())
-                .foregroundStyle(.white.opacity(0.55))
+                .font(.system(size: 11, weight: .semibold))
+                .tracking(1.2)
+                .foregroundStyle(.white.opacity(0.50))
                 .textCase(.uppercase)
 
-            HStack {
+            // Distance Unit System: crisp full-width 2-pill Apple segmented control (zero menu-picker wrapping!)
+            VStack(alignment: .leading, spacing: 8) {
                 Text(NSLocalizedString("settings.unit_system", comment: ""))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white)
-                Spacer()
-                Picker("", selection: $unitRaw) {
+
+                HStack(spacing: 6) {
                     ForEach(SwimUnitSystem.allCases) { u in
-                        Text(u.localizedTitle).tag(u.rawValue)
+                        let isSelected = unit == u
+                        Button {
+                            guard unitRaw != u.rawValue else { return }
+                            PoolHaptics.selection()
+                            withAnimation(PoolMotion.snappy) {
+                                unitRaw = u.rawValue
+                            }
+                        } label: {
+                            Text(u.localizedTitle)
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.78)
+                                .foregroundStyle(isSelected ? Color(poolHex: "#000000") : .white.opacity(0.76))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .padding(.horizontal, 8)
+                                .background(
+                                    isSelected ? Color.white : Color.white.opacity(0.06),
+                                    in: RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                )
+                        }
+                        .buttonStyle(BouncyButtonStyle(scale: 0.96))
                     }
                 }
-                .labelsHidden()
-                .tint(PoolPalette.aquaGlow)
-                .onChange(of: unitRaw) { _, _ in PoolHaptics.selection() }
+                .padding(4)
+                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
 
-            Divider().overlay(Color.white.opacity(0.10))
+            Divider().overlay(Color.white.opacity(0.08))
 
-            HStack {
-                Text(NSLocalizedString("settings.weekly_goal", comment: ""))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white)
-                Spacer()
-                Picker("", selection: $weeklyGoalMeters) {
-                    Text(unit.formatDistance(1_000)).tag(1_000.0)
-                    Text(unit.formatDistance(2_500)).tag(2_500.0)
-                    Text(unit.formatDistance(3_000)).tag(3_000.0)
-                    Text(unit.formatDistance(4_000)).tag(4_000.0)
-                    Text(unit.formatDistance(6_000)).tag(6_000.0)
-                    Text(unit.formatDistance(10_000)).tag(10_000.0)
+            // Weekly Goal Tactile Stepper (supports any custom value from onboarding ruler!)
+            goalStepperRow(
+                title: NSLocalizedString("settings.weekly_goal", comment: ""),
+                valueText: unit.formatDistance(weeklyGoalMeters),
+                canDecrement: weeklyGoalMeters > 500,
+                canIncrement: weeklyGoalMeters < 30_000,
+                onDecrement: {
+                    PoolHaptics.selection()
+                    withAnimation(PoolMotion.snappy) {
+                        weeklyGoalMeters = max(500, weeklyGoalMeters - 250)
+                    }
+                },
+                onIncrement: {
+                    PoolHaptics.selection()
+                    withAnimation(PoolMotion.snappy) {
+                        weeklyGoalMeters = min(30_000, weeklyGoalMeters + 250)
+                    }
                 }
-                .labelsHidden()
-                .tint(PoolPalette.aquaGlow)
-                .onChange(of: weeklyGoalMeters) { _, _ in PoolHaptics.selection() }
-            }
+            )
 
-            Divider().overlay(Color.white.opacity(0.10))
+            Divider().overlay(Color.white.opacity(0.08))
 
-            HStack {
-                Text(NSLocalizedString("settings.monthly_goal", comment: ""))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white)
-                Spacer()
-                Picker("", selection: $monthlyGoalMeters) {
-                    Text(unit.formatDistance(5_000)).tag(5_000.0)
-                    Text(unit.formatDistance(10_000)).tag(10_000.0)
-                    Text(unit.formatDistance(12_000)).tag(12_000.0)
-                    Text(unit.formatDistance(15_000)).tag(15_000.0)
-                    Text(unit.formatDistance(20_000)).tag(20_000.0)
-                    Text(unit.formatDistance(25_000)).tag(25_000.0)
-                    Text(unit.formatDistance(40_000)).tag(40_000.0)
+            // Monthly Goal Tactile Stepper (supports any custom value from onboarding ruler!)
+            goalStepperRow(
+                title: NSLocalizedString("settings.monthly_goal", comment: ""),
+                valueText: unit.formatDistance(monthlyGoalMeters),
+                canDecrement: monthlyGoalMeters > 1_000,
+                canIncrement: monthlyGoalMeters < 100_000,
+                onDecrement: {
+                    PoolHaptics.selection()
+                    withAnimation(PoolMotion.snappy) {
+                        monthlyGoalMeters = max(1_000, monthlyGoalMeters - 500)
+                    }
+                },
+                onIncrement: {
+                    PoolHaptics.selection()
+                    withAnimation(PoolMotion.snappy) {
+                        monthlyGoalMeters = min(100_000, monthlyGoalMeters + 500)
+                    }
                 }
-                .labelsHidden()
-                .tint(PoolPalette.aquaGlow)
-                .onChange(of: monthlyGoalMeters) { _, _ in PoolHaptics.selection() }
-            }
+            )
         }
         .poolCard()
+    }
+
+    private func goalStepperRow(
+        title: String,
+        valueText: String,
+        canDecrement: Bool,
+        canIncrement: Bool,
+        onDecrement: @escaping () -> Void,
+        onIncrement: @escaping () -> Void
+    ) -> some View {
+        HStack(spacing: 10) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.white)
+            Spacer()
+            HStack(spacing: 10) {
+                Button(action: onDecrement) {
+                    Image(systemName: "minus")
+                        .font(.caption.bold())
+                        .foregroundStyle(canDecrement ? .white.opacity(0.88) : .white.opacity(0.25))
+                        .frame(width: 30, height: 30)
+                        .background(Color.white.opacity(0.08), in: Circle())
+                }
+                .buttonStyle(BouncyButtonStyle(scale: 0.90))
+                .disabled(!canDecrement)
+
+                Text(valueText)
+                    .font(.subheadline.bold().monospacedDigit())
+                    .contentTransition(.numericText())
+                    .foregroundStyle(PoolPalette.aquaGlow)
+                    .frame(minWidth: 74)
+                    .multilineTextAlignment(.center)
+
+                Button(action: onIncrement) {
+                    Image(systemName: "plus")
+                        .font(.caption.bold())
+                        .foregroundStyle(canIncrement ? .white.opacity(0.88) : .white.opacity(0.25))
+                        .frame(width: 30, height: 30)
+                        .background(Color.white.opacity(0.08), in: Circle())
+                }
+                .buttonStyle(BouncyButtonStyle(scale: 0.90))
+                .disabled(!canIncrement)
+            }
+        }
     }
 
     // MARK: - Export Card
