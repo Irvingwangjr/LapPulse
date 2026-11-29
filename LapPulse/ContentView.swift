@@ -184,9 +184,13 @@ struct ContentView: View {
         .sheet(isPresented: $showingPaywall) {
             PaywallView()
                 .environment(storeManager)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(28)
         }
         .sheet(isPresented: $showingManualAdd) {
             ManualSwimFormView(unit: unit)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(28)
         }
         #if DEBUG
         .sheet(isPresented: Binding(
@@ -195,32 +199,36 @@ struct ContentView: View {
         )) {
             if let first = cachedSessions.first {
                 let firstM = cachedMetricsByID[first.id] ?? SwimAnalyticsEngine.analyze(session: first, allSessions: cachedSessions)
-                switch qaOverlaySheet {
-                case "detail":
-                    NavigationStack {
-                        SwimDetailView(
+                Group {
+                    switch qaOverlaySheet {
+                    case "detail":
+                        NavigationStack {
+                            SwimDetailView(
+                                session: first,
+                                allSessions: cachedSessions,
+                                records: cachedRecords,
+                                unit: unit,
+                                onSessionReviewed: {}
+                            )
+                        }
+                    case "lapfixer":
+                        LapFixerSheet(session: first, unit: unit)
+                    case "sharecard":
+                        SwimShareCardSheet(
                             session: first,
-                            allSessions: cachedSessions,
+                            metrics: firstM,
                             records: cachedRecords,
                             unit: unit,
-                            onSessionReviewed: {}
+                            isPR: cachedRecords.prSessionIDs.contains(first.id)
                         )
+                    case "swolf":
+                        SwolfExplainerSheet(highlightSwolf: firstM.averageSwolf, poolLengthMeters: first.poolLengthMeters)
+                    default:
+                        EmptyView()
                     }
-                case "lapfixer":
-                    LapFixerSheet(session: first, unit: unit)
-                case "sharecard":
-                    SwimShareCardSheet(
-                        session: first,
-                        metrics: firstM,
-                        records: cachedRecords,
-                        unit: unit,
-                        isPR: cachedRecords.prSessionIDs.contains(first.id)
-                    )
-                case "swolf":
-                    SwolfExplainerSheet(highlightSwolf: firstM.averageSwolf, poolLengthMeters: first.poolLengthMeters)
-                default:
-                    EmptyView()
                 }
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(28)
             }
         }
         #endif
@@ -278,6 +286,11 @@ struct ContentView: View {
     #if DEBUG
     private func applyDebugLaunchOverrides() {
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-qaResetState") {
+            try? modelContext.delete(model: ManualSwimRecord.self)
+            try? modelContext.delete(model: SwimWorkoutOverride.self)
+            try? modelContext.save()
+        }
         guard let idx = args.firstIndex(of: "-qaScreen"), idx + 1 < args.count else { return }
         let target = args[idx + 1]
         swimRepo.useDemoData = true

@@ -275,6 +275,7 @@ struct SwimOnboardingView: View {
                     .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                .accessibilityIdentifier("onboardingStartButton")
 
                 Text(NSLocalizedString("onboarding.duration_hint", comment: ""))
                     .font(.caption)
@@ -814,6 +815,7 @@ struct SwimOnboardingView: View {
                             )
                     }
                     .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                    .accessibilityIdentifier("onboardingTryDemoButton")
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 24)
@@ -931,6 +933,7 @@ struct SwimOnboardingView: View {
             .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(BouncyButtonStyle(scale: 0.97))
+        .accessibilityIdentifier("onboardingContinueButton")
         .padding(.horizontal, 22)
         .padding(.bottom, 24)
         .padding(.top, 4)

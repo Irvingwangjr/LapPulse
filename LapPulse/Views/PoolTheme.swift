@@ -358,6 +358,7 @@ struct FloatingPoolTabBar: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(tab.title)
+                        .accessibilityIdentifier("tabButton_\(tab.rawValue)")
                         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                     }
                 }

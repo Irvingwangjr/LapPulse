@@ -261,6 +261,7 @@ struct SwimShareCardSheet: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(NSLocalizedString("action.done", comment: "")) { dismiss() }
                         .foregroundStyle(.white.opacity(0.82))
+                        .accessibilityIdentifier("shareCardDoneButton")
                 }
             }
             .task {

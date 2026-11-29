@@ -298,6 +298,7 @@ struct SettingsView: View {
                                 )
                         }
                         .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                        .accessibilityIdentifier("unitOption_\(u.rawValue)")
                     }
                 }
                 .padding(3)
@@ -389,6 +390,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
                 .disabled(!canIncrement)
+                .accessibilityIdentifier("goalIncrement_\(title)")
             }
         }
     }

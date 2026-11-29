@@ -85,9 +85,9 @@ xcrun simctl status_bar "$SIM_UDID" override \
   --batteryState charged \
   --batteryLevel 100 || true
 
-# 2. Run XCTest suite (builds both app & LapPulseTests into DERIVED_DATA)
+# 2. Run XCTest Unit Suite (LapPulseTests) + XCUITest End-to-End Flow Suite (LapPulseUITests)
 if [[ "$SCREENSHOTS_ONLY" == "false" ]]; then
-  echo "==> Running XCTest suite (LapPulseTests)..."
+  echo "==> Running XCTest Unit & XCUITest Flow Suites (LapPulseTests + LapPulseUITests)..."
   xcodebuild test \
     -project "$PROJECT_PATH" \
     -scheme "$SCHEME" \
@@ -115,7 +115,9 @@ if [[ ! -d "$APP_PATH" ]]; then
     CODE_SIGN_IDENTITY=""
 fi
 
-echo "==> Installing $APP_PATH..."
+echo "==> Clean-installing $APP_PATH for deterministic visual QA..."
+xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+xcrun simctl uninstall "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
 xcrun simctl install "$SIM_UDID" "$APP_PATH"
 
 capture_screen() {

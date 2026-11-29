@@ -55,17 +55,31 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LapPulse.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LapPulse"
         BUNDLE_LOADER: "$(TEST_HOST)"
+  LapPulseUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: LapPulseUITests
+    dependencies:
+      - target: LapPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "com.irvingwangjr.lappulse.uitests"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: LapPulse
 schemes:
   LapPulse:
     build:
       targets:
         LapPulse: all
         LapPulseTests: [test]
+        LapPulseUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
         - LapPulseTests
+        - LapPulseUITests
     archive:
       config: Release

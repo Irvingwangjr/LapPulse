@@ -16,6 +16,12 @@ struct SwimLogListView: View {
 
     @State private var selectedStroke: SwimStrokeStyle?
     @State private var activeSwipeID: String?
+    @State private var selectedDetailSessionID: String?
+
+    private var selectedDetailSession: SwimSession? {
+        guard let id = selectedDetailSessionID else { return nil }
+        return sessions.first(where: { $0.id == id })
+    }
 
     private var filteredSessions: [SwimSession] {
         guard let selectedStroke else { return sessions }
@@ -53,6 +59,7 @@ struct SwimLogListView: View {
                                     sessionRow(session: session, locked: true)
                                 }
                                 .buttonStyle(BouncyButtonStyle(scale: 0.985))
+                                .accessibilityIdentifier("swimRow_\(idx)")
                             } else if session.isManualRecord, let manualObj = manualRecords.first(where: { $0.recordID == session.id }) {
                                 SwipeToDeleteCard(
                                     itemID: session.id,
@@ -62,34 +69,24 @@ struct SwimLogListView: View {
                                     modelContext.delete(manualObj)
                                     try? modelContext.save()
                                 } content: {
-                                    NavigationLink {
-                                        SwimDetailView(
-                                            session: session,
-                                            allSessions: sessions,
-                                            records: records,
-                                            unit: unit,
-                                            onSessionReviewed: onSessionReviewed
-                                        )
+                                    Button {
+                                        PoolHaptics.impact(.light)
+                                        selectedDetailSessionID = session.id
                                     } label: {
                                         sessionRow(session: session, locked: false)
                                     }
                                     .buttonStyle(BouncyButtonStyle(scale: 0.985))
-                                    .simultaneousGesture(TapGesture().onEnded { PoolHaptics.impact(.light) })
+                                    .accessibilityIdentifier("swimRow_\(idx)")
                                 }
                             } else {
-                                NavigationLink {
-                                    SwimDetailView(
-                                        session: session,
-                                        allSessions: sessions,
-                                        records: records,
-                                        unit: unit,
-                                        onSessionReviewed: onSessionReviewed
-                                    )
+                                Button {
+                                    PoolHaptics.impact(.light)
+                                    selectedDetailSessionID = session.id
                                 } label: {
                                     sessionRow(session: session, locked: false)
                                 }
                                 .buttonStyle(BouncyButtonStyle(scale: 0.985))
-                                .simultaneousGesture(TapGesture().onEnded { PoolHaptics.impact(.light) })
+                                .accessibilityIdentifier("swimRow_\(idx)")
                             }
                         }
                     }
@@ -121,6 +118,24 @@ struct SwimLogListView: View {
             .scrollContentBackground(.hidden)
             .background(Color.clear)
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: Binding(
+                get: { selectedDetailSession != nil },
+                set: { if !$0 { selectedDetailSessionID = nil } }
+            )) {
+                if let detail = selectedDetailSession {
+                    NavigationStack {
+                        SwimDetailView(
+                            session: detail,
+                            allSessions: sessions,
+                            records: records,
+                            unit: unit,
+                            onSessionReviewed: onSessionReviewed
+                        )
+                    }
+                    .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(28)
+                }
+            }
         }
         .background(Color.clear)
     }

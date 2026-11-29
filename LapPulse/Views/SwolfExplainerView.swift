@@ -221,6 +221,7 @@ struct SwolfExplainerSheet: View {
                         dismiss()
                     }
                     .foregroundStyle(.white)
+                    .accessibilityIdentifier("swolfDoneButton")
                 }
             }
         }

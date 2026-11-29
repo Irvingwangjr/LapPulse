@@ -87,6 +87,7 @@ struct LapFixerSheet: View {
                         dismiss()
                     }
                     .foregroundStyle(.white.opacity(0.75))
+                    .accessibilityIdentifier("lapFixerCancelButton")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(NSLocalizedString("action.save", comment: "")) {
@@ -104,6 +105,7 @@ struct LapFixerSheet: View {
                     }
                     .font(.headline.bold())
                     .foregroundStyle(PoolPalette.aquaGlow)
+                    .accessibilityIdentifier("lapFixerSaveButton")
                 }
             }
         }

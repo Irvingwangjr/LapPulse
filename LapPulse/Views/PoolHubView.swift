@@ -21,6 +21,12 @@ struct PoolHubView: View {
 
     @State private var ringAnimated = false
     @State private var showingSwolfExplainer = false
+    @State private var selectedDetailSessionID: String?
+
+    private var selectedDetailSession: SwimSession? {
+        guard let id = selectedDetailSessionID else { return nil }
+        return sessions.first(where: { $0.id == id })
+    }
 
     private var monthlyProgress: Double {
         guard monthlyGoalMeters > 0 else { return 0 }
@@ -45,7 +51,7 @@ struct PoolHubView: View {
                     if sessions.isEmpty {
                         emptyOnboardingCard
                     } else {
-                        if swimRepo.useDemoData && swimRepo.healthKitSessions.isEmpty {
+                        if sessions.allSatisfy({ $0.source == .sample }) {
                             demoModeInlineBar
                         }
 
@@ -86,6 +92,26 @@ struct PoolHubView: View {
                     highlightSwolf: records.bestSwolfOverall.map { Double($0) },
                     poolLengthMeters: profileStore.poolLengthMeters
                 )
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(28)
+            }
+            .sheet(isPresented: Binding(
+                get: { selectedDetailSession != nil },
+                set: { if !$0 { selectedDetailSessionID = nil } }
+            )) {
+                if let detail = selectedDetailSession {
+                    NavigationStack {
+                        SwimDetailView(
+                            session: detail,
+                            allSessions: sessions,
+                            records: records,
+                            unit: unit,
+                            onSessionReviewed: onSessionReviewed
+                        )
+                    }
+                    .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(28)
+                }
             }
         }
         .background(Color.clear)
@@ -165,6 +191,7 @@ struct PoolHubView: View {
                     }
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
+                .accessibilityIdentifier("hubAddSwimButton")
             }
         }
     }
@@ -202,6 +229,7 @@ struct PoolHubView: View {
             )
         }
         .buttonStyle(BouncyButtonStyle(scale: 0.98))
+        .accessibilityIdentifier("hubDemoBanner")
     }
 
     // MARK: - Empty State
@@ -319,6 +347,7 @@ struct PoolHubView: View {
                                 .fixedSize(horizontal: true, vertical: false)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("hubSwolfButton")
                         }
                     }
                     .padding(.top, 2)
@@ -387,14 +416,9 @@ struct PoolHubView: View {
         let m = metricsByID[session.id] ?? SwimAnalyticsEngine.analyze(session: session, allSessions: sessions)
         let isPR = records.prSessionIDs.contains(session.id)
 
-        return NavigationLink {
-            SwimDetailView(
-                session: session,
-                allSessions: sessions,
-                records: records,
-                unit: unit,
-                onSessionReviewed: onSessionReviewed
-            )
+        return Button {
+            PoolHaptics.impact(.light)
+            selectedDetailSessionID = session.id
         } label: {
             VStack(alignment: .leading, spacing: 15) {
                 HStack(spacing: 8) {
@@ -473,7 +497,7 @@ struct PoolHubView: View {
             .poolCard()
         }
         .buttonStyle(BouncyButtonStyle(scale: 0.985))
-        .simultaneousGesture(TapGesture().onEnded { PoolHaptics.impact(.light) })
+        .accessibilityIdentifier("hubLatestSwimCard")
     }
 
     private func editorialMetricColumn(label: String, value: String, valueColor: Color) -> some View {
@@ -521,7 +545,8 @@ struct PoolHubView: View {
                 let isHighlight = s.id == latestID
                 BarMark(
                     x: .value("Date", label),
-                    y: .value("Distance", unit.convertMeters(m.totalDistanceMeters))
+                    y: .value("Distance", unit.convertMeters(m.totalDistanceMeters)),
+                    width: recent.count <= 2 ? .fixed(28) : .ratio(0.52)
                 )
                 .foregroundStyle(isHighlight ? PoolPalette.aquaGlow : Color.white.opacity(0.24))
                 .cornerRadius(4)

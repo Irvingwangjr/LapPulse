@@ -2,11 +2,14 @@ import Charts
 import SwiftUI
 
 struct SwimDetailView: View {
+    @Environment(\.dismiss) private var dismiss
+
     let session: SwimSession
     let allSessions: [SwimSession]
     let records: SwimPersonalRecords
     let unit: SwimUnitSystem
     let onSessionReviewed: () -> Void
+    var showsCloseButton: Bool = true
 
     @State private var chartMode = 0 // 0: Pace, 1: SWOLF
     @State private var showingLapFixer = false
@@ -51,6 +54,22 @@ struct SwimDetailView: View {
         .navigationTitle(session.startDate.formatted(date: .abbreviated, time: .omitted))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if showsCloseButton {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        PoolHaptics.impact(.light)
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.88))
+                            .frame(width: 30, height: 30)
+                            .background(Color.white.opacity(0.10), in: Circle())
+                    }
+                    .accessibilityLabel(NSLocalizedString("action.done", comment: ""))
+                    .accessibilityIdentifier("swimDetailCloseButton")
+                }
+            }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
                     PoolHaptics.impact(.light)
@@ -60,6 +79,7 @@ struct SwimDetailView: View {
                         .foregroundStyle(.white.opacity(0.86))
                 }
                 .accessibilityLabel(NSLocalizedString("fixer.title", comment: ""))
+                .accessibilityIdentifier("swimDetailFixButton")
 
                 Button {
                     PoolHaptics.impact(.light)
@@ -69,10 +89,13 @@ struct SwimDetailView: View {
                         .foregroundStyle(.white.opacity(0.86))
                 }
                 .accessibilityLabel(NSLocalizedString("share.card_title", comment: ""))
+                .accessibilityIdentifier("swimDetailShareButton")
             }
         }
         .sheet(isPresented: $showingLapFixer) {
             LapFixerSheet(session: session, unit: unit)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(28)
         }
         .sheet(isPresented: $showingShareCard) {
             SwimShareCardSheet(
@@ -82,12 +105,16 @@ struct SwimDetailView: View {
                 unit: unit,
                 isPR: isPRSession
             )
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(28)
         }
         .sheet(isPresented: $showingSwolfGuide) {
             SwolfExplainerSheet(
                 highlightSwolf: metrics.averageSwolf,
                 poolLengthMeters: session.poolLengthMeters > 0 ? session.poolLengthMeters : 25.0
             )
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(28)
         }
         .onAppear {
             onSessionReviewed()

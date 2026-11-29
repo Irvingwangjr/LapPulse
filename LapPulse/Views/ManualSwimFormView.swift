@@ -78,6 +78,7 @@ struct ManualSwimFormView: View {
                     .font(.headline.bold())
                     .foregroundStyle(isValid ? PoolPalette.aquaGlow : .white.opacity(0.3))
                     .disabled(!isValid)
+                    .accessibilityIdentifier("manualSaveButton")
                 }
             }
             .onAppear {
@@ -170,6 +171,7 @@ struct ManualSwimFormView: View {
                         minutes: 11
                     )
                 }
+                .accessibilityIdentifier("manualPreset_im400")
                 templateChip(title: NSLocalizedString("manual.preset_free1000", comment: "")) {
                     applyTemplate(
                         sets: [(.freestyle, 1000)],
