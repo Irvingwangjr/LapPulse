@@ -134,7 +134,8 @@
 
 /* PRs, Trends & CSS */
 "pr.wall_title" = "自己ベスト（PR）メダル";
-"pr.fastest_100" = "最速100mペース";
+"pr.best_avg_pace" = "ベスト平均ペース";
+"pr.pool_scope" = "ラップ記録はいつもの %@ プール基準";
 "pr.best_swolf" = "ベストSWOLF";
 "pr.longest_swim" = "最長スイム";
 "pr.fastest_lap" = "最速ラップ";

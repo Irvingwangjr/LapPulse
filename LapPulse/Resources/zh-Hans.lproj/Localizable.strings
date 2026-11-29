@@ -134,7 +134,8 @@
 
 /* PRs, Trends & CSS */
 "pr.wall_title" = "个人最好成绩（PR 荣誉墙）";
-"pr.fastest_100" = "最快百米配速";
+"pr.best_avg_pace" = "最佳平均配速";
+"pr.pool_scope" = "单趟 PR 统计自你最常游的 %@ 泳池";
 "pr.best_swolf" = "最佳 SWOLF";
 "pr.longest_swim" = "单次最长距离";
 "pr.fastest_lap" = "最快单趟";

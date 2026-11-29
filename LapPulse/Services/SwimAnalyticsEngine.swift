@@ -54,9 +54,15 @@ struct SwimSessionMetrics {
 }
 
 struct SwimPersonalRecords {
-    let fastest100PaceSeconds: Double?
-    let fastest100SessionID: String?
-    let fastest100Date: Date?
+    /// Best whole-session average active pace per 100 (sessions >= 100 m). Not a true
+    /// fastest-100 split, so it is labelled "Best Avg Pace" in the UI.
+    let bestAveragePacePer100Seconds: Double?
+    let bestAveragePaceSessionID: String?
+    let bestAveragePaceDate: Date?
+
+    /// Pool length (meters) that the lap-level records below were computed for:
+    /// the swimmer's most common pool. `nil` when there are no pool swims.
+    let lapRecordsPoolLengthMeters: Double?
 
     let fastestLapSeconds: Double?
     let fastestLapMeters: Double?
@@ -78,9 +84,10 @@ struct SwimPersonalRecords {
     let prSessionIDs: Set<String>
 
     static let empty = SwimPersonalRecords(
-        fastest100PaceSeconds: nil,
-        fastest100SessionID: nil,
-        fastest100Date: nil,
+        bestAveragePacePer100Seconds: nil,
+        bestAveragePaceSessionID: nil,
+        bestAveragePaceDate: nil,
+        lapRecordsPoolLengthMeters: nil,
         fastestLapSeconds: nil,
         fastestLapMeters: nil,
         fastestLapSessionID: nil,
@@ -313,14 +320,47 @@ enum SwimAnalyticsEngine {
         return Double(vals.reduce(0, +)) / Double(vals.count)
     }
 
+    /// Buckets pool lengths at 0.1 m so 25 yd (22.86 m) never merges with 25 m.
+    static func poolLengthBucket(_ meters: Double) -> Int {
+        Int((meters * 10).rounded())
+    }
+
+    /// The pool length the swimmer uses most (by number of pool sessions);
+    /// ties go to the pool of the most recent session. Open water is ignored.
+    static func dominantPoolLengthMeters(sessions: [SwimSession]) -> Double? {
+        var stats: [Int: (count: Int, latest: Date, meters: Double)] = [:]
+        for s in sessions where !s.isOpenWater && s.poolLengthMeters > 0 {
+            let key = poolLengthBucket(s.poolLengthMeters)
+            if var cur = stats[key] {
+                cur.count += 1
+                if s.startDate > cur.latest {
+                    cur.latest = s.startDate
+                    cur.meters = s.poolLengthMeters
+                }
+                stats[key] = cur
+            } else {
+                stats[key] = (1, s.startDate, s.poolLengthMeters)
+            }
+        }
+        let best = stats.values.max { a, b in
+            a.count != b.count ? a.count < b.count : a.latest < b.latest
+        }
+        return best?.meters
+    }
+
     static func computeRecords(
         sessions: [SwimSession],
         unit: SwimUnitSystem,
         now: Date = Date()
     ) -> SwimPersonalRecords {
-        var fastest100: Double?
-        var fastest100ID: String?
-        var fastest100Date: Date?
+        var bestAvgPace: Double?
+        var bestAvgPaceID: String?
+        var bestAvgPaceDate: Date?
+
+        // Lap-level PRs are only comparable within one pool length (a 25 m lap always
+        // "beats" a 50 m lap), so they are scoped to the swimmer's most common pool.
+        let recordsPoolMeters = dominantPoolLengthMeters(sessions: sessions)
+        let recordsPoolBucket = recordsPoolMeters.map(poolLengthBucket)
 
         var fastestLap: Double?
         var fastestLapMeters: Double?
@@ -358,10 +398,10 @@ enum SwimAnalyticsEngine {
             }
 
             if m.totalDistanceMeters >= 100, let pace = m.activePacePer100(unit: unit) {
-                if fastest100 == nil || pace < fastest100! {
-                    fastest100 = pace
-                    fastest100ID = s.id
-                    fastest100Date = s.startDate
+                if bestAvgPace == nil || pace < bestAvgPace! {
+                    bestAvgPace = pace
+                    bestAvgPaceID = s.id
+                    bestAvgPaceDate = s.startDate
                 }
             }
 
@@ -371,8 +411,11 @@ enum SwimAnalyticsEngine {
                 longestDate = s.startDate
             }
 
-            for lap in m.activeLaps {
-                if !s.isOpenWater, lap.distanceMeters >= 20, lap.durationSeconds >= 8 {
+            let isRecordsPool = !s.isOpenWater
+                && recordsPoolBucket != nil
+                && poolLengthBucket(s.poolLengthMeters) == recordsPoolBucket
+            for lap in m.activeLaps where isRecordsPool {
+                if lap.distanceMeters >= 20, lap.durationSeconds >= 8 {
                     if fastestLap == nil || lap.durationSeconds < fastestLap! {
                         fastestLap = lap.durationSeconds
                         fastestLapMeters = lap.distanceMeters
@@ -412,15 +455,16 @@ enum SwimAnalyticsEngine {
         }
 
         var prIDs: Set<String> = []
-        if let id = fastest100ID { prIDs.insert(id) }
+        if let id = bestAvgPaceID { prIDs.insert(id) }
         if let id = fastestLapID { prIDs.insert(id) }
         if let id = bestSwolfID { prIDs.insert(id) }
         if let id = longestID { prIDs.insert(id) }
 
         return SwimPersonalRecords(
-            fastest100PaceSeconds: fastest100,
-            fastest100SessionID: fastest100ID,
-            fastest100Date: fastest100Date,
+            bestAveragePacePer100Seconds: bestAvgPace,
+            bestAveragePaceSessionID: bestAvgPaceID,
+            bestAveragePaceDate: bestAvgPaceDate,
+            lapRecordsPoolLengthMeters: recordsPoolMeters,
             fastestLapSeconds: fastestLap,
             fastestLapMeters: fastestLapMeters,
             fastestLapSessionID: fastestLapID,

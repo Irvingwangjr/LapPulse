@@ -134,7 +134,8 @@
 
 /* PRs, Trends & CSS */
 "pr.wall_title" = "Personal Records (PRs)";
-"pr.fastest_100" = "Fastest Pace";
+"pr.best_avg_pace" = "Best Avg Pace";
+"pr.pool_scope" = "Lap PRs from your usual %@ pool";
 "pr.best_swolf" = "Best SWOLF";
 "pr.longest_swim" = "Longest Swim";
 "pr.fastest_lap" = "Fastest Lap";

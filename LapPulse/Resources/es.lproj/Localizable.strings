@@ -134,7 +134,8 @@
 
 /* PRs, Trends & CSS */
 "pr.wall_title" = "Marcas Personales (PRs)";
-"pr.fastest_100" = "Ritmo más rápido";
+"pr.best_avg_pace" = "Mejor ritmo medio";
+"pr.pool_scope" = "Récords por largo en tu piscina habitual (%@)";
 "pr.best_swolf" = "Mejor SWOLF";
 "pr.longest_swim" = "Sesión más larga";
 "pr.fastest_lap" = "Largo más rápido";

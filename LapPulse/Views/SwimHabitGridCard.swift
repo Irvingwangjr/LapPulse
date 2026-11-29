@@ -636,8 +636,8 @@ private struct SwimHabitWallShareSheet: View {
                     )
                     Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 32).padding(.horizontal, 10)
                     posterStat(
-                        label: NSLocalizedString("pr.fastest_100", comment: ""),
-                        value: "\(SwimFormatters.formatPace(records.fastest100PaceSeconds))\(unit.paceUnitLabel)",
+                        label: NSLocalizedString("pr.best_avg_pace", comment: ""),
+                        value: "\(SwimFormatters.formatPace(records.bestAveragePacePer100Seconds))\(unit.paceUnitLabel)",
                         color: .white
                     )
                     Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 32).padding(.horizontal, 10)

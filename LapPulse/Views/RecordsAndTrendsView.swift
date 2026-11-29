@@ -96,7 +96,7 @@ struct RecordsAndTrendsView: View {
     private var prMedalWallCard: some View {
         let bestSwolfDesc: String = {
             guard let best = records.bestSwolfOverall else { return "—" }
-            let info = SwolfSummary.evaluate(swolf: Double(best), poolLengthMeters: profileStore.poolLengthMeters)
+            let info = SwolfSummary.evaluate(swolf: Double(best), poolLengthMeters: records.lapRecordsPoolLengthMeters ?? profileStore.poolLengthMeters)
             return "\(best) ↓ · \(info.gradeLabel)"
         }()
 
@@ -110,11 +110,17 @@ struct RecordsAndTrendsView: View {
                     .foregroundStyle(.white)
             }
 
+            if let poolMeters = records.lapRecordsPoolLengthMeters {
+                Text(String(format: NSLocalizedString("pr.pool_scope", comment: ""), unit.formatShortPoolLength(poolMeters)))
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.54))
+            }
+
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     prCell(
-                        title: NSLocalizedString("pr.fastest_100", comment: ""),
-                        value: "\(SwimFormatters.formatPace(records.fastest100PaceSeconds))\(unit.paceUnitLabel)",
+                        title: NSLocalizedString("pr.best_avg_pace", comment: ""),
+                        value: "\(SwimFormatters.formatPace(records.bestAveragePacePer100Seconds))\(unit.paceUnitLabel)",
                         accent: PoolPalette.aquaGlow
                     )
                     Rectangle().fill(PoolPalette.hairline).frame(width: 0.5)
@@ -263,7 +269,7 @@ struct RecordsAndTrendsView: View {
             if let bestSwolf = records.bestSwolfOverall {
                 SwolfVisualGauge(
                     swolfValue: Double(bestSwolf),
-                    poolLengthMeters: profileStore.poolLengthMeters
+                    poolLengthMeters: records.lapRecordsPoolLengthMeters ?? profileStore.poolLengthMeters
                 )
             }
 
