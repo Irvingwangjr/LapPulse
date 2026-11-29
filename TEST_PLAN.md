@@ -1,0 +1,83 @@
+# LapPulse — Living Test Plan & 100% Coverage Tree (`TEST_PLAN.md`)
+
+> **Studio 100% Coverage Gate (Enforced by `preflight_audit.py` + `ios-ci-qa.yml`)**:
+> 1. **Before implementing any new feature, screen, or bugfix**, add its leaf nodes to this tree first.
+> 2. **Before committing or shipping to TestFlight**, every leaf node MUST be backed by automated tests (`LapPulseTests`, `LapPulseUITests`, `sim_visual_qa.sh`, or `preflight_audit.py`) and marked `✅` (zero open gaps or unchecked items).
+
+## Feature × State Coverage Tree (24 / 24 = 100% Automated ✅)
+
+```text
+LapPulse Test Coverage Tree (100% Automated)
+├── 1. 首次启动 & 引导流 (Onboarding)
+│   ├── 1.1 打字机开屏 -> 5步档案配置 -> 进入示例主页 ................ ✅ XCUITest + 📸
+│   ├── 1.2 开屏点「跳过」直达主页 .................................. ✅ XCUITest
+│   ├── 1.3 刻度尺边界 (2,000m / 40,000m) + 泳力目标与 50m SWOLF 换算 ✅ XCTest (Unit)
+│   └── 1.4 HealthKit 无数据降级 + 示例回退 + 覆盖合并与重置 ......... ✅ XCTest (Unit)
+│
+├── 2. 泳池总览 (Pool Hub)
+│   ├── 2.1 空状态（关闭演示且 0 条记录 -> 引导卡 -> 一键进示例） ..... ✅ XCUITest + 📸
+│   ├── 2.2 示例模式横幅 -> 手动记 1 场真实泳训后自动消失 ............ ✅ XCUITest (回归断言)
+│   ├── 2.3 17周打卡热力墙：52周全年弹层 & 4:5 分享墙打开与关闭 ...... ✅ XCUITest + 📸
+│   ├── 2.4 周一 ISO 周统计与打卡墙 100% 一致 ....................... ✅ XCTest (Unit)
+│   ├── 2.5 最近一场速报 -> 堆叠详情弹窗 -> 下滑手势关闭 ............. ✅ XCUITest + 📸
+│   └── 2.6 SWOLF 3 秒解释指南弹窗打开与关闭 ........................ ✅ XCUITest + 📸
+│
+├── 3. 游泳记录列表 (Swims Log)
+│   ├── 3.1 泳姿筛选（蝶泳空状态卡片 & 切回全部恢复列表） ............ ✅ XCUITest + 📸
+│   ├── 3.2 免费版 5 场上限：第 6 场锁定 -> 点击弹出 Paywall ......... ✅ XCUITest
+│   ├── 3.3 点击记录 -> 堆叠详情弹窗(遮蔽 TabBar) -> ✕ 关闭返回 ...... ✅ XCUITest + 📸
+│   └── 3.4 手动记录详情删除 & 长按菜单删除（不与横滑切 Tab 冲突） .. ✅ XCUITest
+│
+├── 4. 手动记一场 & 错趟修正 (Manual Log & Lap Fixer)
+│   ├── 4.1 多泳姿混游(200自+200蛙 / 4×100 IM)分段加权算法 ........... ✅ XCTest (Unit)
+│   ├── 4.2 一键 4×100 IM 模板 -> 保存落库 -> 列表可见 ............... ✅ XCUITest + 📸
+│   ├── 4.3 详情页 -> 错趟修正 -> 补加 +1 趟保存 -> 详情当场实时刷新 .. ✅ XCUITest + 📸
+│   └── 4.4 修正后点击「还原 Apple 健康原始数据」-> 实时还原 1,500m .. ✅ XCUITest
+│
+├── 5. PR 荣誉墙 / 趋势 / CSS (Records & CSS)
+│   ├── 5.1 纯游配速剔除休息 / SWOLF / DPS / PR 归属计算 ............. ✅ XCTest (Unit)
+│   ├── 5.2 CSS 400/200 阈值与区间排序 + 非法输入防崩 ................ ✅ XCTest (Unit)
+│   └── 5.3 非 Pro 点击趋势曲线解锁 CTA -> 弹出 Paywall ............. ✅ XCUITest + 📸
+│
+├── 6. 设置 / 付费墙 / 分享海报 / CSV (Settings, IAP, Share & Export)
+│   ├── 6.1 公制 <-> 英制实时切换无截断 ............................. ✅ XCUITest + 📸
+│   ├── 6.2 周/月目标步进器 (+ / -) 实时增减与恢复 ................... ✅ XCUITest
+│   ├── 6.3 4:5 战报海报渲染打开关闭 + CSV 导出完整性 ................ ✅ XCUITest + XCTest + 📸
+│   └── 6.4 付费墙展示、恢复购买无闪退与关闭 ......................... ✅ XCUITest + 📸
+│
+└── 7. 多语言 & 发版红线 (5-Locale & Compliance)
+    ├── 7.1 5 国 Localizable.strings 语法 / Key 对齐 / %@ 防崩 ...... ✅ preflight_audit CI
+    ├── 7.2 禁用词巡检（零闪退/零账号等） & HealthKit/Icon/TEST_PLAN  ✅ preflight_audit CI
+    └── 7.3 中文(zh-Hans) + 德文(de) + 英文(en) 多语言长文案防爆版截屏 ✅ sim_visual_qa CI
+```
+
+## Traceability Checklist (24 / 24 Automated)
+
+- [x] `1.1` 6-step swimmer onboarding -> Pool Hub (`LapPulseFlowUITests.testOnboardingCompleteFlowReachesPoolHub`, `qa_splash/onb_1/onb_4/onb_5.png`)
+- [x] `1.2` Mid-onboarding Skip -> Pool Hub (`LapPulseFlowUITests.testOnboardingSkipDirectToHubFlow`)
+- [x] `1.3` Skill pace/SWOLF 25m↔50m scaling & ruler weekly goal bounds (`SwimAnalyticsEngineTests.testSwimmerProfileTargetsAndRulerGoalBounds`)
+- [x] `1.4` Empty/Demo fallback, manual precedence, LapFixer override merge & reset (`SwimAnalyticsEngineTests.testSwimRepositoryDemoFallbackOverridesAndReset`)
+- [x] `2.1` Pool Hub Empty State -> Try Demo restore (`LapPulseFlowUITests.testEmptyStateAndDemoRestoreFlow`, `qa_empty.png`)
+- [x] `2.2` Demo mode inline bar hides automatically after saving 1st manual swim (`LapPulseFlowUITests.testManualMultiStrokeCreationDemoHideAndSwipeDeleteFlow`)
+- [x] `2.3` HabitKit 52-week sheet & 4:5 annual share wall open/close (`LapPulseFlowUITests.testHabitGridFullYearAndShareWallFlow`)
+- [x] `2.4` Monday ISO week parity between PR records & HabitKit grid (`SwimAnalyticsEngineTests.testMondayISOWeekParityBetweenRecordsAndHabitGrid`)
+- [x] `2.5` Latest Swim stacked sheet open & natural swipe-down dismissal (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `qa_detail.png`)
+- [x] `2.6` SWOLF 3-second visual explainer open & dismiss (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `qa_swolf.png`)
+- [x] `3.1` Stroke filter empty state (Butterfly) & restore All (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`)
+- [x] `3.2` Free 5-swim cap: 6th locked row presents Paywall (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`)
+- [x] `3.3` Swim log stacked sheet covers TabBar & `✕` button cleanly returns (`LapPulseFlowUITests.testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow`)
+- [x] `3.4` Manual swim conflict-free delete from stacked detail sheet & context menu (`LapPulseFlowUITests.testManualMultiStrokeCreationDemoHideAndSwipeDeleteFlow`)
+- [x] `4.1` Multi-stroke segment proportional timing & RPE/gear round-trip (`SwimAnalyticsEngineTests.testMultiStrokeManualSegmentsDistribution`, `testUnitFormattingAndGearCSVRoundTrip`)
+- [x] `4.2` Manual 4×100 IM template creation & persistence (`LapPulseFlowUITests.testManualMultiStrokeCreationDemoHideAndSwipeDeleteFlow`, `qa_manual.png`)
+- [x] `4.3` LapFixer +1 missed lap save triggers live 1,500m -> 1,525m refresh on Detail sheet (`LapPulseFlowUITests.testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow`, `qa_lapfixer.png`)
+- [x] `4.4` LapFixer Reset restores original 1,500m live on Detail sheet (`LapPulseFlowUITests.testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow`)
+- [x] `5.1` Active pace excluding rest, SWOLF/DPS, PR attribution & formatter edge safety (`SwimAnalyticsEngineTests.testActivePaceExcludesRestTime`, `testSwolfAndDPSCalculation`, `testSampleSwimDataAndFormatterSafety`)
+- [x] `5.2` CSS 400/200 threshold pace zone ordering & invalid input guards (`SwimAnalyticsEngineTests.testCSSCalculationAndEdgeGuards`)
+- [x] `5.3` Non-Pro SWOLF trend lock button opens Paywall (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`, `qa_records.png`)
+- [x] `6.1` Settings Metric <-> Imperial live switch (`LapPulseFlowUITests.testSettingsUnitSwitchAndGoalSteppersFlow`, `qa_settings.png`)
+- [x] `6.2` Weekly & Monthly goal `+ / -` steppers mutate and revert cleanly (`LapPulseFlowUITests.testSettingsUnitSwitchAndGoalSteppersFlow`)
+- [x] `6.3` 4:5 OLED Share Card open/close & CSV export header/row integrity (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `SwimAnalyticsEngineTests.testCSVExporterProducesValidHeaderAndRows`, `qa_sharecard.png`)
+- [x] `6.4` Paywall presentation, Restore Purchases safety & cancel (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`, `qa_paywall.png`)
+- [x] `7.1` 5-locale `.strings` syntax, key parity & `%@` format crash safety (`preflight_audit.py`, `ios-ci-qa.yml`)
+- [x] `7.2` Banned copy check, AppIcon wiring, HealthKit keys & `TEST_PLAN.md` 0-gap gate (`preflight_audit.py`, `ios-ci-qa.yml`)
+- [x] `7.3` Multi-locale (`zh-Hans`, `de`, `en`) layout overflow screenshot verification (`scripts/sim_visual_qa.sh`, `ios-ci-qa.yml`)

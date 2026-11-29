@@ -192,6 +192,7 @@ struct SwimOnboardingView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.68))
                 .buttonStyle(BouncyButtonStyle())
+                .accessibilityIdentifier("onboardingSkipButton")
             } else {
                 Color.clear.frame(width: 36, height: 36)
             }

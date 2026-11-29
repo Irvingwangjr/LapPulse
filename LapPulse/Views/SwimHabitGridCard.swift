@@ -212,6 +212,7 @@ struct SwimHabitGridCard: View {
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
                 .accessibilityLabel(NSLocalizedString("habit.share_wall", comment: ""))
+                .accessibilityIdentifier("habitShareWallButton")
 
                 Button {
                     if swumToday {
@@ -314,6 +315,7 @@ struct SwimHabitGridCard: View {
                     .foregroundStyle(.white.opacity(0.66))
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("habitFullYearButton")
 
                 Spacer()
 
@@ -498,6 +500,7 @@ private struct FullYearHabitGridSheet: View {
                         PoolHaptics.impact(.light)
                         dismiss()
                     }
+                    .accessibilityIdentifier("fullYearDoneButton")
                 }
             }
             .onAppear {
@@ -692,6 +695,7 @@ private struct SwimHabitWallShareSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(NSLocalizedString("action.done", comment: "")) { dismiss() }
+                        .accessibilityIdentifier("habitWallDoneButton")
                 }
             }
             .onAppear {

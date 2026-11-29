@@ -10,6 +10,7 @@ struct SwimDetailView: View {
     let unit: SwimUnitSystem
     let onSessionReviewed: () -> Void
     var showsCloseButton: Bool = true
+    var onDeleteManual: (() -> Void)? = nil
 
     @State private var chartMode = 0 // 0: Pace, 1: SWOLF
     @State private var showingLapFixer = false
@@ -90,6 +91,19 @@ struct SwimDetailView: View {
                 }
                 .accessibilityLabel(NSLocalizedString("share.card_title", comment: ""))
                 .accessibilityIdentifier("swimDetailShareButton")
+
+                if session.isManualRecord, let onDeleteManual {
+                    Button(role: .destructive) {
+                        PoolHaptics.notify(.warning)
+                        onDeleteManual()
+                        dismiss()
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(PoolPalette.coralAlert)
+                    }
+                    .accessibilityLabel(NSLocalizedString("action.delete", comment: ""))
+                    .accessibilityIdentifier("swimDetailDeleteButton")
+                }
             }
         }
         .sheet(isPresented: $showingLapFixer) {
@@ -164,6 +178,7 @@ struct SwimDetailView: View {
                     .tracking(-1.0)
                     .monospacedDigit()
                     .foregroundStyle(.white)
+                    .accessibilityIdentifier("swimDetailDistanceLabel")
                 Spacer()
                 if session.hasUserEdits {
                     Label(NSLocalizedString("detail.edited_badge", comment: ""), systemImage: "checkmark.seal.fill")

@@ -297,6 +297,11 @@ struct ContentView: View {
         switch target {
         case "splash":
             hasCompletedOnboarding = false
+        case "empty":
+            hasCompletedOnboarding = true
+            swimRepo.useDemoData = false
+            selectedTab = .hub
+            pagerState.progress = 0
         case "hub":
             hasCompletedOnboarding = true
             selectedTab = .hub

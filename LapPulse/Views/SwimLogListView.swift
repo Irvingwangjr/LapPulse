@@ -51,6 +51,8 @@ struct SwimLogListView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 44)
                         .poolCard()
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("logEmptyFilterView")
                     } else {
                         ForEach(Array(filteredSessions.enumerated()), id: \.element.id) { idx, session in
                             let isLocked = !storeManager.isPro && idx >= AppConfig.freeItemLimit
@@ -61,22 +63,22 @@ struct SwimLogListView: View {
                                 .buttonStyle(BouncyButtonStyle(scale: 0.985))
                                 .accessibilityIdentifier("swimRow_\(idx)")
                             } else if session.isManualRecord, let manualObj = manualRecords.first(where: { $0.recordID == session.id }) {
-                                SwipeToDeleteCard(
-                                    itemID: session.id,
-                                    cornerRadius: 16,
-                                    activeSwipeID: $activeSwipeID
-                                ) {
-                                    modelContext.delete(manualObj)
-                                    try? modelContext.save()
-                                } content: {
-                                    Button {
-                                        PoolHaptics.impact(.light)
-                                        selectedDetailSessionID = session.id
+                                Button {
+                                    PoolHaptics.impact(.light)
+                                    selectedDetailSessionID = session.id
+                                } label: {
+                                    sessionRow(session: session, locked: false)
+                                }
+                                .buttonStyle(BouncyButtonStyle(scale: 0.985))
+                                .accessibilityIdentifier("swimRow_\(idx)")
+                                .contextMenu {
+                                    Button(role: .destructive) {
+                                        PoolHaptics.notify(.warning)
+                                        modelContext.delete(manualObj)
+                                        try? modelContext.save()
                                     } label: {
-                                        sessionRow(session: session, locked: false)
+                                        Label(NSLocalizedString("action.delete", comment: ""), systemImage: "trash")
                                     }
-                                    .buttonStyle(BouncyButtonStyle(scale: 0.985))
-                                    .accessibilityIdentifier("swimRow_\(idx)")
                                 }
                             } else {
                                 Button {
@@ -123,13 +125,21 @@ struct SwimLogListView: View {
                 set: { if !$0 { selectedDetailSessionID = nil } }
             )) {
                 if let detail = selectedDetailSession {
+                    let manualObj = manualRecords.first(where: { $0.recordID == detail.id })
                     NavigationStack {
                         SwimDetailView(
                             session: detail,
                             allSessions: sessions,
                             records: records,
                             unit: unit,
-                            onSessionReviewed: onSessionReviewed
+                            onSessionReviewed: onSessionReviewed,
+                            onDeleteManual: manualObj.map { obj in
+                                {
+                                    modelContext.delete(obj)
+                                    try? modelContext.save()
+                                    selectedDetailSessionID = nil
+                                }
+                            }
                         )
                     }
                     .presentationDragIndicator(.visible)
@@ -173,11 +183,13 @@ struct SwimLogListView: View {
                     PoolHaptics.selection()
                     withAnimation(PoolMotion.snappy) { selectedStroke = nil }
                 }
+                .accessibilityIdentifier("strokeFilter_all")
                 ForEach([SwimStrokeStyle.freestyle, .breaststroke, .backstroke, .butterfly]) { style in
                     filterPill(title: style.localizedTitle, isSelected: selectedStroke == style) {
                         PoolHaptics.selection()
                         withAnimation(PoolMotion.snappy) { selectedStroke = style }
                     }
+                    .accessibilityIdentifier("strokeFilter_\(style.rawValue)")
                 }
             }
             .padding(.vertical, 2)

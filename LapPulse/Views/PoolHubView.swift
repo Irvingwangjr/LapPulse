@@ -289,6 +289,7 @@ struct PoolHubView: View {
                         )
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                .accessibilityIdentifier("emptyTryDemoButton")
             }
         }
         .poolCard(cornerRadius: 16, padding: 24)

@@ -35,7 +35,7 @@ jobs:
             xcodegen generate
           fi
 
-      - name: Static Preflight Checks (Strings, Plist, Icon, Copy Hygiene)
+      - name: Static Preflight Checks (Strings, Plist, Icon, Copy Hygiene, TEST_PLAN 100% Gate)
         run: |
           for f in "${APP_NAME}"/Resources/*.lproj/*.strings; do
             plutil -lint "$f"
@@ -43,6 +43,11 @@ jobs:
           plutil -lint "${APP_NAME}/Info.plist"
           test -f "${APP_NAME}/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
           grep -q '"AppIcon.png"' "${APP_NAME}/Assets.xcassets/AppIcon.appiconset/Contents.json"
+          test -f "TEST_PLAN.md"
+          if grep -nE '^[[:space:]]*- \[ \]|⚠️' TEST_PLAN.md; then
+            echo "ERROR: TEST_PLAN.md has uncovered items! Must reach 100% coverage." >&2
+            exit 1
+          fi
           # Ensure zero geek/defensive/competitor-bashing terms leak back into user copy
           if grep -rnE '闪退|崩溃|零账号|无服务器|\$180' "${APP_NAME}/Resources"/*.lproj/*.strings; then
             echo "ERROR: Banned copy detected in Localizable.strings!" >&2

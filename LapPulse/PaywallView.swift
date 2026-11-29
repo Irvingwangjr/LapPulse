@@ -154,6 +154,7 @@ struct PaywallView: View {
                         }
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.75))
+                        .accessibilityIdentifier("paywallRestoreButton")
 
                         VStack(spacing: 8) {
                             Text(
@@ -181,6 +182,7 @@ struct PaywallView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(NSLocalizedString("action.cancel", comment: "")) { dismiss() }
                         .foregroundStyle(.white.opacity(0.78))
+                        .accessibilityIdentifier("paywallCancelButton")
                 }
             }
             .task {

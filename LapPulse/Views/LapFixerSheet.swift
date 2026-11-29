@@ -72,6 +72,7 @@ struct LapFixerSheet: View {
                                     )
                             }
                             .buttonStyle(BouncyButtonStyle(scale: 0.98))
+                            .accessibilityIdentifier("lapFixerResetButton")
                         }
                     }
                     .padding(.horizontal, 18)
@@ -242,6 +243,7 @@ struct LapFixerSheet: View {
                 )
             }
             .buttonStyle(BouncyButtonStyle(scale: 0.97))
+            .accessibilityIdentifier("lapFixerAddLapButton")
         }
         .poolCard()
     }

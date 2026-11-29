@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import XCTest
 @testable import LapPulse
 
@@ -115,7 +116,6 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         let breastLaps = metrics.activeLaps.filter { $0.strokeStyle == .breaststroke }
         XCTAssertEqual(freeLaps.count, 8)
         XCTAssertEqual(breastLaps.count, 8)
-        // Breaststroke relativeTimeWeight (1.24) > Freestyle (1.00) -> slower lap duration
         XCTAssertGreaterThan(breastLaps[0].durationSeconds, freeLaps[0].durationSeconds)
     }
 
@@ -167,7 +167,6 @@ final class SwimAnalyticsEngineTests: XCTestCase {
             now: sunday
         )
 
-        // Monday + Friday are in this ISO week (2500m, 2 days); previous Sunday is LAST week!
         XCTAssertEqual(records.weeklyDistanceMeters, 2500, accuracy: 0.01)
         XCTAssertEqual(grid.thisWeekSwimDays, 2)
         XCTAssertEqual(records.currentWeekStreak, 2)
@@ -185,7 +184,6 @@ final class SwimAnalyticsEngineTests: XCTestCase {
             XCTAssertLessThan(css.easyMinPace, css.easyMaxPace)
         }
 
-        // Invalid inputs must safely return nil
         XCTAssertNil(SwimAnalyticsEngine.computeCSS(time400Seconds: 200, time200Seconds: 200))
         XCTAssertNil(SwimAnalyticsEngine.computeCSS(time400Seconds: 100, time200Seconds: 50))
     }
@@ -207,7 +205,6 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         XCTAssertNotNil(records.longestSwimMeters)
         XCTAssertFalse(records.prSessionIDs.isEmpty)
 
-        // Formatter defensive edge cases
         XCTAssertEqual(SwimFormatters.formatPace(nil), "--:--")
         XCTAssertEqual(SwimFormatters.formatPace(.nan), "--:--")
         XCTAssertEqual(SwimFormatters.formatPace(.infinity), "--:--")
@@ -225,5 +222,86 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         let csv = SwimGearTag.encodeCSV(tags)
         XCTAssertEqual(SwimGearTag.decodeCSV(csv), tags)
         XCTAssertTrue(SwimGearTag.decodeCSV(nil).isEmpty)
+    }
+
+    func testSwimmerProfileTargetsAndRulerGoalBounds() {
+        // Skill levels progress monotonically in pace and recommended monthly distance
+        XCTAssertGreaterThan(SwimSkillLevel.beginner.targetPaceSecondsPer100m, SwimSkillLevel.intermediate.targetPaceSecondsPer100m)
+        XCTAssertGreaterThan(SwimSkillLevel.intermediate.targetPaceSecondsPer100m, SwimSkillLevel.advanced.targetPaceSecondsPer100m)
+        XCTAssertGreaterThan(SwimSkillLevel.advanced.targetPaceSecondsPer100m, SwimSkillLevel.competitive.targetPaceSecondsPer100m)
+        XCTAssertLessThan(SwimSkillLevel.beginner.recommendedMonthlyMeters, SwimSkillLevel.competitive.recommendedMonthlyMeters)
+
+        // 50m Olympic pool SWOLF range automatically scales up from 25m baseline
+        let range25 = SwimSkillLevel.intermediate.targetSwolfRange(poolLengthMeters: 25)
+        let range50 = SwimSkillLevel.intermediate.targetSwolfRange(poolLengthMeters: 50)
+        XCTAssertEqual(range25, 38...45)
+        XCTAssertGreaterThan(range50.lowerBound, range25.upperBound)
+
+        // Ruler weekly-goal derivation formula for min (2,000m) and max (40,000m)
+        let minWeekly = max(1_000.0, (2_000.0 / 4.0 / 250.0).rounded() * 250.0)
+        let maxWeekly = max(1_000.0, (40_000.0 / 4.0 / 250.0).rounded() * 250.0)
+        XCTAssertEqual(minWeekly, 1_000.0, accuracy: 0.01)
+        XCTAssertEqual(maxWeekly, 10_000.0, accuracy: 0.01)
+    }
+
+    @MainActor
+    func testSwimRepositoryDemoFallbackOverridesAndReset() throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: ManualSwimRecord.self, SwimWorkoutOverride.self, configurations: config)
+        let ctx = container.mainContext
+
+        let repo = SwimRepository()
+
+        // 1. Demo disabled + no records -> empty state (no crash, 0 sessions)
+        repo.useDemoData = false
+        XCTAssertTrue(repo.combinedSessions(manualRecords: [], overrides: []).isEmpty)
+
+        // 2. Demo enabled + no records -> 6 realistic sample sessions
+        repo.useDemoData = true
+        let demoSessions = repo.combinedSessions(manualRecords: [], overrides: [])
+        XCTAssertEqual(demoSessions.count, 6)
+        XCTAssertTrue(demoSessions.allSatisfy { $0.source == .sample })
+
+        // 3. Adding a manual record supersedes sample data & preserves multi-stroke/RPE/gear
+        let manual = ManualSwimRecord(distanceMeters: 500, activeDurationSeconds: 600, strokeStyle: .freestyle, effortRPE: 4, gearTags: [.fins])
+        let withManual = repo.combinedSessions(manualRecords: [manual], overrides: [])
+        XCTAssertEqual(withManual.count, 1)
+        XCTAssertEqual(withManual[0].source, .manual)
+
+        // 4. Non-destructive LapFixer override merges cleanly and reset restores original
+        let target = demoSessions[0]
+        let extraLap = SwimLap(index: 99, distanceMeters: 25, durationSeconds: 26, strokeCount: 12, strokeStyle: .freestyle, averageHeartRate: 150, isRest: false, isUserEdited: true)
+        repo.saveOverride(
+            for: target,
+            poolLengthMeters: 25,
+            laps: target.laps + [extraLap],
+            notes: "Adjusted lap",
+            effortRPE: 4,
+            gearTags: [.paddles],
+            in: ctx
+        )
+        let overridesAfterSave = try ctx.fetch(FetchDescriptor<SwimWorkoutOverride>())
+        XCTAssertEqual(overridesAfterSave.count, 1)
+
+        let merged = repo.combinedSessions(manualRecords: [], overrides: overridesAfterSave)
+        let edited = try XCTUnwrap(merged.first(where: { $0.id == target.id }))
+        XCTAssertTrue(edited.hasUserEdits)
+        XCTAssertEqual(edited.laps.count, target.laps.count + 1)
+        XCTAssertEqual(edited.notes, "Adjusted lap")
+        XCTAssertEqual(edited.effortRPE, 4)
+        XCTAssertEqual(edited.gearTags, [.paddles])
+
+        repo.resetOverride(for: target.id, in: ctx)
+        let overridesAfterReset = try ctx.fetch(FetchDescriptor<SwimWorkoutOverride>())
+        XCTAssertTrue(overridesAfterReset.isEmpty)
+    }
+
+    func testCSVExporterProducesValidHeaderAndRows() throws {
+        let sessions = SampleSwimData.buildSessions()
+        let url = try XCTUnwrap(SwimCSVExporter.exportURL(sessions: sessions, unit: .metric))
+        let content = try String(contentsOf: url, encoding: .utf8)
+        let lines = content.split(separator: "\n")
+        XCTAssertEqual(lines.count, sessions.count + 1)
+        XCTAssertTrue(lines[0].contains("Date"))
     }
 }

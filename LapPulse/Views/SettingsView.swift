@@ -308,6 +308,7 @@ struct SettingsView: View {
             Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
 
             goalStepperRow(
+                idKey: "weeklyGoal",
                 title: NSLocalizedString("settings.weekly_goal", comment: ""),
                 valueText: unit.formatDistance(weeklyGoalMeters),
                 canDecrement: weeklyGoalMeters > 500,
@@ -329,6 +330,7 @@ struct SettingsView: View {
             Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
 
             goalStepperRow(
+                idKey: "monthlyGoal",
                 title: NSLocalizedString("settings.monthly_goal", comment: ""),
                 valueText: unit.formatDistance(monthlyGoalMeters),
                 canDecrement: monthlyGoalMeters > 1_000,
@@ -351,6 +353,7 @@ struct SettingsView: View {
     }
 
     private func goalStepperRow(
+        idKey: String,
         title: String,
         valueText: String,
         canDecrement: Bool,
@@ -373,6 +376,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
                 .disabled(!canDecrement)
+                .accessibilityIdentifier("\(idKey)Decrement")
 
                 Text(valueText)
                     .font(.subheadline.bold().monospacedDigit())
@@ -380,6 +384,7 @@ struct SettingsView: View {
                     .foregroundStyle(.white)
                     .frame(minWidth: 74)
                     .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("\(idKey)Value")
 
                 Button(action: onIncrement) {
                     Image(systemName: "plus")
@@ -390,7 +395,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
                 .disabled(!canIncrement)
-                .accessibilityIdentifier("goalIncrement_\(title)")
+                .accessibilityIdentifier("\(idKey)Increment")
             }
         }
     }

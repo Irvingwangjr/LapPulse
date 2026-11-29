@@ -123,9 +123,10 @@ xcrun simctl install "$SIM_UDID" "$APP_PATH"
 capture_screen() {
   local name="$1"
   local wait_sec="$2"
-  shift 2
+  local lang="$3"
+  shift 3
   xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
-  xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" -AppleLanguages "(${QA_LANG})" "$@" >/dev/null
+  xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" -AppleLanguages "(${lang})" "$@" >/dev/null
   sleep "$wait_sec"
   local out="${OUT_DIR}/qa_${name}.png"
   if ! xcrun simctl io "$SIM_UDID" screenshot "$out" >/dev/null 2>&1; then
@@ -137,24 +138,33 @@ capture_screen() {
     echo "FAIL: Screenshot $out is unexpectedly tiny (${bytes} bytes)!" >&2
     exit 1
   fi
-  printf "  [OK] %-12s -> %s (%d KB)\n" "$name" "$out" "$((bytes / 1024))"
+  printf "  [OK] %-16s (%s) -> %s (%d KB)\n" "$name" "$lang" "$out" "$((bytes / 1024))"
 }
 
-echo "==> Capturing all 14 visual QA screens..."
-capture_screen "splash"    2.2 -qaScreen splash
-capture_screen "onb_1"     1.6 -qaScreen splash -qaOnbStep 1
-capture_screen "onb_4"     1.6 -qaScreen splash -qaOnbStep 4
-capture_screen "onb_5"     1.6 -qaScreen splash -qaOnbStep 5
-capture_screen "hub"       1.8 -qaScreen hub
-capture_screen "log"       1.8 -qaScreen log
-capture_screen "records"   1.8 -qaScreen records
-capture_screen "settings"  1.8 -qaScreen settings
-capture_screen "manual"    2.2 -qaScreen manual
-capture_screen "detail"    2.2 -qaScreen detail
-capture_screen "lapfixer"  2.2 -qaScreen lapfixer
-capture_screen "sharecard" 2.4 -qaScreen sharecard
-capture_screen "swolf"     2.2 -qaScreen swolf
-capture_screen "paywall"   2.2 -qaScreen paywall
+echo "==> Capturing 15 primary QA screens (${QA_LANG}) + 6 multi-locale overflow screens (de + en)..."
+capture_screen "splash"       2.2 "$QA_LANG" -qaScreen splash
+capture_screen "onb_1"        1.6 "$QA_LANG" -qaScreen splash -qaOnbStep 1
+capture_screen "onb_4"        1.6 "$QA_LANG" -qaScreen splash -qaOnbStep 4
+capture_screen "onb_5"        1.6 "$QA_LANG" -qaScreen splash -qaOnbStep 5
+capture_screen "empty"        1.8 "$QA_LANG" -qaScreen empty
+capture_screen "hub"          1.8 "$QA_LANG" -qaScreen hub
+capture_screen "log"          1.8 "$QA_LANG" -qaScreen log
+capture_screen "records"      1.8 "$QA_LANG" -qaScreen records
+capture_screen "settings"     1.8 "$QA_LANG" -qaScreen settings
+capture_screen "manual"       2.2 "$QA_LANG" -qaScreen manual
+capture_screen "detail"       2.2 "$QA_LANG" -qaScreen detail
+capture_screen "lapfixer"     2.2 "$QA_LANG" -qaScreen lapfixer
+capture_screen "sharecard"    2.4 "$QA_LANG" -qaScreen sharecard
+capture_screen "swolf"        2.2 "$QA_LANG" -qaScreen swolf
+capture_screen "paywall"      2.2 "$QA_LANG" -qaScreen paywall
+
+# Multi-locale long-string overflow checks (German = longest European words; English = global baseline)
+capture_screen "de_hub"       1.8 "de"       -qaScreen hub
+capture_screen "de_records"   1.8 "de"       -qaScreen records
+capture_screen "de_settings"  1.8 "de"       -qaScreen settings
+capture_screen "en_hub"       1.8 "en"       -qaScreen hub
+capture_screen "en_records"   1.8 "en"       -qaScreen records
+capture_screen "en_settings"  1.8 "en"       -qaScreen settings
 
 xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
-echo "==> ALL 14 SCREENSHOTS PASSED & SAVED TO: ${OUT_DIR}"
+echo "==> ALL 21 MULTI-LOCALE SCREENSHOTS PASSED & SAVED TO: ${OUT_DIR}"

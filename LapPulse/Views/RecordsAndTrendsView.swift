@@ -327,6 +327,7 @@ struct RecordsAndTrendsView: View {
                             .background(Color.white, in: Capsule())
                         }
                         .buttonStyle(BouncyButtonStyle(scale: 0.96))
+                        .accessibilityIdentifier("trendsUnlockProButton")
                     }
                 }
             }

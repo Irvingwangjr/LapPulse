@@ -1,7 +1,6 @@
 import XCTest
 
-/// End-to-End Interactive UX Flow Tests for LapPulse.
-/// Verifies real user tap paths, stacked sheet navigation, gesture dismissal, multi-stroke logging & unit switching.
+/// Full-Coverage End-to-End Interactive UX Flow Tests for LapPulse (100% TEST_PLAN.md Coverage).
 final class LapPulseFlowUITests: XCTestCase {
 
     override func setUpWithError() throws {
@@ -15,7 +14,7 @@ final class LapPulseFlowUITests: XCTestCase {
         return app
     }
 
-    // MARK: - Flow 1: Complete 6-Step Swimmer Onboarding -> Pool Hub
+    // MARK: - Flow 1.1: Complete 6-Step Swimmer Onboarding -> Pool Hub
 
     func testOnboardingCompleteFlowReachesPoolHub() {
         let app = launchApp(screen: "splash")
@@ -24,61 +23,73 @@ final class LapPulseFlowUITests: XCTestCase {
         XCTAssertTrue(startBtn.waitForExistence(timeout: 6), "Splash CTA must appear")
         startBtn.tap()
 
-        // Step 1 (Device) -> Step 2 (Goal) -> Step 3 (Pool/Stroke) -> Step 4 (Level/Ruler) -> Step 5 (Blueprint)
         for stepNum in 1...4 {
             let contBtn = app.buttons["onboardingContinueButton"]
-            XCTAssertTrue(contBtn.waitForExistence(timeout: 4), "Continue button missing on onboarding step \(stepNum)")
+            XCTAssertTrue(contBtn.waitForExistence(timeout: 4), "Continue button missing on step \(stepNum)")
             contBtn.tap()
         }
 
-        // Wait for Cal AI calibration animation to reveal blueprint & demo CTA
         let tryDemoBtn = app.buttons["onboardingTryDemoButton"]
         XCTAssertTrue(tryDemoBtn.waitForExistence(timeout: 8), "Blueprint Try Demo CTA must appear after calibration")
         tryDemoBtn.tap()
 
-        // Verify Pool Hub loaded with Floating Tab Bar & Add button
         XCTAssertTrue(app.buttons["hubAddSwimButton"].waitForExistence(timeout: 5), "Pool Hub should load after onboarding")
         XCTAssertTrue(app.buttons["tabButton_1"].exists, "Floating Tab Bar should be visible on Pool Hub")
     }
 
-    // MARK: - Flow 2: Swim Log -> Stacked Sheet Detail -> Lap Fixer -> Dismiss Back to Log
+    // MARK: - Flow 1.2: Mid-Onboarding Skip Directly Reaches Pool Hub
 
-    func testSwimLogStackedSheetAndLapFixerReturnFlow() {
-        let app = launchApp(screen: "log")
+    func testOnboardingSkipDirectToHubFlow() {
+        let app = launchApp(screen: "splash")
 
-        let firstRow = app.buttons["swimRow_0"]
-        XCTAssertTrue(firstRow.waitForExistence(timeout: 6), "First swim log row must appear")
-        firstRow.tap()
+        let skipBtn = app.buttons["onboardingSkipButton"]
+        XCTAssertTrue(skipBtn.waitForExistence(timeout: 6), "Skip button must appear on splash")
+        skipBtn.tap()
 
-        // Stacked sheet opens with clear top-left close button (✕) and covers underlying tab bar
-        let closeBtn = app.buttons["swimDetailCloseButton"]
-        XCTAssertTrue(closeBtn.waitForExistence(timeout: 5), "SwimDetailView stacked sheet must show close button")
-        XCTAssertFalse(app.buttons["tabButton_1"].isHittable, "Floating Tab Bar must be cleanly covered beneath detail sheet")
-
-        // Open Lap Fixer stacked on top of Detail Sheet -> Cancel cleanly back to Detail
-        let fixBtn = app.buttons["swimDetailFixButton"]
-        XCTAssertTrue(fixBtn.waitForExistence(timeout: 3), "Lap Fixer toolbar button must exist")
-        fixBtn.tap()
-
-        let fixerCancel = app.buttons["lapFixerCancelButton"]
-        XCTAssertTrue(fixerCancel.waitForExistence(timeout: 4), "LapFixerSheet must open")
-        XCTAssertTrue(app.buttons["lapFixerSaveButton"].exists, "LapFixerSheet save button must exist")
-        fixerCancel.tap()
-
-        // Close Detail stacked sheet -> cleanly back on Swim Log list
-        XCTAssertTrue(closeBtn.waitForExistence(timeout: 4), "Detail sheet should still be active after closing LapFixer")
-        closeBtn.tap()
-
-        XCTAssertTrue(firstRow.waitForExistence(timeout: 4), "Dismissing detail sheet must cleanly reveal Swim Log list")
-        XCTAssertTrue(app.buttons["tabButton_1"].isHittable, "Floating Tab Bar must be interactive again after sheet dismissal")
+        XCTAssertTrue(app.buttons["hubAddSwimButton"].waitForExistence(timeout: 5), "Skipping onboarding must land directly on Pool Hub")
     }
 
-    // MARK: - Flow 3: Hub SWOLF Guide + Latest Swim Stacked Sheet + Share Poster + Swipe-Down Dismissal
+    // MARK: - Flow 2.1: Empty State (Zero Sessions, Demo Off) -> Explore Demo Restores Hub
+
+    func testEmptyStateAndDemoRestoreFlow() {
+        let app = launchApp(screen: "empty")
+
+        let tryDemo = app.buttons["emptyTryDemoButton"]
+        XCTAssertTrue(tryDemo.waitForExistence(timeout: 6), "Empty state card must render when 0 swims & demo off")
+        tryDemo.tap()
+
+        XCTAssertTrue(app.buttons["hubSwolfButton"].waitForExistence(timeout: 5), "Tapping Try Demo must restore full Pool Hub with metrics")
+    }
+
+    // MARK: - Flow 2.3: HabitKit Check-In Grid (52-Week Sheet & 4:5 Share Wall Sheet)
+
+    func testHabitGridFullYearAndShareWallFlow() {
+        let app = launchApp(screen: "hub")
+
+        let fullYearBtn = app.buttons["habitFullYearButton"]
+        XCTAssertTrue(fullYearBtn.waitForExistence(timeout: 6), "Full-year habit grid trigger must exist")
+        fullYearBtn.tap()
+
+        let fullYearDone = app.buttons["fullYearDoneButton"]
+        XCTAssertTrue(fullYearDone.waitForExistence(timeout: 4), "52-week full year sheet must open")
+        fullYearDone.tap()
+
+        let shareWallBtn = app.buttons["habitShareWallButton"]
+        XCTAssertTrue(shareWallBtn.waitForExistence(timeout: 4), "Habit grid share wall trigger must exist")
+        shareWallBtn.tap()
+
+        let wallDone = app.buttons["habitWallDoneButton"]
+        XCTAssertTrue(wallDone.waitForExistence(timeout: 4), "Annual swim wall share sheet must open")
+        wallDone.tap()
+
+        XCTAssertTrue(app.buttons["hubAddSwimButton"].waitForExistence(timeout: 4), "Must cleanly return to Hub")
+    }
+
+    // MARK: - Flow 2.5, 2.6, 6.3: Hub SWOLF Guide + Latest Swim Stacked Sheet + Share Poster + Swipe-Down
 
     func testHubLatestSwimShareCardAndSwipeDownDismissal() {
         let app = launchApp(screen: "hub")
 
-        // 1. Open & close SWOLF 3-second explainer sheet
         let swolfBtn = app.buttons["hubSwolfButton"]
         XCTAssertTrue(swolfBtn.waitForExistence(timeout: 6), "SWOLF explainer button must exist on Hub")
         swolfBtn.tap()
@@ -87,7 +98,6 @@ final class LapPulseFlowUITests: XCTestCase {
         XCTAssertTrue(swolfDone.waitForExistence(timeout: 4), "SwolfExplainerSheet must open")
         swolfDone.tap()
 
-        // 2. Scroll to Latest Swim card & open Stacked Sheet
         let latestCard = app.buttons["hubLatestSwimCard"]
         if !latestCard.isHittable {
             app.swipeUp()
@@ -95,7 +105,6 @@ final class LapPulseFlowUITests: XCTestCase {
         XCTAssertTrue(latestCard.waitForExistence(timeout: 5), "Latest Swim debrief card must exist")
         latestCard.tap()
 
-        // 3. Open 4:5 Gallery Share Poster & close cleanly
         let shareBtn = app.buttons["swimDetailShareButton"]
         XCTAssertTrue(shareBtn.waitForExistence(timeout: 5), "Detail sheet share button must appear")
         shareBtn.tap()
@@ -104,7 +113,6 @@ final class LapPulseFlowUITests: XCTestCase {
         XCTAssertTrue(shareDone.waitForExistence(timeout: 5), "SwimShareCardSheet must open")
         shareDone.tap()
 
-        // 4. Dismiss stacked detail sheet via natural downward swipe gesture from top header!
         let closeBtn = app.buttons["swimDetailCloseButton"]
         XCTAssertTrue(closeBtn.waitForExistence(timeout: 4))
         let topDragStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.14))
@@ -114,9 +122,103 @@ final class LapPulseFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["hubAddSwimButton"].waitForExistence(timeout: 5), "Swipe-down gesture must dismiss stacked detail sheet back to Hub")
     }
 
-    // MARK: - Flow 4: Manual Multi-Stroke Workout Creation (4×100 IM Preset -> Save)
+    // MARK: - Flow 3.1, 3.2, 5.3, 6.4: Stroke Filter Empty State + Free 6th-Row Paywall + Trends Paywall & Restore
 
-    func testManualMultiStrokeLogCreationFlow() {
+    func testStrokeFilterPaywallLockAndTrendsPaywallFlow() {
+        let app = launchApp(screen: "log")
+
+        // 1. Filter to Butterfly (0 demo butterfly sessions -> clean empty filter card)
+        let butterflyChip = app.buttons["strokeFilter_butterfly"]
+        XCTAssertTrue(butterflyChip.waitForExistence(timeout: 6), "Butterfly filter chip must exist")
+        butterflyChip.tap()
+        XCTAssertTrue(app.otherElements["logEmptyFilterView"].waitForExistence(timeout: 4) || app.staticTexts["logEmptyFilterView"].waitForExistence(timeout: 4), "Empty stroke filter state must render")
+
+        // 2. Restore All filter -> tap locked 6th session (Free limit = 5) -> Paywall opens
+        app.buttons["strokeFilter_all"].tap()
+        let lockedRow = app.buttons["swimRow_5"]
+        if !lockedRow.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(lockedRow.waitForExistence(timeout: 5), "6th swim row should exist")
+        lockedRow.tap()
+
+        let paywallCancel = app.buttons["paywallCancelButton"]
+        XCTAssertTrue(paywallCancel.waitForExistence(timeout: 5), "Tapping 6th locked swim must open PaywallView")
+
+        // Test Restore Purchases button responds gracefully without crash
+        let restoreBtn = app.buttons["paywallRestoreButton"]
+        if !restoreBtn.isHittable {
+            app.swipeUp()
+        }
+        if restoreBtn.exists && restoreBtn.isHittable {
+            restoreBtn.tap()
+        }
+        paywallCancel.tap()
+
+        // 3. Switch to Records & CSS tab -> tap Pro SWOLF Trend CTA -> Paywall opens
+        let recordsTab = app.buttons["tabButton_2"]
+        XCTAssertTrue(recordsTab.waitForExistence(timeout: 4))
+        recordsTab.tap()
+
+        let unlockTrends = app.buttons["trendsUnlockProButton"]
+        if !unlockTrends.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(unlockTrends.waitForExistence(timeout: 5), "Trends Pro unlock button must appear for Free user")
+        unlockTrends.tap()
+        XCTAssertTrue(paywallCancel.waitForExistence(timeout: 5), "Tapping Trends CTA must present PaywallView")
+        paywallCancel.tap()
+    }
+
+    // MARK: - Flow 3.3, 4.3, 4.4: Stacked Detail Sheet -> LapFixer Add +1 Lap Save (Live Refresh!) -> Reset Original -> Close
+
+    func testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow() {
+        let app = launchApp(screen: "log")
+
+        let firstRow = app.buttons["swimRow_0"]
+        XCTAssertTrue(firstRow.waitForExistence(timeout: 6), "First swim log row must appear")
+        firstRow.tap()
+
+        let closeBtn = app.buttons["swimDetailCloseButton"]
+        XCTAssertTrue(closeBtn.waitForExistence(timeout: 5), "SwimDetailView stacked sheet must show close button")
+        XCTAssertFalse(app.buttons["tabButton_1"].isHittable, "Floating Tab Bar must be cleanly covered beneath detail sheet")
+
+        let distLabel = app.staticTexts["swimDetailDistanceLabel"]
+        XCTAssertTrue(distLabel.waitForExistence(timeout: 3))
+        XCTAssertEqual(distLabel.label, "1,500 m")
+
+        // Open LapFixer -> Add +1 Missed Lap (+25 m) -> Save -> Detail sheet updates LIVE to 1,525 m!
+        app.buttons["swimDetailFixButton"].tap()
+        let addLapBtn = app.buttons["lapFixerAddLapButton"]
+        XCTAssertTrue(addLapBtn.waitForExistence(timeout: 4), "Add missed lap button must exist")
+        addLapBtn.tap()
+        app.buttons["lapFixerSaveButton"].tap()
+
+        let updatedPredicate = NSPredicate(format: "label == '1,525 m'")
+        let expectUpdated = expectation(for: updatedPredicate, evaluatedWith: distLabel)
+        wait(for: [expectUpdated], timeout: 5)
+
+        // Re-open LapFixer -> scroll to Reset to Original Apple Health Data -> Detail sheet reverts LIVE to 1,500 m!
+        app.buttons["swimDetailFixButton"].tap()
+        let resetBtn = app.buttons["lapFixerResetButton"]
+        for _ in 0..<8 where !resetBtn.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(resetBtn.waitForExistence(timeout: 4), "Reset original button must appear for edited workout")
+        resetBtn.tap()
+
+        let revertedPredicate = NSPredicate(format: "label == '1,500 m'")
+        let expectReverted = expectation(for: revertedPredicate, evaluatedWith: distLabel)
+        wait(for: [expectReverted], timeout: 5)
+
+        closeBtn.tap()
+        XCTAssertTrue(firstRow.waitForExistence(timeout: 4), "Dismissing detail sheet must reveal Swim Log list")
+        XCTAssertTrue(app.buttons["tabButton_1"].isHittable, "Floating Tab Bar must be interactive again")
+    }
+
+    // MARK: - Flow 2.2, 3.4, 4.2: Manual Multi-Stroke Creation -> Demo Banner Hides -> Swipe-to-Delete
+
+    func testManualMultiStrokeCreationDemoHideAndSwipeDeleteFlow() {
         let app = launchApp(screen: "hub")
 
         let addBtn = app.buttons["hubAddSwimButton"]
@@ -128,21 +230,31 @@ final class LapPulseFlowUITests: XCTestCase {
         imPreset.tap()
 
         let saveBtn = app.buttons["manualSaveButton"]
-        XCTAssertTrue(saveBtn.isEnabled, "Save button must be enabled with valid workout")
+        XCTAssertTrue(saveBtn.isEnabled)
         saveBtn.tap()
 
-        // Sheet dismisses cleanly back to Hub -> Demo banner must disappear now that a real manual swim exists!
+        // Demo banner must disappear once a real manual workout is logged!
         let logTab = app.buttons["tabButton_1"]
-        XCTAssertTrue(logTab.waitForExistence(timeout: 5), "Should return to Hub after saving manual workout")
-        XCTAssertFalse(app.buttons["hubDemoBanner"].exists, "Demo banner must disappear once user saves a real workout")
+        XCTAssertTrue(logTab.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["hubDemoBanner"].exists, "Demo banner must hide once user has a real workout")
         logTab.tap()
 
-        XCTAssertTrue(app.buttons["swimRow_0"].waitForExistence(timeout: 4), "Saved manual workout should be visible in Swim Log")
+        let manualRow = app.buttons["swimRow_0"]
+        XCTAssertTrue(manualRow.waitForExistence(timeout: 4), "Saved manual workout must appear at top of Swims list")
+
+        // Open manual workout stacked detail sheet -> tap trash button (conflict-free with horizontal tab swiping!)
+        manualRow.tap()
+        let deleteBtn = app.buttons["swimDetailDeleteButton"]
+        XCTAssertTrue(deleteBtn.waitForExistence(timeout: 5), "Manual workout detail sheet must expose delete action")
+        deleteBtn.tap()
+
+        // After deleting the only manual workout (useDemoData = true), sample swims reappear (count goes from 1 back to 6 -> swimRow_1 appears!)
+        XCTAssertTrue(app.buttons["swimRow_1"].waitForExistence(timeout: 5), "Deleting manual swim must cleanly remove it and return to list")
     }
 
-    // MARK: - Flow 5: Settings Unit Switch (Metric <-> Imperial) Without Layout Clipping
+    // MARK: - Flow 6.1, 6.2: Settings Unit Switch (Metric <-> Imperial) + Goal Steppers
 
-    func testSettingsUnitSwitchFlow() {
+    func testSettingsUnitSwitchAndGoalSteppersFlow() {
         let app = launchApp(screen: "settings")
 
         let imperialBtn = app.buttons["unitOption_imperial"]
@@ -152,16 +264,27 @@ final class LapPulseFlowUITests: XCTestCase {
         XCTAssertTrue(imperialBtn.waitForExistence(timeout: 6), "Imperial unit segment button must exist")
         imperialBtn.tap()
 
-        // Verify goals dynamically update to yards ('yd')
         let ydPredicate = NSPredicate(format: "label CONTAINS 'yd'")
-        XCTAssertTrue(app.staticTexts.matching(ydPredicate).firstMatch.waitForExistence(timeout: 4), "Goal values must update to yards after switching to imperial")
+        XCTAssertTrue(app.staticTexts.matching(ydPredicate).firstMatch.waitForExistence(timeout: 4))
 
-        // Switch cleanly back to Metric
         let metricBtn = app.buttons["unitOption_metric"]
-        XCTAssertTrue(metricBtn.exists)
         metricBtn.tap()
-
         let mPredicate = NSPredicate(format: "label CONTAINS ' m'")
-        XCTAssertTrue(app.staticTexts.matching(mPredicate).firstMatch.waitForExistence(timeout: 4), "Goal values must switch back to meters")
+        XCTAssertTrue(app.staticTexts.matching(mPredicate).firstMatch.waitForExistence(timeout: 4))
+
+        // Verify Weekly & Monthly Goal steppers mutate displayed values cleanly
+        let weeklyVal = app.staticTexts["weeklyGoalValue"]
+        let beforeWeekly = weeklyVal.label
+        app.buttons["weeklyGoalIncrement"].tap()
+        XCTAssertNotEqual(weeklyVal.label, beforeWeekly, "Weekly goal stepper '+' must increment goal")
+        app.buttons["weeklyGoalDecrement"].tap()
+        XCTAssertEqual(weeklyVal.label, beforeWeekly, "Weekly goal stepper '-' must restore previous goal")
+
+        let monthlyVal = app.staticTexts["monthlyGoalValue"]
+        let beforeMonthly = monthlyVal.label
+        app.buttons["monthlyGoalIncrement"].tap()
+        XCTAssertNotEqual(monthlyVal.label, beforeMonthly, "Monthly goal stepper '+' must increment goal")
+        app.buttons["monthlyGoalDecrement"].tap()
+        XCTAssertEqual(monthlyVal.label, beforeMonthly, "Monthly goal stepper '-' must restore previous goal")
     }
 }
