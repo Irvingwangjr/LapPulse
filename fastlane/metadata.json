@@ -4,9 +4,9 @@
     "en-US": {
       "name": "LapPulse: Swim & SWOLF Log",
       "subtitle": "Apple Watch Laps, Pace & PRs",
-      "keywords": "swim,swolf,apple watch,lap tracker,swimming log,pace,stroke,pool,healthkit,triathlon,garmin,pr",
+      "keywords": "swim,swolf,lap tracker,swimming log,stroke,pool,healthkit,triathlon,distance,heart rate,training,pr",
       "promotionalText": "Every stroke, measured. Decode your Apple Watch & Garmin swims with active pace, 4-stroke splits, SWOLF efficiency, swim streak grid & PRs.",
-      "description": "LapPulse is a precision swim telemetry studio for Apple Watch, Garmin (via Apple Health), and pool swimmers.\n\n• Every Lap, Decoded: View true active pace (excluding poolside rest), SWOLF efficiency with visual tiers, Distance-Per-Stroke (DPS), and heart rate zones.\n• Swim Streak Grid: Light up your 52-week pool check-in wall, track weekly streaks, and share sleek 4:5 workout cards.\n• All 4 Strokes & Multi-Set Logging: Automatic per-stroke breakdown for Freestyle, Breaststroke, Backstroke, and Butterfly — plus multi-stroke manual sets (e.g. 200m Free + 200m Breast), RPE effort, and swim gear tags.\n• 1-Tap Lap & Stroke Fixer: Instantly correct miscounted laps, pool length, or misdetected strokes non-destructively.\n• PR Medal Wall & CSS Calculator: Track fastest 100 pace, best SWOLF, English Channel progress, and Critical Swim Speed training zones."
+      "description": "LapPulse is a precision swim telemetry studio for Apple Watch, Garmin (via Apple Health), and pool swimmers.\n\n• Every Lap, Decoded: View true active pace (excluding poolside rest), SWOLF efficiency with visual tiers, Distance-Per-Stroke (DPS), and heart rate zones.\n• Swim Streak Grid: Light up your 52-week pool check-in wall, track weekly streaks, and share sleek 4:5 workout cards.\n• All 4 Strokes & Multi-Set Logging: Automatic per-stroke breakdown for Freestyle, Breaststroke, Backstroke, and Butterfly — plus multi-stroke manual sets (e.g. 200m Free + 200m Breast), RPE effort, and swim gear tags.\n• 1-Tap Lap & Stroke Fixer: Instantly correct miscounted laps, pool length, or misdetected strokes non-destructively.\n• PR Medal Wall & CSS Calculator: Track best average pace, best SWOLF per pool length, English Channel progress, and Critical Swim Speed training zones."
     },
     "ja": {
       "name": "水泳分析・ラップパル (LapPulse)",
@@ -32,9 +32,9 @@
     "zh-Hans": {
       "name": "LapPulse: 游泳数据与SWOLF分析",
       "subtitle": "Apple Watch泳姿配速・打卡墙・PR",
-      "keywords": "游泳,SWOLF,Apple Watch,配速,泳姿,划水,游泳记录,佳明,铁人三项,单趟分析,打卡,运动日志",
+      "keywords": "游泳,SWOLF,Apple Watch,配速,泳姿,划水,游泳记录,铁人三项,单趟分析,打卡,运动日志,泳池",
       "promotionalText": "精准到每一划。同步 Apple Watch 与佳明泳训，看透纯游配速、四泳姿拆解、SWOLF 效率标尺、全年发光打卡墙与个人 PR。",
-      "description": "LapPulse 是专为 Apple Watch、佳明（通过 Apple 健康同步）与泳池爱好者打造的水下性能遥测实验室。\n\n• 看透真实配速与效率：自动剔除池边休息计算纯游 100m 配速，配以 3 秒看懂的 SWOLF 效率标尺、每划距离（DPS）与心率区间。\n• 发光游泳打卡热力墙：点亮全年 52 周泳池热力格，记录每周连胜，一键导出高质感 4:5 战绩与打卡墙分享图。\n• 四泳姿与多组混游记录：自动拆解自由泳、蛙泳、仰泳与蝶泳；手动记录同样支持单次自由拼装多组泳姿（如 200m 自由泳 + 200m 蛙泳）、水感强度 RPE 与辅助装备标签。\n• 1 键修正错趟与泳姿：轻松修正漏趟、多趟、池长与误判泳姿，实时重算精准配速。\n• PR 奖牌墙与 CSS 计算器：自动追踪最快配速、最佳 SWOLF、英吉利海峡进度与临界泳速训练区间。"
+      "description": "LapPulse 是专为 Apple Watch、佳明（通过 Apple 健康同步）与泳池爱好者打造的水下性能遥测实验室。\n\n• 看透真实配速与效率：自动剔除池边休息计算纯游 100m 配速，配以 3 秒看懂的 SWOLF 效率标尺、每划距离（DPS）与心率区间。\n• 发光游泳打卡热力墙：点亮全年 52 周泳池热力格，记录每周连胜，一键导出高质感 4:5 战绩与打卡墙分享图。\n• 四泳姿与多组混游记录：自动拆解自由泳、蛙泳、仰泳与蝶泳；手动记录同样支持单次自由拼装多组泳姿（如 200m 自由泳 + 200m 蛙泳）、水感强度 RPE 与辅助装备标签。\n• 1 键修正错趟与泳姿：轻松修正漏趟、多趟、池长与误判泳姿，实时重算精准配速。\n• PR 奖牌墙与 CSS 计算器：自动追踪最佳平均配速、按池长统计的最佳 SWOLF、英吉利海峡进度与临界泳速训练区间。"
     }
   }
 }
