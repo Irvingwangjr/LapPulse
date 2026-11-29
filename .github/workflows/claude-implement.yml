@@ -1,0 +1,106 @@
+# Claude 自动化流水线 · 第 1 步：Issue → 实现 → 开 PR
+#
+# 触发：仓库 Owner / 协作者给 issue 打上 `claude` 标签。
+# 结果：Claude 在 `issue-<N>` 分支上实现需求，然后开一个带 `claude-auto` 标签的 PR，
+#       接着由 claude-review.yml 接手 review → 修改 → 自动合并。
+#
+# 需要的 Secret（二选一）：CLAUDE_CODE_OAUTH_TOKEN（`claude setup-token` 生成）或 ANTHROPIC_API_KEY。
+name: Claude · Implement Issue
+
+on:
+  issues:
+    types: [labeled]
+
+concurrency:
+  group: claude-implement-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  implement:
+    # 只处理 `claude` 标签；只接受 Owner / 组织成员 / 协作者自己写的 issue（公开仓库防 prompt 注入）。
+    if: >-
+      github.event.label.name == 'claude' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure pipeline labels exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create claude-auto --color 7C3AED --description "Claude 自动化流水线管理的 PR" --force
+          gh label create needs-human --color D93F0B --description "Claude 流水线已停下，需要人工处理" --force
+
+      - name: Claude implements the issue
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          label_trigger: claude
+          prompt: |
+            REPO: ${{ github.repository }}
+            ISSUE: #${{ github.event.issue.number }}
+
+            你是这个 iOS 仓库的开发者。请实现这个 issue 描述的需求（issue 内容已在上下文中，也可以用 `gh issue view` 查看评论）。
+
+            工作规则：
+            1. 先完整阅读仓库根目录的 CLAUDE.md（如有）、AGENTS.md、specs/README.md（如有），严格遵守其中的流程。
+               这是 Spec-Driven 项目：非琐碎改动必须先在 `specs/changes/<今天日期>-<slug>/` 写 proposal.md、design.md、tasks.md，
+               然后再改代码，做完后勾选 tasks.md。
+            2. 这台机器是 Linux，没有 Xcode，无法编译。请格外仔细地写 Swift，保持改动最小、聚焦于 issue。
+               编译和测试会在 PR 上由 macOS CI 跑。能在 Linux 上跑的检查（例如 `python3 scripts/*.py`）请跑一遍。
+            3. 所有用户可见文案必须同步 en / zh-Hans / ja / de / es 五个 Localizable.strings，key 集合与格式占位符保持一致。
+            4. 不要改 .github/workflows/ 下的文件，不要改签名、Bundle ID、价格、App Store Connect 配置，除非 issue 明确要求。
+            5. 用清晰的 commit message 提交并 push 到当前分支。不要自己开 PR（后续步骤会开）。
+            6. 如果需求不清楚或无法安全完成，不要硬写：把 ready 设为 false，并在 summary 里说明需要 Owner 补充什么。
+
+            最后按 JSON schema 输出：pr_title（简洁、英文或中文均可）、pr_body（Markdown：改了什么、为什么、加了哪些测试、已知限制）、
+            ready（是否已提交可 review 的代码）、summary（一句话）。
+          claude_args: |
+            --max-turns 150
+            --allowedTools "Edit,Write,Read,Glob,Grep,Bash(git:*),Bash(python3:*),Bash(ls:*),Bash(cat:*),Bash(gh issue view:*)"
+            --json-schema '{"type":"object","properties":{"pr_title":{"type":"string"},"pr_body":{"type":"string"},"ready":{"type":"boolean"},"summary":{"type":"string"}},"required":["pr_title","pr_body","ready","summary"]}'
+
+      - name: Open pull request
+        if: steps.claude.outcome == 'success' && fromJSON(steps.claude.outputs.structured_output || '{}').ready == true
+        env:
+          # 用 Claude App 的 token 开 PR，这样 CI 与 claude-review.yml 才会被触发（GITHUB_TOKEN 开的 PR 不会触发其他 workflow）。
+          GH_TOKEN: ${{ steps.claude.outputs.github_token }}
+          BRANCH: ${{ steps.claude.outputs.branch_name }}
+          PR_TITLE: ${{ fromJSON(steps.claude.outputs.structured_output).pr_title }}
+          PR_BODY: ${{ fromJSON(steps.claude.outputs.structured_output).pr_body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BRANCH" ] || [ "$(git ls-remote --heads origin "$BRANCH" | wc -l)" -eq 0 ]; then
+            echo "Claude 没有推送分支，跳过开 PR" >&2
+            exit 1
+          fi
+          printf '%s\n\nCloses #%s\n\n---\n_由 Claude 自动化流水线生成：review 通过且 CI 全绿后自动合并；加 `needs-human` 标签可随时叫停。_\n' \
+            "$PR_BODY" "$ISSUE_NUMBER" > "$RUNNER_TEMP/pr_body.md"
+          gh pr create --base "$BASE" --head "$BRANCH" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/pr_body.md" --label claude-auto
+
+      - name: Report back on the issue when not ready
+        if: always() && (steps.claude.outcome != 'success' || fromJSON(steps.claude.outputs.structured_output || '{}').ready != true)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          SUMMARY: ${{ fromJSON(steps.claude.outputs.structured_output || '{}').summary }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf 'Claude 这次没有开 PR。\n\n%s\n\n运行日志：%s\n\n补充信息后，去掉再重新加上 `claude` 标签即可重试。\n' \
+            "${SUMMARY:-（没有输出总结，请看运行日志）}" "$RUN_URL" > "$RUNNER_TEMP/c.md"
+          gh issue comment "$ISSUE_NUMBER" --body-file "$RUNNER_TEMP/c.md"
+          gh issue edit "$ISSUE_NUMBER" --add-label needs-human
