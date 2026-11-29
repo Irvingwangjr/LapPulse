@@ -56,7 +56,7 @@ struct RecordsAndTrendsView: View {
             .sheet(isPresented: $showingSwolfExplainer) {
                 SwolfExplainerSheet(
                     highlightSwolf: records.bestSwolfOverall.map { Double($0) },
-                    poolLengthMeters: profileStore.poolLengthMeters
+                    poolLengthMeters: records.lapRecordsPoolLengthMeters ?? profileStore.poolLengthMeters
                 )
             }
         }

@@ -10,3 +10,4 @@
 - [x] 8. Add `scripts/preflight_audit.py`; run locally until green
 - [x] 9. Wire preflight + extended banned-copy grep into `ios-ci-qa.yml`
 - [x] 10. Update `specs/baseline/app-core.md` and `TEST_PLAN.md`
+- [x] 11. Review follow-up: SWOLF comparisons outside PR wall are pool-aware too — coach "SWOLF improved" baseline only uses same-pool sessions; session SWOLF grade uses pool-normalized `SwolfSummary`; SWOLF explainer grades best SWOLF against `lapRecordsPoolLengthMeters`

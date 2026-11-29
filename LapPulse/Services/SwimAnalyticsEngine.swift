@@ -43,14 +43,6 @@ struct SwimSessionMetrics {
         guard u > 1, activeDurationSeconds > 1 else { return nil }
         return activeDurationSeconds / (u / 100.0)
     }
-
-    var swolfGradeLocalized: String? {
-        guard let s = averageSwolf else { return nil }
-        if s <= 36 { return NSLocalizedString("swolf.grade_elite", comment: "") }
-        if s <= 42 { return NSLocalizedString("swolf.grade_smooth", comment: "") }
-        if s <= 50 { return NSLocalizedString("swolf.grade_steady", comment: "") }
-        return NSLocalizedString("swolf.grade_building", comment: "")
-    }
 }
 
 struct SwimPersonalRecords {
@@ -273,9 +265,13 @@ enum SwimAnalyticsEngine {
         }
 
         // 3. Compare SWOLF vs recent baseline
-        if let avgSwolf, allSessions.count >= 2 {
+        if let avgSwolf, allSessions.count >= 2, !session.isOpenWater {
             let priorSwolfs = allSessions
-                .filter { $0.id != session.id && $0.startDate < session.startDate && !$0.isOpenWater }
+                .filter {
+                    $0.id != session.id && $0.startDate < session.startDate && !$0.isOpenWater
+                        // SWOLF is only comparable within one pool length (a 50 m length roughly doubles it).
+                        && poolLengthBucket($0.poolLengthMeters) == poolLengthBucket(session.poolLengthMeters)
+                }
                 .prefix(6)
                 .compactMap { analyzeLiteSwolf($0) }
             if !priorSwolfs.isEmpty {

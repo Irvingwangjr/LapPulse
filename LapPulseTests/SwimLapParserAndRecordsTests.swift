@@ -200,4 +200,27 @@ final class SwimLapParserAndRecordsTests: XCTestCase {
         XCTAssertEqual(records.bestAveragePacePer100Seconds ?? 0, 120, accuracy: 0.01)
         XCTAssertEqual(records.longestSwimSessionID, "ow")
     }
+
+    // MARK: - Coach insight baseline
+
+    func testSwolfImprovedInsightIgnoresOtherPoolLengths() {
+        let improvedTitle = NSLocalizedString("insight.swolf_improved_title", comment: "")
+        // Prior swims were all in a 50 m pool (SWOLF ~60); today's 25 m swim has SWOLF 36
+        // only because the pool is shorter — that is not an improvement.
+        let prior50 = (1...3).map {
+            session(id: "lc-\($0)", daysAgo: Double($0 + 1), pool: 50, laps: laps(count: 4, meters: 50, seconds: 40, strokes: 20))
+        }
+        let today25 = session(id: "sc-today", daysAgo: 0, pool: 25, laps: laps(count: 8, meters: 25, seconds: 24, strokes: 12))
+        let all = [today25] + prior50
+
+        let crossPool = SwimAnalyticsEngine.analyze(session: today25, allSessions: all)
+        XCTAssertFalse(crossPool.coachInsights.contains { $0.title == improvedTitle })
+
+        // Same-pool history with a clearly worse baseline still triggers the insight.
+        let prior25 = (1...3).map {
+            session(id: "sc-\($0)", daysAgo: Double($0 + 1), pool: 25, laps: laps(count: 8, meters: 25, seconds: 28, strokes: 14))
+        }
+        let samePool = SwimAnalyticsEngine.analyze(session: today25, allSessions: [today25] + prior25)
+        XCTAssertTrue(samePool.coachInsights.contains { $0.title == improvedTitle })
+    }
 }
