@@ -333,3 +333,15 @@
 "sample.note_1" = "Negative split muy fluido — gran deslizamiento en los últimos 500 m.";
 "sample.note_2" = "Sesión técnica mixta — toca la herramienta para ajustar cualquier largo.";
 "sample.note_3" = "Serie aeróbica de resistencia en piscina olímpica de 50 m.";
+
+/* HealthKit Auto-Sync & 50m SWOLF Precision */
+"health.sync_new" = "Apple Salud sincronizado · +%d nuevas";
+"health.sync_up_to_date" = "Al día · %d sesiones de Apple Salud";
+"health.sync_empty" = "Aún no hay sesiones de natación en Apple Salud. Espera al reloj o revisa Ajustes → Salud → Acceso a datos.";
+"settings.health_last_sync" = "Última sincronización: %@";
+"settings.health_sync_hint" = "Las sesiones de Apple Watch, Garmin o COROS se sincronizan automáticamente al abrir LapPulse. También puedes deslizar hacia abajo para actualizar.";
+"hub.monthly_goal_tag" = "Meta %@";
+"swolf.scale_fast_50" = "Eficiente (<58)";
+"swolf.scale_starter_50" = "Inicio (100+)";
+"swolf.example_title_50" = "Ejemplo rápido (piscina 50 m)";
+"swolf.tiers_title_50" = "Niveles de eficiencia en 50 m";

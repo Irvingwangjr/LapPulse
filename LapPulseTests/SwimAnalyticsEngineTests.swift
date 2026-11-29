@@ -262,11 +262,18 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         XCTAssertEqual(demoSessions.count, 6)
         XCTAssertTrue(demoSessions.allSatisfy { $0.source == .sample })
 
-        // 3. Adding a manual record supersedes sample data & preserves multi-stroke/RPE/gear
+        // 3. When useDemoData is ON alongside manual records, Demo Mode honestly overlays samples; turning it OFF shows only real records
         let manual = ManualSwimRecord(distanceMeters: 500, activeDurationSeconds: 600, strokeStyle: .freestyle, effortRPE: 4, gearTags: [.fins])
-        let withManual = repo.combinedSessions(manualRecords: [manual], overrides: [])
-        XCTAssertEqual(withManual.count, 1)
-        XCTAssertEqual(withManual[0].source, .manual)
+        let mixedWithDemo = repo.combinedSessions(manualRecords: [manual], overrides: [])
+        XCTAssertEqual(mixedWithDemo.count, 7)
+        XCTAssertTrue(mixedWithDemo.contains(where: { $0.source == .manual }))
+        XCTAssertTrue(mixedWithDemo.contains(where: { $0.source == .sample }))
+
+        repo.useDemoData = false
+        let manualOnly = repo.combinedSessions(manualRecords: [manual], overrides: [])
+        XCTAssertEqual(manualOnly.count, 1)
+        XCTAssertEqual(manualOnly[0].source, .manual)
+        repo.useDemoData = true
 
         // 4. Non-destructive LapFixer override merges cleanly and reset restores original
         let target = demoSessions[0]
@@ -303,5 +310,79 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         let lines = content.split(separator: "\n")
         XCTAssertEqual(lines.count, sessions.count + 1)
         XCTAssertTrue(lines[0].contains("Date"))
+    }
+
+    func testEqualDistanceMultiStrokeTieBreakAndNoFalseFadeInsight() throws {
+        // 200m Freestyle (4x50m) + 200m Breaststroke (4x50m) -> equal distance tie!
+        let record = ManualSwimRecord(
+            recordID: "tie-break-400",
+            startDate: Date(),
+            distanceMeters: 400,
+            activeDurationSeconds: 600,
+            restDurationSeconds: 120,
+            poolLengthMeters: 50,
+            strokeStyle: .freestyle,
+            segments: [
+                ManualSwimSegment(strokeStyle: .freestyle, distanceMeters: 200, durationSeconds: nil, strokesPerLap: nil),
+                ManualSwimSegment(strokeStyle: .breaststroke, distanceMeters: 200, durationSeconds: nil, strokesPerLap: nil)
+            ]
+        )
+        let session = record.toSwimSession()
+
+        // Must deterministically select first-appearing stroke (.freestyle) across repeated analyses (zero dictionary order jitter!)
+        for _ in 0..<25 {
+            let m = SwimAnalyticsEngine.analyze(session: session)
+            XCTAssertEqual(m.primaryStroke, .freestyle)
+            XCTAssertEqual(m.strokeBreakdown.first?.style, .freestyle)
+            let fadeTitle = NSLocalizedString("insight.fade_title", comment: "")
+            XCTAssertFalse(m.coachInsights.contains(where: { $0.title == fadeTitle }), "Cross-stroke Freestyle->Breaststroke switch must not trigger false fade warning")
+        }
+
+        // Compact date omits current year to prevent navigation-bar & row ellipsis truncation
+        var cal = Calendar.current
+        cal.timeZone = .current
+        let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 11, day: 29, hour: 12)))
+        let sameYearStr = SwimFormatters.formatCompactDate(now, now: now)
+        XCTAssertFalse(sameYearStr.contains("2026"), "Current-year compact date must omit year to avoid truncation: \(sameYearStr)")
+        let priorYear = try XCTUnwrap(cal.date(from: DateComponents(year: 2025, month: 11, day: 29, hour: 12)))
+        let priorYearStr = SwimFormatters.formatCompactDate(priorYear, now: now)
+        XCTAssertTrue(priorYearStr.contains("25"), "Prior-year compact date should include short year: \(priorYearStr)")
+    }
+
+    func testBestSwolfTracksTruePoolLengthForAccurateGrading() {
+        let now = Date()
+        let lap25 = SwimLap(index: 1, distanceMeters: 25, durationSeconds: 31, strokeCount: 14, strokeStyle: .freestyle, averageHeartRate: 145)
+        let session25 = SwimSession(
+            id: "pool-25-sw45",
+            startDate: now,
+            endDate: now.addingTimeInterval(600),
+            isOpenWater: false,
+            poolLengthMeters: 25,
+            source: .manual,
+            sourceName: "Manual",
+            activeEnergyKcal: 200,
+            averageHeartRate: 145,
+            maxHeartRate: 160,
+            heartRateZoneMinutes: [:],
+            laps: [lap25],
+            notes: "",
+            hasUserEdits: false,
+            rawDistanceMeters: 25,
+            rawDurationSeconds: 600
+        )
+
+        let records = SwimAnalyticsEngine.computeRecords(sessions: [session25], unit: .metric, now: now)
+        XCTAssertEqual(records.bestSwolfOverall, 45)
+        XCTAssertEqual(records.bestSwolfPoolLengthMeters ?? 0, 25.0, accuracy: 0.01)
+
+        // SWOLF 45 in a 25m pool is Steady Rhythm (norm25 = 45), NOT mis-scaled as 50m Elite!
+        let eval25 = SwolfSummary.evaluate(swolf: 45, poolLengthMeters: records.bestSwolfPoolLengthMeters ?? 25.0)
+        XCTAssertEqual(eval25.normalized25m, 45.0, accuracy: 0.01)
+        XCTAssertEqual(eval25.gradeLabel, NSLocalizedString("swolf.grade_steady", comment: ""))
+
+        // SWOLF 80 in a 50m Olympic pool normalizes to 41.6 (Steady Rhythm)
+        let eval50 = SwolfSummary.evaluate(swolf: 80, poolLengthMeters: 50.0)
+        XCTAssertEqual(eval50.normalized25m, 80.0 * 0.52, accuracy: 0.01)
+        XCTAssertEqual(eval50.gradeLabel, NSLocalizedString("swolf.grade_steady", comment: ""))
     }
 }

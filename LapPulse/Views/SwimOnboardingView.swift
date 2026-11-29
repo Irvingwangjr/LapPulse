@@ -187,7 +187,7 @@ struct SwimOnboardingView: View {
             if step < 5 {
                 Button(NSLocalizedString("onboarding.skip", comment: "")) {
                     PoolHaptics.impact(.light)
-                    persistAndFinish(connectHealth: false, enableDemoIfEmpty: true)
+                    persistAndFinish(connectHealth: false, enableDemo: false, enableDemoIfEmpty: true)
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.68))
@@ -802,7 +802,7 @@ struct SwimOnboardingView: View {
 
                     Button {
                         PoolHaptics.impact(.light)
-                        persistAndFinish(connectHealth: false, enableDemoIfEmpty: true)
+                        persistAndFinish(connectHealth: false, enableDemo: true)
                     } label: {
                         Text(NSLocalizedString("hub.try_demo", comment: ""))
                             .font(.subheadline.weight(.semibold))
@@ -962,10 +962,12 @@ struct SwimOnboardingView: View {
         }
     }
 
-    private func persistAndFinish(connectHealth: Bool, enableDemoIfEmpty: Bool) {
+    private func persistAndFinish(connectHealth: Bool, enableDemo: Bool = false, enableDemoIfEmpty: Bool = false) {
         monthlyGoalMeters = draftMonthlyMeters
         weeklyGoalMeters = max(1_000, (draftMonthlyMeters / 4.0 / 250.0).rounded() * 250.0)
-        if enableDemoIfEmpty && swimRepo.healthKitSessions.isEmpty {
+        if enableDemo {
+            swimRepo.useDemoData = true
+        } else if enableDemoIfEmpty && swimRepo.healthKitSessions.isEmpty {
             swimRepo.useDemoData = true
         }
         PoolHaptics.notify(.success)

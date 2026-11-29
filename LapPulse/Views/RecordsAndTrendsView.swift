@@ -36,6 +36,10 @@ struct RecordsAndTrendsView: View {
         }
     }
 
+    private var bestSwolfPoolLength: Double {
+        records.lapRecordsPoolLengthMeters ?? records.bestSwolfPoolLengthMeters ?? profileStore.poolLengthMeters
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
@@ -56,7 +60,7 @@ struct RecordsAndTrendsView: View {
             .sheet(isPresented: $showingSwolfExplainer) {
                 SwolfExplainerSheet(
                     highlightSwolf: records.bestSwolfOverall.map { Double($0) },
-                    poolLengthMeters: records.lapRecordsPoolLengthMeters ?? profileStore.poolLengthMeters
+                    poolLengthMeters: bestSwolfPoolLength
                 )
             }
         }
@@ -96,7 +100,7 @@ struct RecordsAndTrendsView: View {
     private var prMedalWallCard: some View {
         let bestSwolfDesc: String = {
             guard let best = records.bestSwolfOverall else { return "—" }
-            let info = SwolfSummary.evaluate(swolf: Double(best), poolLengthMeters: records.lapRecordsPoolLengthMeters ?? profileStore.poolLengthMeters)
+            let info = SwolfSummary.evaluate(swolf: Double(best), poolLengthMeters: bestSwolfPoolLength)
             return "\(best) ↓ · \(info.gradeLabel)"
         }()
 
@@ -269,7 +273,7 @@ struct RecordsAndTrendsView: View {
             if let bestSwolf = records.bestSwolfOverall {
                 SwolfVisualGauge(
                     swolfValue: Double(bestSwolf),
-                    poolLengthMeters: records.lapRecordsPoolLengthMeters ?? profileStore.poolLengthMeters
+                    poolLengthMeters: bestSwolfPoolLength
                 )
             }
 

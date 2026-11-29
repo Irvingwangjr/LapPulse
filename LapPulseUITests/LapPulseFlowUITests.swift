@@ -145,14 +145,14 @@ final class LapPulseFlowUITests: XCTestCase {
         let paywallCancel = app.buttons["paywallCancelButton"]
         XCTAssertTrue(paywallCancel.waitForExistence(timeout: 5), "Tapping 6th locked swim must open PaywallView")
 
-        // Test Restore Purchases button responds gracefully without crash
+        // Sticky bottom CTA & Restore Purchases must be immediately visible above the fold WITHOUT scrolling!
+        let purchaseBtn = app.buttons["paywallPurchaseButton"]
+        XCTAssertTrue(purchaseBtn.waitForExistence(timeout: 3), "Paywall primary CTA must exist immediately")
+        XCTAssertTrue(purchaseBtn.isHittable, "Paywall primary CTA must be pinned above the fold without scrolling")
+
         let restoreBtn = app.buttons["paywallRestoreButton"]
-        if !restoreBtn.isHittable {
-            app.swipeUp()
-        }
-        if restoreBtn.exists && restoreBtn.isHittable {
-            restoreBtn.tap()
-        }
+        XCTAssertTrue(restoreBtn.exists && restoreBtn.isHittable, "Restore Purchases must be pinned above the fold without scrolling")
+        restoreBtn.tap()
         paywallCancel.tap()
 
         // 3. Switch to Records & CSS tab -> tap Pro SWOLF Trend CTA -> Paywall opens
@@ -233,7 +233,7 @@ final class LapPulseFlowUITests: XCTestCase {
         XCTAssertTrue(saveBtn.isEnabled)
         saveBtn.tap()
 
-        // Demo banner must disappear once a real manual workout is logged!
+        // Demo banner must disappear once a real manual workout is logged (useDemoData auto-turns OFF)!
         let logTab = app.buttons["tabButton_1"]
         XCTAssertTrue(logTab.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["hubDemoBanner"].exists, "Demo banner must hide once user has a real workout")
@@ -241,15 +241,39 @@ final class LapPulseFlowUITests: XCTestCase {
 
         let manualRow = app.buttons["swimRow_0"]
         XCTAssertTrue(manualRow.waitForExistence(timeout: 4), "Saved manual workout must appear at top of Swims list")
+        XCTAssertFalse(app.buttons["swimRow_1"].exists, "Saving a manual workout must turn off demo mode cleanly so only real swims show")
 
-        // Open manual workout stacked detail sheet -> tap trash button (conflict-free with horizontal tab swiping!)
+        // Explicitly toggling Demo Mode ON in Settings must work EVEN when a real manual workout exists!
+        let settingsTab = app.buttons["tabButton_3"]
+        settingsTab.tap()
+        let demoToggle = app.switches["settingsDemoModeToggle"]
+        if !demoToggle.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(demoToggle.waitForExistence(timeout: 5), "Demo Mode switch must exist in Settings")
+        demoToggle.tap()
+
+        logTab.tap()
+        XCTAssertTrue(app.buttons["swimRow_1"].waitForExistence(timeout: 5), "Enabling Demo Mode in Settings must overlay sample swims even with manual workouts present")
+
+        // Turn Demo Mode back OFF -> delete the manual workout from stacked detail sheet
+        settingsTab.tap()
+        XCTAssertTrue(demoToggle.waitForExistence(timeout: 4))
+        demoToggle.tap()
+        logTab.tap()
+
+        XCTAssertTrue(manualRow.waitForExistence(timeout: 4))
         manualRow.tap()
         let deleteBtn = app.buttons["swimDetailDeleteButton"]
         XCTAssertTrue(deleteBtn.waitForExistence(timeout: 5), "Manual workout detail sheet must expose delete action")
         deleteBtn.tap()
 
-        // After deleting the only manual workout (useDemoData = true), sample swims reappear (count goes from 1 back to 6 -> swimRow_1 appears!)
-        XCTAssertTrue(app.buttons["swimRow_1"].waitForExistence(timeout: 5), "Deleting manual swim must cleanly remove it and return to list")
+        // After deleting the only manual workout with Demo Mode OFF, list cleanly renders empty state
+        XCTAssertTrue(
+            app.otherElements["logEmptyFilterView"].waitForExistence(timeout: 5)
+                || app.staticTexts["logEmptyFilterView"].waitForExistence(timeout: 5),
+            "Deleting last real swim with Demo Mode OFF must cleanly show empty state"
+        )
     }
 
     // MARK: - Flow 6.1, 6.2: Settings Unit Switch (Metric <-> Imperial) + Goal Steppers

@@ -30,6 +30,7 @@ struct SwimSessionMetrics {
     let activeDurationSeconds: Double
     let restDurationSeconds: Double
     let totalElapsedSeconds: Double
+    let poolLengthMeters: Double
     let averageSwolf: Double?
     let bestLapSwolf: Int?
     let averageDPSMeters: Double?
@@ -42,6 +43,14 @@ struct SwimSessionMetrics {
         let u = unit.convertMeters(totalDistanceMeters)
         guard u > 1, activeDurationSeconds > 1 else { return nil }
         return activeDurationSeconds / (u / 100.0)
+    }
+    var swolfGradeLocalized: String? {
+        guard let s = averageSwolf else { return nil }
+        let norm25 = poolLengthMeters >= 45 ? s * 0.52 : s
+        if norm25 < 32 { return NSLocalizedString("swolf.grade_elite", comment: "") }
+        if norm25 < 40 { return NSLocalizedString("swolf.grade_smooth", comment: "") }
+        if norm25 < 48 { return NSLocalizedString("swolf.grade_steady", comment: "") }
+        return NSLocalizedString("swolf.grade_building", comment: "")
     }
 }
 
@@ -63,6 +72,7 @@ struct SwimPersonalRecords {
     let bestSwolfOverall: Int?
     let bestSwolfStroke: SwimStrokeStyle?
     let bestSwolfSessionID: String?
+    let bestSwolfPoolLengthMeters: Double?
     let bestSwolfByStroke: [SwimStrokeStyle: Int]
 
     let longestSwimMeters: Double?
@@ -86,6 +96,7 @@ struct SwimPersonalRecords {
         bestSwolfOverall: nil,
         bestSwolfStroke: nil,
         bestSwolfSessionID: nil,
+        bestSwolfPoolLengthMeters: nil,
         bestSwolfByStroke: [:],
         longestSwimMeters: nil,
         longestSwimSessionID: nil,
@@ -151,6 +162,13 @@ enum SwimAnalyticsEngine {
         let totalStrokeTime = strokeLaps.reduce(0.0) { $0 + $1.durationSeconds }
         let avgSPM = totalStrokeTime > 10 ? (Double(totalStrokes) / (totalStrokeTime / 60.0)) : nil
 
+        let firstLapOrder: [SwimStrokeStyle: Int] = {
+            var map: [SwimStrokeStyle: Int] = [:]
+            for (idx, lap) in activeLaps.enumerated() where map[lap.strokeStyle] == nil {
+                map[lap.strokeStyle] = idx
+            }
+            return map
+        }()
         let grouped = Dictionary(grouping: activeLaps, by: \.strokeStyle)
         let breakdown: [StrokeBreakdownItem] = grouped.map { style, list in
             let d = list.reduce(0) { $0 + $1.distanceMeters }
@@ -166,7 +184,17 @@ enum SwimAnalyticsEngine {
                 averageDPSMeters: dVals.isEmpty ? nil : dVals.reduce(0, +) / Double(dVals.count)
             )
         }
-        .sorted { $0.distanceMeters > $1.distanceMeters }
+        .sorted { lhs, rhs in
+            if abs(lhs.distanceMeters - rhs.distanceMeters) > 0.01 {
+                return lhs.distanceMeters > rhs.distanceMeters
+            }
+            let lhsOrder = firstLapOrder[lhs.style] ?? Int.max
+            let rhsOrder = firstLapOrder[rhs.style] ?? Int.max
+            if lhsOrder != rhsOrder {
+                return lhsOrder < rhsOrder
+            }
+            return lhs.style.rawValue < rhs.style.rawValue
+        }
 
         let primaryStroke = breakdown.first?.style ?? .freestyle
 
@@ -185,6 +213,7 @@ enum SwimAnalyticsEngine {
             activeDurationSeconds: activeDur,
             restDurationSeconds: restDur,
             totalElapsedSeconds: totalElapsed,
+            poolLengthMeters: session.poolLengthMeters > 0 ? session.poolLengthMeters : 25.0,
             averageSwolf: avgSwolf,
             bestLapSwolf: bestSwolf,
             averageDPSMeters: avgDPS,
@@ -205,36 +234,42 @@ enum SwimAnalyticsEngine {
     ) -> [CoachInsight] {
         var list: [CoachInsight] = []
 
-        // 1. Pacing split analysis (first half vs second half)
+        // 1. Pacing split analysis (first half vs second half — ONLY when both halves use the same dominant stroke!)
         if activeLaps.count >= 6 {
             let half = activeLaps.count / 2
-            let first = activeLaps.prefix(half)
-            let second = activeLaps.suffix(activeLaps.count - half)
-            let firstPace = first.reduce(0) { $0 + $1.durationSeconds } / max(1, first.reduce(0) { $0 + $1.distanceMeters })
-            let secondPace = second.reduce(0) { $0 + $1.durationSeconds } / max(1, second.reduce(0) { $0 + $1.distanceMeters })
-            let deltaPct = ((secondPace - firstPace) / max(0.01, firstPace)) * 100.0
+            let first = Array(activeLaps.prefix(half))
+            let second = Array(activeLaps.suffix(activeLaps.count - half))
+            let firstStrokes = Set(first.map(\.strokeStyle))
+            let secondStrokes = Set(second.map(\.strokeStyle))
+            let sameStrokeComparison = firstStrokes.count == 1 && firstStrokes == secondStrokes
 
-            if deltaPct <= -1.0 {
-                list.append(CoachInsight(
-                    icon: "bolt.fill",
-                    accentHex: "#10B981",
-                    title: NSLocalizedString("insight.negative_split_title", comment: ""),
-                    detail: String(format: NSLocalizedString("insight.negative_split_body", comment: ""), abs(deltaPct))
-                ))
-            } else if deltaPct <= 3.5 {
-                list.append(CoachInsight(
-                    icon: "metronome.fill",
-                    accentHex: "#06B6D4",
-                    title: NSLocalizedString("insight.even_pace_title", comment: ""),
-                    detail: String(format: NSLocalizedString("insight.even_pace_body", comment: ""), abs(deltaPct))
-                ))
-            } else {
-                list.append(CoachInsight(
-                    icon: "waveform.path.ecg",
-                    accentHex: "#F59E0B",
-                    title: NSLocalizedString("insight.fade_title", comment: ""),
-                    detail: String(format: NSLocalizedString("insight.fade_body", comment: ""), deltaPct)
-                ))
+            if sameStrokeComparison {
+                let firstPace = first.reduce(0) { $0 + $1.durationSeconds } / max(1, first.reduce(0) { $0 + $1.distanceMeters })
+                let secondPace = second.reduce(0) { $0 + $1.durationSeconds } / max(1, second.reduce(0) { $0 + $1.distanceMeters })
+                let deltaPct = ((secondPace - firstPace) / max(0.01, firstPace)) * 100.0
+
+                if deltaPct <= -1.0 {
+                    list.append(CoachInsight(
+                        icon: "bolt.fill",
+                        accentHex: "#10B981",
+                        title: NSLocalizedString("insight.negative_split_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.negative_split_body", comment: ""), abs(deltaPct))
+                    ))
+                } else if deltaPct <= 3.5 {
+                    list.append(CoachInsight(
+                        icon: "metronome.fill",
+                        accentHex: "#06B6D4",
+                        title: NSLocalizedString("insight.even_pace_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.even_pace_body", comment: ""), abs(deltaPct))
+                    ))
+                } else {
+                    list.append(CoachInsight(
+                        icon: "waveform.path.ecg",
+                        accentHex: "#F59E0B",
+                        title: NSLocalizedString("insight.fade_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.fade_body", comment: ""), deltaPct)
+                    ))
+                }
             }
         }
 
@@ -365,6 +400,7 @@ enum SwimAnalyticsEngine {
         var bestSwolf: Int?
         var bestSwolfStroke: SwimStrokeStyle?
         var bestSwolfID: String?
+        var bestSwolfPoolLen: Double?
         var bestByStroke: [SwimStrokeStyle: Int] = [:]
 
         var longestDist: Double?
@@ -423,6 +459,7 @@ enum SwimAnalyticsEngine {
                         bestSwolf = sw
                         bestSwolfStroke = lap.strokeStyle
                         bestSwolfID = s.id
+                        bestSwolfPoolLen = s.poolLengthMeters > 0 ? s.poolLengthMeters : 25.0
                     }
                     if let cur = bestByStroke[lap.strokeStyle] {
                         if sw < cur { bestByStroke[lap.strokeStyle] = sw }
@@ -467,6 +504,7 @@ enum SwimAnalyticsEngine {
             bestSwolfOverall: bestSwolf,
             bestSwolfStroke: bestSwolfStroke,
             bestSwolfSessionID: bestSwolfID,
+            bestSwolfPoolLengthMeters: bestSwolfPoolLen,
             bestSwolfByStroke: bestByStroke,
             longestSwimMeters: longestDist,
             longestSwimSessionID: longestID,
@@ -528,5 +566,15 @@ enum SwimFormatters {
             return String(format: "%d:%04.1f", m, s)
         }
         return String(format: "%.1fs", seconds)
+    }
+
+    /// Compact localized date (omits current year to avoid navigation title & row truncation like "2026年1...").
+    static func formatCompactDate(_ date: Date, now: Date = Date()) -> String {
+        let cal = Calendar.current
+        let sameYear = cal.component(.year, from: date) == cal.component(.year, from: now)
+        if sameYear {
+            return date.formatted(.dateTime.month(.abbreviated).day())
+        }
+        return date.formatted(.dateTime.year(.twoDigits).month(.abbreviated).day())
     }
 }

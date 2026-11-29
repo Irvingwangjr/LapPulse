@@ -79,6 +79,9 @@ struct PoolHubView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 104)
             }
+            .refreshable {
+                await swimRepo.requestHealthKitAndSync()
+            }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
             .toolbar(.hidden, for: .navigationBar)
@@ -90,7 +93,7 @@ struct PoolHubView: View {
             .sheet(isPresented: $showingSwolfExplainer) {
                 SwolfExplainerSheet(
                     highlightSwolf: records.bestSwolfOverall.map { Double($0) },
-                    poolLengthMeters: records.lapRecordsPoolLengthMeters ?? profileStore.poolLengthMeters
+                    poolLengthMeters: records.lapRecordsPoolLengthMeters ?? records.bestSwolfPoolLengthMeters ?? profileStore.poolLengthMeters
                 )
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
@@ -392,9 +395,9 @@ struct PoolHubView: View {
                     .font(.caption.weight(.medium).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.58))
                     Spacer()
-                    Text(unit.formatDistance(monthlyGoalMeters))
+                    Text(String(format: NSLocalizedString("hub.monthly_goal_tag", comment: ""), unit.formatDistance(monthlyGoalMeters)))
                         .font(.caption.weight(.medium).monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.38))
+                        .foregroundStyle(.white.opacity(0.44))
                 }
 
                 GeometryReader { geo in
@@ -439,7 +442,7 @@ struct PoolHubView: View {
                             .background(PoolPalette.goldPR.opacity(0.14), in: Capsule())
                     }
                     Spacer()
-                    Text(session.startDate.formatted(date: .abbreviated, time: .omitted))
+                    Text(SwimFormatters.formatCompactDate(session.startDate))
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.44))
                     Image(systemName: "chevron.right")
@@ -516,12 +519,47 @@ struct PoolHubView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: - Recent Volume Bar Trend (Focal-Hierarchy Monochrome + Accent)
+    // MARK: - Recent Volume Bar Trend (Per-Session Non-Stacking Bars + Accent)
 
-    private var monthlyBarTrendCard: some View {
+    private struct TrendBarPoint: Identifiable {
+        let id: String
+        let xKey: String
+        let label: String
+        let distance: Double
+        let isHighlight: Bool
+    }
+
+    private var recentTrendPoints: [TrendBarPoint] {
         let cal = Calendar.current
         let recent = Array(sessions.prefix(8).reversed())
         let latestID = recent.last?.id
+
+        var totalPerDay: [String: Int] = [:]
+        for s in recent {
+            let key = "\(cal.component(.month, from: s.startDate))/\(cal.component(.day, from: s.startDate))"
+            totalPerDay[key, default: 0] += 1
+        }
+
+        var seenPerDay: [String: Int] = [:]
+        return recent.enumerated().map { idx, s in
+            let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s)
+            let dayStr = "\(cal.component(.month, from: s.startDate))/\(cal.component(.day, from: s.startDate))"
+            seenPerDay[dayStr, default: 0] += 1
+            let seq = seenPerDay[dayStr] ?? 1
+            let label = (totalPerDay[dayStr] ?? 1) > 1 ? "\(dayStr)·\(seq)" : dayStr
+            return TrendBarPoint(
+                id: s.id,
+                xKey: "\(idx)",
+                label: label,
+                distance: unit.convertMeters(m.totalDistanceMeters),
+                isHighlight: s.id == latestID
+            )
+        }
+    }
+
+    private var monthlyBarTrendCard: some View {
+        let points = recentTrendPoints
+        let labelByKey = Dictionary(uniqueKeysWithValues: points.map { ($0.xKey, $0.label) })
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
@@ -540,16 +578,13 @@ struct PoolHubView: View {
                 .buttonStyle(.plain)
             }
 
-            Chart(recent) { s in
-                let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s)
-                let label = "\(cal.component(.month, from: s.startDate))/\(cal.component(.day, from: s.startDate))"
-                let isHighlight = s.id == latestID
+            Chart(points) { pt in
                 BarMark(
-                    x: .value("Date", label),
-                    y: .value("Distance", unit.convertMeters(m.totalDistanceMeters)),
-                    width: recent.count <= 2 ? .fixed(28) : .ratio(0.52)
+                    x: .value("Session", pt.xKey),
+                    y: .value("Distance", pt.distance),
+                    width: points.count <= 4 ? .fixed(28) : .ratio(0.52)
                 )
-                .foregroundStyle(isHighlight ? PoolPalette.aquaGlow : Color.white.opacity(0.24))
+                .foregroundStyle(pt.isHighlight ? PoolPalette.aquaGlow : Color.white.opacity(0.24))
                 .cornerRadius(4)
             }
             .chartYAxis {
@@ -561,9 +596,11 @@ struct PoolHubView: View {
                 }
             }
             .chartXAxis {
-                AxisMarks {
-                    AxisValueLabel()
-                        .foregroundStyle(Color.white.opacity(0.46))
+                AxisMarks(values: points.map(\.xKey)) { value in
+                    if let key = value.as(String.self), let lbl = labelByKey[key] {
+                        AxisValueLabel(lbl)
+                            .foregroundStyle(Color.white.opacity(0.46))
+                    }
                 }
             }
             .frame(height: 150)

@@ -333,3 +333,15 @@
 "sample.note_1" = "后程加速水感极佳，最后 500 米抱水与滑行非常舒展。";
 "sample.note_2" = "多泳姿技术分解练习，可点右上角体验单趟泳姿修正。";
 "sample.note_3" = "50 米标准长池耐力巡航，心率稳定在有氧节奏区。";
+
+/* HealthKit Auto-Sync & 50m SWOLF Precision */
+"health.sync_new" = "已同步 Apple 健康 · 新增 %d 场游泳";
+"health.sync_up_to_date" = "已是最新 · 共 %d 场 Apple 健康记录";
+"health.sync_empty" = "暂未在 Apple 健康中发现游泳记录；刚游完请稍等手表同步，或前往「系统设置 → 健康 → 数据访问」确认已授权。";
+"settings.health_last_sync" = "上次同步：%@";
+"settings.health_sync_hint" = "戴 Apple Watch、佳明或高驰游完后，打开 LapPulse 即自动同步；也可在首页或记录页下拉刷新。";
+"hub.monthly_goal_tag" = "月目标 %@";
+"swolf.scale_fast_50" = "高手滑行 (<58)";
+"swolf.scale_starter_50" = "新手入门 (100+)";
+"swolf.example_title_50" = "3 秒看懂举例（50 米池游 1 趟）";
+"swolf.tiers_title_50" = "50 米标准池效率段位";

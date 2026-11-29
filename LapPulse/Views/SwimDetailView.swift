@@ -52,7 +52,7 @@ struct SwimDetailView: View {
                 .padding(.bottom, 108)
             }
         }
-        .navigationTitle(session.startDate.formatted(date: .abbreviated, time: .omitted))
+        .navigationTitle(SwimFormatters.formatCompactDate(session.startDate))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if showsCloseButton {

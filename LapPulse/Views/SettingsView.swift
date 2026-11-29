@@ -223,10 +223,20 @@ struct SettingsView: View {
                 PoolHaptics.impact(.medium)
                 Task { await swimRepo.requestHealthKitAndSync() }
             } label: {
-                HStack {
-                    Label(NSLocalizedString("hub.connect_health", comment: ""), systemImage: "heart.text.square.fill")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white)
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Label(NSLocalizedString("hub.connect_health", comment: ""), systemImage: "heart.text.square.fill")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.white)
+                        if let lastSync = swimRepo.lastSyncedAt {
+                            Text(String(
+                                format: NSLocalizedString("settings.health_last_sync", comment: ""),
+                                lastSync.formatted(.relative(presentation: .named))
+                            ))
+                            .font(.caption2)
+                            .foregroundStyle(.white.opacity(0.46))
+                        }
+                    }
                     Spacer()
                     if swimRepo.isLoading {
                         ProgressView().tint(.white)
@@ -238,6 +248,12 @@ struct SettingsView: View {
                 }
             }
             .buttonStyle(BouncyButtonStyle(scale: 0.98))
+            .accessibilityIdentifier("settingsSyncHealthButton")
+
+            Text(NSLocalizedString("settings.health_sync_hint", comment: ""))
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.44))
+                .fixedSize(horizontal: false, vertical: true)
 
             Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
 
@@ -255,6 +271,7 @@ struct SettingsView: View {
                     .foregroundStyle(.white)
             }
             .tint(PoolPalette.aquaGlow)
+            .accessibilityIdentifier("settingsDemoModeToggle")
         }
         .poolCard()
     }
