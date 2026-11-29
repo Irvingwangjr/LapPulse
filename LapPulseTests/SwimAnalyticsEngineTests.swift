@@ -200,7 +200,7 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         }
 
         let records = SwimAnalyticsEngine.computeRecords(sessions: sessions, unit: .metric)
-        XCTAssertNotNil(records.fastest100PaceSeconds)
+        XCTAssertNotNil(records.bestAveragePacePer100Seconds)
         XCTAssertNotNil(records.bestSwolfOverall)
         XCTAssertNotNil(records.longestSwimMeters)
         XCTAssertFalse(records.prSessionIDs.isEmpty)

@@ -227,7 +227,7 @@ struct SwimDetailView: View {
                         Text(metrics.averageSwolf.map { String(format: "%.0f ↓", $0) } ?? "—")
                             .font(.caption.bold().monospacedDigit())
                             .foregroundStyle(PoolPalette.mintLane)
-                        if let grade = metrics.swolfGradeLocalized {
+                        if let grade = metrics.averageSwolf.map({ SwolfSummary.evaluate(swolf: $0, poolLengthMeters: session.poolLengthMeters).gradeLabel }) {
                             Text("· \(grade)")
                                 .font(.caption2)
                                 .foregroundStyle(.white.opacity(0.68))

@@ -274,44 +274,48 @@ final class SwimRepository {
         hrSamples: [HKQuantitySample],
         bpmUnit: HKUnit
     ) -> [SwimLap] {
-        let events = (workout.workoutEvents ?? []).sorted { $0.dateInterval.start < $1.dateInterval.start }
-        let lapEvents = events.filter { $0.type == .lap || $0.type == .segment }
+        let eventInputs: [SwimWorkoutEventInput] = (workout.workoutEvents ?? []).map { ev in
+            let kind: SwimWorkoutEventInput.Kind
+            switch ev.type {
+            case .lap: kind = .lap
+            case .segment: kind = .segment
+            default: kind = .other
+            }
+            return SwimWorkoutEventInput(
+                kind: kind,
+                start: ev.dateInterval.start,
+                end: ev.dateInterval.end,
+                strokeStyleRaw: ev.metadata?[HKMetadataKeySwimmingStrokeStyle] as? Int
+            )
+        }
+        let strokeInputs = strokeSamples.map {
+            SwimQuantitySampleInput(
+                start: $0.startDate,
+                end: $0.endDate,
+                value: $0.quantity.doubleValue(for: .count()),
+                strokeStyleRaw: $0.metadata?[HKMetadataKeySwimmingStrokeStyle] as? Int
+            )
+        }
+        let distInputs = distSamples.map {
+            SwimQuantitySampleInput(start: $0.startDate, end: $0.endDate, value: $0.quantity.doubleValue(for: .meter()))
+        }
+        let hrInputs = hrSamples.map {
+            SwimQuantitySampleInput(start: $0.startDate, end: $0.endDate, value: $0.quantity.doubleValue(for: bpmUnit))
+        }
+
+        let eventLaps = SwimLapParser.buildLaps(
+            events: eventInputs,
+            strokeSamples: strokeInputs,
+            distanceSamples: distInputs,
+            heartRateSamples: hrInputs,
+            lapLengthMeters: lapLengthMeters,
+            mapStrokeStyle: Self.mapStrokeStyle
+        )
+        if !eventLaps.isEmpty {
+            return eventLaps
+        }
 
         var laps: [SwimLap] = []
-        if !lapEvents.isEmpty {
-            for (idx, ev) in lapEvents.enumerated() {
-                let start = ev.dateInterval.start
-                let end = ev.dateInterval.end
-                let dur = max(1, end.timeIntervalSince(start))
-
-                let matchingStrokes = strokeSamples.filter { $0.startDate >= start.addingTimeInterval(-1) && $0.endDate <= end.addingTimeInterval(1) }
-                let strokesSum = Int(matchingStrokes.reduce(0.0) { $0 + $1.quantity.doubleValue(for: .count()) }.rounded())
-
-                let matchingDist = distSamples.filter { $0.startDate >= start.addingTimeInterval(-1) && $0.endDate <= end.addingTimeInterval(1) }
-                let distSum = matchingDist.reduce(0.0) { $0 + $1.quantity.doubleValue(for: .meter()) }
-                let resolvedDist = distSum > 0 ? distSum : (lapLengthMeters > 0 ? lapLengthMeters : 0)
-
-                let strokeRaw = (ev.metadata?[HKMetadataKeySwimmingStrokeStyle] as? Int)
-                    ?? (matchingStrokes.first?.metadata?[HKMetadataKeySwimmingStrokeStyle] as? Int)
-                let style = mapStrokeStyle(strokeRaw)
-
-                let lapHRs = hrSamples.filter { $0.startDate >= start && $0.startDate <= end }
-                    .map { $0.quantity.doubleValue(for: bpmUnit) }
-                let lapAvgHR = lapHRs.isEmpty ? nil : lapHRs.reduce(0, +) / Double(lapHRs.count)
-
-                let isRest = resolvedDist < 1 && strokesSum == 0
-                laps.append(SwimLap(
-                    index: idx + 1,
-                    distanceMeters: isRest ? 0 : resolvedDist,
-                    durationSeconds: dur,
-                    strokeCount: strokesSum > 0 ? strokesSum : nil,
-                    strokeStyle: style,
-                    averageHeartRate: lapAvgHR,
-                    isRest: isRest
-                ))
-            }
-            return laps
-        }
 
         // Fallback: synthesize laps from distance samples (common for Garmin/COROS HealthKit sync)
         if !distSamples.isEmpty {
@@ -326,7 +330,7 @@ final class SwimRepository {
                     distanceMeters: dist,
                     durationSeconds: dur,
                     strokeCount: strokesSum > 0 ? strokesSum : nil,
-                    strokeStyle: mapStrokeStyle(strokeRaw),
+                    strokeStyle: Self.mapStrokeStyle(strokeRaw),
                     averageHeartRate: nil,
                     isRest: dist < 1
                 ))
@@ -349,7 +353,7 @@ final class SwimRepository {
         return []
     }
 
-    private func mapStrokeStyle(_ raw: Int?) -> SwimStrokeStyle {
+    nonisolated static func mapStrokeStyle(_ raw: Int?) -> SwimStrokeStyle {
         guard let raw, let hk = HKSwimmingStrokeStyle(rawValue: raw) else {
             return .freestyle
         }

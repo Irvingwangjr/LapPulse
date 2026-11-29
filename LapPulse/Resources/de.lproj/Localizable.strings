@@ -134,7 +134,8 @@
 
 /* PRs, Trends & CSS */
 "pr.wall_title" = "Persönliche Bestzeiten (PRs)";
-"pr.fastest_100" = "Schnellste Pace";
+"pr.best_avg_pace" = "Beste Ø-Pace";
+"pr.pool_scope" = "Bahn-Bestzeiten aus deinem Stammbecken (%@)";
 "pr.best_swolf" = "Bester SWOLF";
 "pr.longest_swim" = "Längste Einheit";
 "pr.fastest_lap" = "Schnellste Bahn";

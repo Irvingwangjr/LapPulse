@@ -49,10 +49,13 @@ jobs:
             exit 1
           fi
           # Ensure zero geek/defensive/competitor-bashing terms leak back into user copy
-          if grep -rnE '闪退|崩溃|零账号|无服务器|\$180' "${APP_NAME}/Resources"/*.lproj/*.strings; then
-            echo "ERROR: Banned copy detected in Localizable.strings!" >&2
+          if grep -nE '闪退|崩溃|零账号|无服务器|\$180|buggy|[Cc]rash|Abstürze|se cierren' \
+              "${APP_NAME}/Resources"/*.lproj/*.strings fastlane/metadata.json app.yaml; then
+            echo "ERROR: Banned copy detected in Localizable.strings / metadata.json / app.yaml!" >&2
             exit 1
           fi
+          # Key parity, format-specifier parity, App Store length limits, trademark keywords
+          python3 scripts/preflight_audit.py --project "${APP_NAME}"
 
       - name: Run XCTest Unit Suite & 14-Screen Simulator Visual QA
         run: |
