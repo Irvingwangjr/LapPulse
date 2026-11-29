@@ -4,7 +4,7 @@
 > 1. **Before implementing any new feature, screen, or bugfix**, add its leaf nodes to this tree first.
 > 2. **Before committing or shipping to TestFlight**, every leaf node MUST be backed by automated tests (`LapPulseTests`, `LapPulseUITests`, `sim_visual_qa.sh`, or `preflight_audit.py`) and marked `✅` (zero open gaps or unchecked items).
 
-## Feature × State Coverage Tree (24 / 24 = 100% Automated ✅)
+## Feature × State Coverage Tree (26 / 26 = 100% Automated ✅)
 
 ```text
 LapPulse Test Coverage Tree (100% Automated)
@@ -37,7 +37,9 @@ LapPulse Test Coverage Tree (100% Automated)
 ├── 5. PR 荣誉墙 / 趋势 / CSS (Records & CSS)
 │   ├── 5.1 纯游配速剔除休息 / SWOLF / DPS / PR 归属计算 ............. ✅ XCTest (Unit)
 │   ├── 5.2 CSS 400/200 阈值与区间排序 + 非法输入防崩 ................ ✅ XCTest (Unit)
-│   └── 5.3 非 Pro 点击趋势曲线解锁 CTA -> 弹出 Paywall ............. ✅ XCUITest + 📸
+│   ├── 5.3 非 Pro 点击趋势曲线解锁 CTA -> 弹出 Paywall ............. ✅ XCUITest + 📸
+│   ├── 5.4 HealthKit 仅用 .lap 事件建趟（.segment 兜底）不重复计距 . ✅ XCTest (Unit)
+│   └── 5.5 单趟 PR 按最常用池长统计 + 最佳平均配速 + 公开水域 ...... ✅ XCTest (Unit)
 │
 ├── 6. 设置 / 付费墙 / 分享海报 / CSV (Settings, IAP, Share & Export)
 │   ├── 6.1 公制 <-> 英制实时切换无截断 ............................. ✅ XCUITest + 📸
@@ -51,7 +53,7 @@ LapPulse Test Coverage Tree (100% Automated)
     └── 7.3 中文(zh-Hans) + 德文(de) + 英文(en) 多语言长文案防爆版截屏 ✅ sim_visual_qa CI
 ```
 
-## Traceability Checklist (24 / 24 Automated)
+## Traceability Checklist (26 / 26 Automated)
 
 - [x] `1.1` 6-step swimmer onboarding -> Pool Hub (`LapPulseFlowUITests.testOnboardingCompleteFlowReachesPoolHub`, `qa_splash/onb_1/onb_4/onb_5.png`)
 - [x] `1.2` Mid-onboarding Skip -> Pool Hub (`LapPulseFlowUITests.testOnboardingSkipDirectToHubFlow`)
@@ -74,6 +76,8 @@ LapPulse Test Coverage Tree (100% Automated)
 - [x] `5.1` Active pace excluding rest, SWOLF/DPS, PR attribution & formatter edge safety (`SwimAnalyticsEngineTests.testActivePaceExcludesRestTime`, `testSwolfAndDPSCalculation`, `testSampleSwimDataAndFormatterSafety`)
 - [x] `5.2` CSS 400/200 threshold pace zone ordering & invalid input guards (`SwimAnalyticsEngineTests.testCSSCalculationAndEdgeGuards`)
 - [x] `5.3` Non-Pro SWOLF trend lock button opens Paywall (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`, `qa_records.png`)
+- [x] `5.4` HealthKit lap reconstruction uses `.lap` only, `.segment` fallback, no double-counted distance (`SwimLapParserAndRecordsTests.testLapsAndSegmentsMixedDoesNotDoubleCountDistance`, `testLapsOnly`, `testSegmentsOnlyFallback`, `testNoLapOrSegmentEventsReturnsEmptyForCallerFallback`)
+- [x] `5.5` Lap PRs scoped to most common pool length (tie-break, yards bucket, open-water-only) & best average pace (`SwimLapParserAndRecordsTests.testLapRecordsUseMostCommonPoolLength`, `testDominantPoolTieBreaksToMostRecentAndKeepsYardsSeparate`, `testOpenWaterOnlyHasNoLapRecordsButKeepsAveragePace`)
 - [x] `6.1` Settings Metric <-> Imperial live switch (`LapPulseFlowUITests.testSettingsUnitSwitchAndGoalSteppersFlow`, `qa_settings.png`)
 - [x] `6.2` Weekly & Monthly goal `+ / -` steppers mutate and revert cleanly (`LapPulseFlowUITests.testSettingsUnitSwitchAndGoalSteppersFlow`)
 - [x] `6.3` 4:5 OLED Share Card open/close & CSV export header/row integrity (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `SwimAnalyticsEngineTests.testCSVExporterProducesValidHeaderAndRows`, `qa_sharecard.png`)
