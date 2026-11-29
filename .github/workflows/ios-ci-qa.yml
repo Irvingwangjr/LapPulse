@@ -9,7 +9,8 @@ on:
 
 jobs:
   test-and-visual-qa:
-    runs-on: xcode-27
+    runs-on: macos-15
+    timeout-minutes: 25
     env:
       APP_NAME: "LapPulse"
       DERIVED_DATA: "/tmp/lappulse_ci_dd"
