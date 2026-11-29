@@ -41,7 +41,11 @@ for rt, devs in data.get("devices", {}).items():
   xcrun simctl list devices available -j | python3 -c '
 import json, sys
 data = json.load(sys.stdin)
-preferred = ["iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro Max", "iPhone 15 Pro"]
+preferred = [
+    "iPhone 18 Pro Max", "iPhone 17 Pro Max", "iPhone 16 Pro Max",
+    "iPhone 18 Pro", "iPhone 17 Pro", "iPhone 16 Pro",
+    "iPhone 18", "iPhone 17", "iPhone 16", "iPhone 15 Pro Max", "iPhone 15 Pro"
+]
 candidates = []
 for rt, devs in sorted(data.get("devices", {}).items(), reverse=True):
     if "iOS" not in rt: continue
@@ -52,7 +56,10 @@ for name in preferred:
     for cn, udid in candidates:
         if cn == name:
             print(udid); sys.exit(0)
-if candidates:
+non_fold = [(cn, udid) for cn, udid in candidates if "Fold" not in cn]
+if non_fold:
+    print(non_fold[0][1])
+elif candidates:
     print(candidates[0][1])
 '
 }
@@ -119,7 +126,9 @@ capture_screen() {
   xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" -AppleLanguages "(${QA_LANG})" "$@" >/dev/null
   sleep "$wait_sec"
   local out="${OUT_DIR}/qa_${name}.png"
-  xcrun simctl io "$SIM_UDID" screenshot "$out" >/dev/null
+  if ! xcrun simctl io "$SIM_UDID" screenshot "$out" >/dev/null 2>&1; then
+    xcrun simctl io "$SIM_UDID" screenshot --display=1 "$out" >/dev/null
+  fi
   local bytes
   bytes="$(stat -f%z "$out" 2>/dev/null || wc -c < "$out")"
   if [[ "$bytes" -lt 20000 ]]; then
