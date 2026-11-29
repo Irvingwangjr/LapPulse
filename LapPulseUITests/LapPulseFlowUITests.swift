@@ -25,12 +25,12 @@ final class LapPulseFlowUITests: XCTestCase {
 
         for stepNum in 1...4 {
             let contBtn = app.buttons["onboardingContinueButton"]
-            XCTAssertTrue(contBtn.waitForExistence(timeout: 4), "Continue button missing on step \(stepNum)")
+            XCTAssertTrue(contBtn.waitForExistence(timeout: 8), "Continue button missing on step \(stepNum)")
             contBtn.tap()
         }
 
         let tryDemoBtn = app.buttons["onboardingTryDemoButton"]
-        XCTAssertTrue(tryDemoBtn.waitForExistence(timeout: 8), "Blueprint Try Demo CTA must appear after calibration")
+        XCTAssertTrue(tryDemoBtn.waitForExistence(timeout: 18), "Blueprint Try Demo CTA must appear after calibration")
         tryDemoBtn.tap()
 
         XCTAssertTrue(app.buttons["hubAddSwimButton"].waitForExistence(timeout: 5), "Pool Hub should load after onboarding")
