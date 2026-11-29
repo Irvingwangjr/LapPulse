@@ -95,11 +95,11 @@ struct SwolfVisualGauge: View {
             .frame(height: 12)
 
             HStack {
-                Text(NSLocalizedString("swolf.scale_fast", comment: ""))
+                Text(NSLocalizedString(poolLengthMeters >= 45 ? "swolf.scale_fast_50" : "swolf.scale_fast", comment: ""))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.52))
                 Spacer()
-                Text(NSLocalizedString("swolf.scale_starter", comment: ""))
+                Text(NSLocalizedString(poolLengthMeters >= 45 ? "swolf.scale_starter_50" : "swolf.scale_starter", comment: ""))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.40))
             }
@@ -137,9 +137,10 @@ struct SwolfExplainerSheet: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
+                        let isLongCourse = poolLengthMeters >= 45
                         // Flat Architectural Formula Strip (ZERO Nested Colored Boxes)
                         VStack(alignment: .leading, spacing: 14) {
-                            Text(NSLocalizedString("swolf.example_title", comment: ""))
+                            Text(NSLocalizedString(isLongCourse ? "swolf.example_title_50" : "swolf.example_title", comment: ""))
                                 .font(.system(size: 11, weight: .semibold))
                                 .tracking(1.0)
                                 .foregroundStyle(.white.opacity(0.46))
@@ -147,7 +148,7 @@ struct SwolfExplainerSheet: View {
 
                             HStack(spacing: 0) {
                                 formulaColumn(
-                                    value: "25s",
+                                    value: isLongCourse ? "52s" : "25s",
                                     label: NSLocalizedString("swolf.box_time", comment: ""),
                                     color: .white
                                 )
@@ -156,7 +157,7 @@ struct SwolfExplainerSheet: View {
                                     .foregroundStyle(.white.opacity(0.35))
                                     .frame(width: 24)
                                 formulaColumn(
-                                    value: "15",
+                                    value: isLongCourse ? "28" : "15",
                                     label: NSLocalizedString("swolf.box_strokes", comment: ""),
                                     color: PoolPalette.aquaGlow
                                 )
@@ -165,7 +166,7 @@ struct SwolfExplainerSheet: View {
                                     .foregroundStyle(.white.opacity(0.35))
                                     .frame(width: 24)
                                 formulaColumn(
-                                    value: "40",
+                                    value: isLongCourse ? "80" : "40",
                                     label: "SWOLF",
                                     color: PoolPalette.mintLane
                                 )
@@ -173,24 +174,24 @@ struct SwolfExplainerSheet: View {
                         }
                         .poolCard()
 
-                        // Live Visual Spectrum Gauge + 25m Tier Table
+                        // Live Visual Spectrum Gauge + Pool-Length-Aware Tier Table
                         VStack(alignment: .leading, spacing: 14) {
-                            Text(NSLocalizedString("swolf.tiers_title", comment: ""))
+                            Text(NSLocalizedString(isLongCourse ? "swolf.tiers_title_50" : "swolf.tiers_title", comment: ""))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.white)
 
                             SwolfVisualGauge(
-                                swolfValue: highlightSwolf ?? 40,
+                                swolfValue: highlightSwolf ?? (isLongCourse ? 80 : 40),
                                 poolLengthMeters: poolLengthMeters
                             )
 
                             Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
 
                             VStack(spacing: 9) {
-                                tierRow(range: "< 30", title: NSLocalizedString("swolf.grade_elite", comment: ""), color: PoolPalette.aquaGlow)
-                                tierRow(range: "30 – 37", title: NSLocalizedString("swolf.grade_smooth", comment: ""), color: PoolPalette.mintLane)
-                                tierRow(range: "38 – 45", title: NSLocalizedString("swolf.grade_steady", comment: ""), color: .white)
-                                tierRow(range: "50+", title: NSLocalizedString("swolf.grade_building", comment: ""), color: PoolPalette.goldPR)
+                                tierRow(range: isLongCourse ? "< 58" : "< 30", title: NSLocalizedString("swolf.grade_elite", comment: ""), color: PoolPalette.aquaGlow)
+                                tierRow(range: isLongCourse ? "58 – 72" : "30 – 37", title: NSLocalizedString("swolf.grade_smooth", comment: ""), color: PoolPalette.mintLane)
+                                tierRow(range: isLongCourse ? "73 – 88" : "38 – 45", title: NSLocalizedString("swolf.grade_steady", comment: ""), color: .white)
+                                tierRow(range: isLongCourse ? "95+" : "50+", title: NSLocalizedString("swolf.grade_building", comment: ""), color: PoolPalette.goldPR)
                             }
                         }
                         .poolCard()

@@ -25,30 +25,30 @@ struct PaywallView: View {
                 PoolBackdrop()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 22) {
-                        VStack(spacing: 12) {
+                    VStack(spacing: 18) {
+                        VStack(spacing: 10) {
                             ZStack {
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
                                     .fill(PoolPalette.abyssalCard)
-                                    .frame(width: 62, height: 62)
+                                    .frame(width: 54, height: 54)
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                                             .strokeBorder(PoolPalette.hairline, lineWidth: 0.6)
                                     )
                                 Image(systemName: "figure.pool.swim")
-                                    .font(.system(size: 26, weight: .semibold))
+                                    .font(.system(size: 24, weight: .semibold))
                                     .foregroundStyle(.white)
                             }
                             Text(NSLocalizedString("paywall.title", comment: ""))
-                                .font(.title.bold())
+                                .font(.title2.bold())
                                 .foregroundStyle(.white)
                             Text(NSLocalizedString("paywall.subtitle", comment: ""))
-                                .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.58))
+                                .font(.footnote)
+                                .foregroundStyle(.white.opacity(0.60))
                                 .multilineTextAlignment(.center)
                         }
 
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 11) {
                             proFeatureRow(icon: "infinity", title: NSLocalizedString("paywall.feat_history", comment: ""))
                             Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
                             proFeatureRow(icon: "chart.xyaxis.line", title: NSLocalizedString("paywall.feat_trends", comment: ""))
@@ -58,7 +58,7 @@ struct PaywallView: View {
                             proFeatureRow(icon: "sparkles", title: NSLocalizedString("paywall.feat_privacy", comment: ""))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .poolCard()
+                        .poolCard(cornerRadius: 16, padding: 15)
 
                         if storeManager.isLoadingProducts {
                             ProgressView().tint(.white).padding()
@@ -80,11 +80,12 @@ struct PaywallView: View {
                             .frame(maxWidth: .infinity)
                             .poolCard()
                         } else {
-                            VStack(spacing: 10) {
+                            VStack(spacing: 9) {
                                 if let yearly = storeManager.yearlyProduct {
                                     planRow(
                                         product: yearly,
                                         badge: NSLocalizedString("paywall.best_value", comment: ""),
+                                        badgeColor: PoolPalette.aquaGlow,
                                         subtitle: trialSubtitle(for: yearly) ?? NSLocalizedString("paywall.yearly_desc", comment: "")
                                     )
                                 }
@@ -92,6 +93,7 @@ struct PaywallView: View {
                                     planRow(
                                         product: lifetime,
                                         badge: NSLocalizedString("paywall.lifetime_badge", comment: ""),
+                                        badgeColor: PoolPalette.goldPR,
                                         subtitle: NSLocalizedString("paywall.lifetime_desc", comment: "")
                                     )
                                 }
@@ -99,6 +101,7 @@ struct PaywallView: View {
                                     planRow(
                                         product: monthly,
                                         badge: nil,
+                                        badgeColor: PoolPalette.goldPR,
                                         subtitle: NSLocalizedString("paywall.monthly_desc", comment: "")
                                     )
                                 }
@@ -111,50 +114,6 @@ struct PaywallView: View {
                                 .foregroundStyle(PoolPalette.coralAlert)
                                 .multilineTextAlignment(.center)
                         }
-
-                        Button {
-                            guard let product = selectedProduct else { return }
-                            PoolHaptics.impact(.medium)
-                            Task {
-                                if await storeManager.purchase(product) {
-                                    PoolHaptics.notify(.success)
-                                    dismiss()
-                                }
-                            }
-                        } label: {
-                            HStack {
-                                if storeManager.isPurchasing {
-                                    ProgressView().tint(PoolPalette.abyssalBase)
-                                } else {
-                                    Text(
-                                        isLifetimeSelected
-                                            ? NSLocalizedString("paywall.unlock_lifetime", comment: "")
-                                            : NSLocalizedString("paywall.continue", comment: "")
-                                    )
-                                    .font(.headline.bold())
-                                    .foregroundStyle(PoolPalette.abyssalBase)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        }
-                        .buttonStyle(BouncyButtonStyle(scale: 0.97))
-                        .disabled(selectedProduct == nil || storeManager.isPurchasing)
-                        .opacity(selectedProduct == nil ? 0.45 : 1.0)
-
-                        Button(NSLocalizedString("paywall.restore", comment: "")) {
-                            Task {
-                                if await storeManager.restorePurchases() {
-                                    dismiss()
-                                } else {
-                                    statusBanner = NSLocalizedString("paywall.restore_none", comment: "")
-                                }
-                            }
-                        }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.75))
-                        .accessibilityIdentifier("paywallRestoreButton")
 
                         VStack(spacing: 8) {
                             Text(
@@ -174,14 +133,76 @@ struct PaywallView: View {
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.66))
                         }
+                        .padding(.top, 2)
                     }
-                    .padding(20)
+                    .padding(.horizontal, 18)
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
                 }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 10) {
+                    Rectangle().fill(PoolPalette.hairline).frame(height: 0.5)
+
+                    Button {
+                        guard let product = selectedProduct else { return }
+                        PoolHaptics.impact(.medium)
+                        Task {
+                            if await storeManager.purchase(product) {
+                                PoolHaptics.notify(.success)
+                                dismiss()
+                            }
+                        }
+                    } label: {
+                        HStack {
+                            if storeManager.isPurchasing {
+                                ProgressView().tint(PoolPalette.abyssalBase)
+                            } else {
+                                Text(
+                                    isLifetimeSelected
+                                        ? NSLocalizedString("paywall.unlock_lifetime", comment: "")
+                                        : NSLocalizedString("paywall.continue", comment: "")
+                                )
+                                .font(.headline.bold())
+                                .foregroundStyle(PoolPalette.abyssalBase)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                    .disabled(selectedProduct == nil || storeManager.isPurchasing)
+                    .opacity(selectedProduct == nil ? 0.45 : 1.0)
+                    .accessibilityIdentifier("paywallPurchaseButton")
+
+                    Button(NSLocalizedString("paywall.restore", comment: "")) {
+                        Task {
+                            if await storeManager.restorePurchases() {
+                                dismiss()
+                            } else {
+                                statusBanner = NSLocalizedString("paywall.restore_none", comment: "")
+                            }
+                        }
+                    }
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.75))
+                    .accessibilityIdentifier("paywallRestoreButton")
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 10)
+                .padding(.bottom, 10)
+                .background(PoolPalette.abyssalBase.opacity(0.97))
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarBackground(PoolPalette.abyssalBase.opacity(0.95), for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(NSLocalizedString("action.cancel", comment: "")) { dismiss() }
-                        .foregroundStyle(.white.opacity(0.78))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.84))
                         .accessibilityIdentifier("paywallCancelButton")
                 }
             }
@@ -206,7 +227,7 @@ struct PaywallView: View {
         }
     }
 
-    private func planRow(product: Product, badge: String?, subtitle: String) -> some View {
+    private func planRow(product: Product, badge: String?, badgeColor: Color, subtitle: String) -> some View {
         let isSelected = selectedProductID == product.id
         return Button {
             PoolHaptics.selection()
@@ -222,24 +243,26 @@ struct PaywallView: View {
                             .foregroundStyle(.white)
                         if let badge {
                             Text(badge)
-                                .font(.system(size: 9.5, weight: .bold))
-                                .tracking(0.5)
-                                .foregroundStyle(PoolPalette.goldPR)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2)
-                                .background(PoolPalette.goldPR.opacity(0.14), in: Capsule())
+                                .font(.system(size: 10.5, weight: .bold))
+                                .tracking(0.3)
+                                .foregroundStyle(badgeColor)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 2.5)
+                                .background(badgeColor.opacity(0.20), in: Capsule())
+                                .overlay(Capsule().strokeBorder(badgeColor.opacity(0.38), lineWidth: 0.6))
                         }
                     }
                     Text(subtitle)
                         .font(.caption)
-                        .foregroundStyle(.white.opacity(0.52))
+                        .foregroundStyle(.white.opacity(0.58))
                 }
                 Spacer()
                 Text(product.displayPrice)
                     .font(.headline.bold().monospacedDigit())
                     .foregroundStyle(.white)
             }
-            .padding(16)
+            .padding(.horizontal, 15)
+            .padding(.vertical, 14)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(isSelected ? PoolPalette.abyssalElevated : PoolPalette.abyssalCard)

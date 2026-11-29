@@ -7,11 +7,21 @@ import SwiftData
 @Observable
 final class SwimRepository {
     private let healthStore = HKHealthStore()
+    private var observerQuery: HKObserverQuery?
+    private var lastAutoSyncAttempt: Date?
+    private var feedbackDismissTask: Task<Void, Never>?
+
+    private enum Keys {
+        static let lastSyncedAt = "healthkit.lastSyncedAt"
+    }
 
     private(set) var healthKitSessions: [SwimSession] = []
     private(set) var isLoading = false
     private(set) var isHealthKitAuthorized = false
+    private(set) var lastSyncedAt: Date?
     private(set) var statusMessage: String?
+    var syncFeedbackMessage: String?
+    var syncFeedbackIsPositive: Bool = true
 
     var useDemoData: Bool = false
 
@@ -20,15 +30,62 @@ final class SwimRepository {
     }
 
     init() {
+        let ts = UserDefaults.standard.double(forKey: Keys.lastSyncedAt)
+        if ts > 0 {
+            lastSyncedAt = Date(timeIntervalSince1970: ts)
+        }
         #if targetEnvironment(simulator)
         useDemoData = true
         #endif
     }
 
+    func dismissSyncFeedback() {
+        feedbackDismissTask?.cancel()
+        syncFeedbackMessage = nil
+    }
+
+    private func postSyncFeedback(_ message: String, positive: Bool) {
+        feedbackDismissTask?.cancel()
+        syncFeedbackIsPositive = positive
+        syncFeedbackMessage = message
+        feedbackDismissTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3.6))
+            guard !Task.isCancelled else { return }
+            syncFeedbackMessage = nil
+        }
+    }
+
+    /// Registers a live HealthKit observer so newly synced Apple Watch / Garmin swims appear automatically while the app is open.
+    func startObservingHealthKitWorkouts() {
+        guard HKHealthStore.isHealthDataAvailable(), observerQuery == nil else { return }
+        let predicate = HKQuery.predicateForWorkouts(with: .swimming)
+        let query = HKObserverQuery(sampleType: .workoutType(), predicate: predicate) { [weak self] _, completionHandler, error in
+            defer { completionHandler() }
+            guard error == nil else { return }
+            Task { @MainActor [weak self] in
+                await self?.fetchHealthKitSwims(userInitiated: false)
+            }
+        }
+        observerQuery = query
+        healthStore.execute(query)
+    }
+
+    /// Silent foreground auto-sync (throttled to 15s) — pulls new Apple Watch/Health swims without showing permission dialogs or toasts.
+    func autoSyncIfEligible() async {
+        guard HKHealthStore.isHealthDataAvailable(), !isLoading else { return }
+        if let last = lastAutoSyncAttempt, Date().timeIntervalSince(last) < 15 {
+            return
+        }
+        lastAutoSyncAttempt = Date()
+        await fetchHealthKitSwims(userInitiated: false)
+    }
+
     func requestHealthKitAndSync() async {
         guard HKHealthStore.isHealthDataAvailable() else {
-            statusMessage = NSLocalizedString("health.unavailable", comment: "")
+            let msg = NSLocalizedString("health.unavailable", comment: "")
+            statusMessage = msg
             useDemoData = true
+            postSyncFeedback(msg, positive: false)
             return
         }
 
@@ -52,17 +109,21 @@ final class SwimRepository {
             try await healthStore.requestAuthorization(toShare: [], read: readTypes)
             isHealthKitAuthorized = true
             statusMessage = nil
-            await fetchHealthKitSwims()
+            startObservingHealthKitWorkouts()
+            await fetchHealthKitSwims(userInitiated: true)
         } catch {
             statusMessage = error.localizedDescription
+            postSyncFeedback(error.localizedDescription, positive: false)
         }
     }
 
-    func fetchHealthKitSwims(limit: Int = 120) async {
+    func fetchHealthKitSwims(limit: Int = 120, userInitiated: Bool = false) async {
         guard HKHealthStore.isHealthDataAvailable() else { return }
-        isLoading = true
-        defer { isLoading = false }
+        let wasLoading = isLoading
+        if !wasLoading { isLoading = true }
+        defer { if !wasLoading { isLoading = false } }
 
+        let previousIDs = Set(healthKitSessions.map(\.id))
         let predicate = HKQuery.predicateForWorkouts(with: .swimming)
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
 
@@ -84,8 +145,35 @@ final class SwimRepository {
             parsed.append(session)
         }
         healthKitSessions = parsed
+        let now = Date()
+        lastSyncedAt = now
+        UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Keys.lastSyncedAt)
+
         if !parsed.isEmpty {
             useDemoData = false
+        }
+
+        if userInitiated {
+            let newCount = parsed.filter { !previousIDs.contains($0.id) }.count
+            if newCount > 0 {
+                PoolHaptics.notify(.success)
+                postSyncFeedback(
+                    String(format: NSLocalizedString("health.sync_new", comment: ""), newCount),
+                    positive: true
+                )
+            } else if !parsed.isEmpty {
+                PoolHaptics.impact(.light)
+                postSyncFeedback(
+                    String(format: NSLocalizedString("health.sync_up_to_date", comment: ""), parsed.count),
+                    positive: true
+                )
+            } else {
+                PoolHaptics.impact(.light)
+                postSyncFeedback(
+                    NSLocalizedString("health.sync_empty", comment: ""),
+                    positive: false
+                )
+            }
         }
     }
 
@@ -97,8 +185,8 @@ final class SwimRepository {
         let manualSessions = manualRecords.map { $0.toSwimSession() }
         var base: [SwimSession] = healthKitSessions + manualSessions
 
-        if base.isEmpty && useDemoData {
-            base = SampleSwimData.buildSessions()
+        if useDemoData {
+            base += SampleSwimData.buildSessions()
         }
 
         let resolved: [SwimSession] = base.map { raw in

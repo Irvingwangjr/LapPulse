@@ -333,3 +333,15 @@
 "sample.note_1" = "Negative split felt effortless — long glide on the last 500m.";
 "sample.note_2" = "Mixed stroke drill focus — tap the wrench icon to adjust any lap.";
 "sample.note_3" = "50m long-course aerobic endurance set.";
+
+/* HealthKit Auto-Sync & 50m SWOLF Precision */
+"health.sync_new" = "Synced Apple Health · +%d new";
+"health.sync_up_to_date" = "Up to date · %d Apple Health swims";
+"health.sync_empty" = "No swim workouts found in Apple Health yet. Wait a moment for Watch to sync, or check Settings → Health → Data Access.";
+"settings.health_last_sync" = "Last synced %@";
+"settings.health_sync_hint" = "Swims from Apple Watch, Garmin, or COROS auto-sync whenever you open LapPulse. Pull down on Dashboard or Swims anytime to refresh.";
+"hub.monthly_goal_tag" = "Goal %@";
+"swolf.scale_fast_50" = "Faster & Smoother (<58)";
+"swolf.scale_starter_50" = "Starter (100+)";
+"swolf.example_title_50" = "Quick Example (50m Pool)";
+"swolf.tiers_title_50" = "50m Olympic Pool Efficiency Tiers";

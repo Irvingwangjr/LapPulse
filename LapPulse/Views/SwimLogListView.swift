@@ -4,6 +4,7 @@ import SwiftUI
 struct SwimLogListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(StoreManager.self) private var storeManager
+    @Environment(SwimRepository.self) private var swimRepo
 
     let sessions: [SwimSession]
     let metricsByID: [String: SwimSessionMetrics]
@@ -116,6 +117,9 @@ struct SwimLogListView: View {
                 .padding(.horizontal, 18)
                 .padding(.top, 10)
                 .padding(.bottom, 104)
+            }
+            .refreshable {
+                await swimRepo.requestHealthKitAndSync()
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
@@ -254,6 +258,14 @@ struct SwimLogListView: View {
                                 .padding(.vertical, 2)
                                 .background(Color.white.opacity(0.07), in: Capsule())
                         }
+                        if session.source == .sample && !sessions.allSatisfy({ $0.source == .sample }) {
+                            Text(NSLocalizedString("source.sample", comment: ""))
+                                .font(.system(size: 9.5, weight: .semibold))
+                                .foregroundStyle(PoolPalette.aquaGlow.opacity(0.90))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(PoolPalette.aquaGlow.opacity(0.14), in: Capsule())
+                        }
                         if session.hasUserEdits {
                             Image(systemName: "wrench.and.screwdriver.fill")
                                 .font(.system(size: 10))
@@ -265,7 +277,7 @@ struct SwimLogListView: View {
                         Text(m.primaryStroke.localizedTitle)
                             .foregroundStyle(.white.opacity(0.68))
                         Text("·")
-                        Text(session.startDate.formatted(date: .abbreviated, time: .shortened))
+                        Text(SwimFormatters.formatCompactDate(session.startDate))
                         Text("·")
                         Text(session.isOpenWater ? NSLocalizedString("pool.open_water", comment: "") : unit.formatShortPoolLength(session.poolLengthMeters))
                     }

@@ -333,3 +333,15 @@
 "sample.note_1" = "Starker Negative Split — langes, ruhiges Gleiten auf den letzten 500 m.";
 "sample.note_2" = "Technik-Mix — über das Werkzeug-Symbol lassen sich einzelne Bahnen anpassen.";
 "sample.note_3" = "50-m-Langbahn-Ausdauereinheit im stabilen Grundlagenbereich.";
+
+/* HealthKit Auto-Sync & 50m SWOLF Precision */
+"health.sync_new" = "Apple Health synchronisiert · +%d neu";
+"health.sync_up_to_date" = "Aktuell · %d Apple Health-Einheiten";
+"health.sync_empty" = "Noch keine Schwimmeinheiten in Apple Health gefunden. Kurz auf die Watch warten oder unter Einstellungen → Health → Datenzugriff prüfen.";
+"settings.health_last_sync" = "Zuletzt synchronisiert: %@";
+"settings.health_sync_hint" = "Einheiten von Apple Watch, Garmin oder COROS werden beim Öffnen automatisch geladen. Zum Aktualisieren jederzeit nach unten ziehen.";
+"hub.monthly_goal_tag" = "Ziel %@";
+"swolf.scale_fast_50" = "Effizient (<58)";
+"swolf.scale_starter_50" = "Einstieg (100+)";
+"swolf.example_title_50" = "Kurzes Beispiel (50-m-Becken)";
+"swolf.tiers_title_50" = "50-m-Becken Effizienzstufen";

@@ -6,6 +6,7 @@ struct ManualSwimFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(SwimmerProfileStore.self) private var profileStore
+    @Environment(SwimRepository.self) private var swimRepo
 
     let unit: SwimUnitSystem
 
@@ -645,6 +646,7 @@ struct ManualSwimFormView: View {
         )
         modelContext.insert(record)
         try? modelContext.save()
+        swimRepo.useDemoData = false
         PoolHaptics.notify(.success)
         dismiss()
     }

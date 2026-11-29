@@ -333,3 +333,15 @@
 "sample.note_1" = "後半のネガティブスプリットが快調。ラスト500mの伸びが抜群。";
 "sample.note_2" = "複数泳法ドリル。右上の工具アイコンからラップ修正も可能。";
 "sample.note_3" = "50m長水路での有酸素エンデュランス・セット。";
+
+/* HealthKit Auto-Sync & 50m SWOLF Precision */
+"health.sync_new" = "ヘルスケア同期完了 · 新規 %d 件";
+"health.sync_up_to_date" = "最新です · ヘルスケア記録 %d 件";
+"health.sync_empty" = "ヘルスケアに水泳記録が見つかりません。Watchの同期を待つか、設定 → ヘルスケア → データアクセスをご確認ください。";
+"settings.health_last_sync" = "最終同期：%@";
+"settings.health_sync_hint" = "Apple WatchやGarminで泳いだ後、アプリを開くだけで自動同期されます。ホームや記録タブのプル更新も可能です。";
+"hub.monthly_goal_tag" = "月目標 %@";
+"swolf.scale_fast_50" = "高効率 (<58)";
+"swolf.scale_starter_50" = "ビギナー (100+)";
+"swolf.example_title_50" = "3秒でわかる例（50mプール）";
+"swolf.tiers_title_50" = "50m長水路の効率ランク";

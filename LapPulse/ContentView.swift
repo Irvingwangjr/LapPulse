@@ -5,6 +5,7 @@ import SwiftUI
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(StoreManager.self) private var storeManager
     @Environment(SwimRepository.self) private var swimRepo
     @Environment(SwimmerProfileStore.self) private var profileStore
@@ -178,7 +179,46 @@ struct ContentView: View {
 
             FloatingPoolTabBar(selectedTab: $selectedTab, pagerState: pagerState)
                 .zIndex(10)
+
+            if let syncMsg = swimRepo.syncFeedbackMessage {
+                VStack {
+                    Button {
+                        withAnimation(PoolMotion.snappy) {
+                            swimRepo.dismissSyncFeedback()
+                        }
+                    } label: {
+                        HStack(spacing: 9) {
+                            Image(systemName: swimRepo.syncFeedbackIsPositive ? "checkmark.circle.fill" : "info.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(swimRepo.syncFeedbackIsPositive ? PoolPalette.mintLane : PoolPalette.aquaGlow)
+                            Text(syncMsg)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.white)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 4)
+                            Image(systemName: "xmark")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(.white.opacity(0.45))
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 11)
+                        .background(PoolPalette.abyssalElevated.opacity(0.96), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(PoolPalette.hairline, lineWidth: 0.7)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 18)
+                    .padding(.top, 8)
+                    Spacer()
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .zIndex(20)
+            }
         }
+        .animation(PoolMotion.snappy, value: swimRepo.syncFeedbackMessage)
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .tint(PoolPalette.aquaGlow)
         .sheet(isPresented: $showingPaywall) {
@@ -189,6 +229,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingManualAdd) {
             ManualSwimFormView(unit: unit)
+                .environment(swimRepo)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
         }
@@ -239,14 +280,22 @@ struct ContentView: View {
                 weeklyGoalMeters: $weeklyGoalMeters,
                 onComplete: {
                     showingOnboardingReplay = false
+                    withAnimation(PoolMotion.snappy) {
+                        selectedTab = .hub
+                        pagerState.progress = 0
+                    }
                 }
             )
             .environment(swimRepo)
             .environment(profileStore)
         }
         .task {
-            if swimRepo.isHealthDataAvailable && swimRepo.healthKitSessions.isEmpty && !swimRepo.useDemoData {
-                await swimRepo.fetchHealthKitSwims()
+            swimRepo.startObservingHealthKitWorkouts()
+            await swimRepo.autoSyncIfEligible()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                Task { await swimRepo.autoSyncIfEligible() }
             }
         }
     }
