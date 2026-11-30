@@ -1,13 +1,16 @@
 import Charts
 import SwiftUI
+import UIKit
 
 struct SwimDetailView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(StoreManager.self) private var storeManager
 
     let session: SwimSession
     let allSessions: [SwimSession]
     let records: SwimPersonalRecords
     let unit: SwimUnitSystem
+    var isRecentFreeSession: Bool = true
     let onSessionReviewed: () -> Void
     var showsCloseButton: Bool = true
     var onDeleteManual: (() -> Void)? = nil
@@ -16,9 +19,15 @@ struct SwimDetailView: View {
     @State private var showingLapFixer = false
     @State private var showingShareCard = false
     @State private var showingSwolfGuide = false
+    @State private var showingLocalPaywall = false
+    @State private var fitExportItem: FITExportItem?
+
+    private var isDeepAnalysisUnlocked: Bool {
+        storeManager.isPro || isRecentFreeSession
+    }
 
     private var metrics: SwimSessionMetrics {
-        SwimAnalyticsEngine.analyze(session: session, allSessions: allSessions)
+        SwimAnalyticsEngine.analyze(session: session, allSessions: allSessions, unit: unit)
     }
 
     private var isPRSession: Bool {
@@ -35,17 +44,24 @@ struct SwimDetailView: View {
                     if session.effortRPE != nil || !session.gearTags.isEmpty || !session.notes.isEmpty {
                         sessionContextCard
                     }
-                    coachInsightsCard
-                    if metrics.activeLaps.count >= 2 {
-                        lapChartsCard
+                    if isDeepAnalysisUnlocked {
+                        coachInsightsCard
+                        if let focus = metrics.nextSwimFocus {
+                            nextSwimFocusCard(focus: focus)
+                        }
+                        if metrics.activeLaps.count >= 2 {
+                            lapChartsCard
+                        }
+                        if !metrics.strokeBreakdown.isEmpty {
+                            strokeBreakdownCard
+                        }
+                        if hasHeartRateZones {
+                            heartRateZonesCard
+                        }
+                        lapSplitsTableCard
+                    } else {
+                        lockedDeepAnalysisCard
                     }
-                    if !metrics.strokeBreakdown.isEmpty {
-                        strokeBreakdownCard
-                    }
-                    if hasHeartRateZones {
-                        heartRateZonesCard
-                    }
-                    lapSplitsTableCard
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 12)
@@ -74,13 +90,33 @@ struct SwimDetailView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
                     PoolHaptics.impact(.light)
-                    showingLapFixer = true
+                    if isDeepAnalysisUnlocked {
+                        showingLapFixer = true
+                    } else {
+                        showingLocalPaywall = true
+                    }
                 } label: {
                     Image(systemName: "wrench.and.screwdriver.fill")
-                        .foregroundStyle(.white.opacity(0.86))
+                        .foregroundStyle(isDeepAnalysisUnlocked ? .white.opacity(0.86) : .white.opacity(0.45))
                 }
                 .accessibilityLabel(NSLocalizedString("fixer.title", comment: ""))
                 .accessibilityIdentifier("swimDetailFixButton")
+
+                Button {
+                    PoolHaptics.impact(.light)
+                    if storeManager.isPro {
+                        if let url = SwimFITExporter.exportURL(session: session, unit: unit) {
+                            fitExportItem = FITExportItem(url: url)
+                        }
+                    } else {
+                        showingLocalPaywall = true
+                    }
+                } label: {
+                    Image(systemName: "doc.badge.arrow.up")
+                        .foregroundStyle(storeManager.isPro ? PoolPalette.aquaGlow : .white.opacity(0.62))
+                }
+                .accessibilityLabel(NSLocalizedString("detail.export_fit", comment: ""))
+                .accessibilityIdentifier("swimDetailFitExportButton")
 
                 Button {
                     PoolHaptics.impact(.light)
@@ -129,6 +165,14 @@ struct SwimDetailView: View {
             )
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
+        }
+        .sheet(isPresented: $showingLocalPaywall) {
+            PaywallView()
+                .environment(storeManager)
+        }
+        .sheet(item: $fitExportItem) { item in
+            FITActivityShareSheet(url: item.url)
+                .ignoresSafeArea()
         }
         .onAppear {
             onSessionReviewed()
@@ -214,58 +258,76 @@ struct SwimDetailView: View {
                 )
             }
 
-            // Quiet Hairline Micro-Signals
-            HStack(spacing: 8) {
-                Button {
-                    PoolHaptics.impact(.light)
-                    showingSwolfGuide = true
-                } label: {
-                    HStack(spacing: 4) {
-                        Text("SWOLF")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.55))
-                        Text(metrics.averageSwolf.map { String(format: "%.0f ↓", $0) } ?? "—")
-                            .font(.caption.bold().monospacedDigit())
-                            .foregroundStyle(PoolPalette.mintLane)
-                        if let grade = metrics.averageSwolf.map({ SwolfSummary.evaluate(swolf: $0, poolLengthMeters: session.poolLengthMeters).gradeLabel }) {
-                            Text("· \(grade)")
-                                .font(.caption2)
-                                .foregroundStyle(.white.opacity(0.68))
+            // Quiet Hairline Micro-Signals (Horizontally scrollable so 5-locale chips never clip!)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Button {
+                        PoolHaptics.impact(.light)
+                        showingSwolfGuide = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("SWOLF")
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(.white.opacity(0.55))
+                            Text(metrics.averageSwolf.map { String(format: "%.0f ↓", $0) } ?? "—")
+                                .font(.caption.bold().monospacedDigit())
+                                .foregroundStyle(PoolPalette.mintLane)
+                            if let grade = metrics.averageSwolf.map({ SwolfSummary.evaluate(swolf: $0, poolLengthMeters: session.poolLengthMeters).gradeLabel }) {
+                                Text("· \(grade)")
+                                    .font(.caption2)
+                                    .foregroundStyle(.white.opacity(0.68))
+                            }
+                            Image(systemName: "info.circle")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.white.opacity(0.42))
                         }
-                        Image(systemName: "info.circle")
-                            .font(.system(size: 10))
-                            .foregroundStyle(.white.opacity(0.42))
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(PoolPalette.abyssalCard, in: Capsule())
-                    .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
-                }
-                .buttonStyle(.plain)
-
-                if let dps = metrics.averageDPSMeters {
-                    Text(String(format: "DPS %.2f %@", unit.convertMeters(dps), unit.shortUnit))
-                        .font(.caption2.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.78))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(PoolPalette.abyssalCard, in: Capsule())
                         .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
-                }
-
-                if let hr = session.averageHeartRate {
-                    HStack(spacing: 4) {
-                        Image(systemName: "heart.fill")
-                            .font(.system(size: 9))
-                            .foregroundStyle(Color(poolHex: "#FDA4AF"))
-                        Text("\(Int(hr.rounded())) bpm")
-                            .font(.caption2.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.white.opacity(0.84))
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(PoolPalette.abyssalCard, in: Capsule())
-                    .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+                    .buttonStyle(.plain)
+
+                    if let kcal = session.activeEnergyKcal, kcal > 0 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "flame.fill")
+                                .font(.system(size: 9))
+                                .foregroundStyle(PoolPalette.goldPR)
+                            Text("\(Int(kcal.rounded())) kcal")
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.86))
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(PoolPalette.abyssalCard, in: Capsule())
+                        .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+                        .accessibilityIdentifier("swimDetailCaloriesPill")
+                    }
+
+                    if let dps = metrics.averageDPSMeters {
+                        Text(String(format: "DPS %.2f %@", unit.convertMeters(dps), unit.shortUnit))
+                            .font(.caption2.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.78))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(PoolPalette.abyssalCard, in: Capsule())
+                            .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+                    }
+
+                    if let hr = session.averageHeartRate {
+                        HStack(spacing: 4) {
+                            Image(systemName: "heart.fill")
+                                .font(.system(size: 9))
+                                .foregroundStyle(Color(poolHex: "#FDA4AF"))
+                            Text("\(Int(hr.rounded())) bpm")
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.84))
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(PoolPalette.abyssalCard, in: Capsule())
+                        .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+                    }
                 }
             }
         }
@@ -640,4 +702,113 @@ struct SwimDetailView: View {
         }
         .poolCard()
     }
+
+    // MARK: - Next Swim 1-Set Actionable Focus (CSS-Grounded)
+
+    private func nextSwimFocusCard(focus: NextSwimFocus) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "flag.checkered")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(PoolPalette.aquaGlow)
+                Text(NSLocalizedString("detail.next_focus_header", comment: ""))
+                    .font(.caption.weight(.semibold))
+                    .textCase(.uppercase)
+                    .tracking(0.8)
+                    .foregroundStyle(PoolPalette.aquaGlow)
+                Spacer()
+            }
+
+            Text(focus.title)
+                .font(.subheadline.bold())
+                .foregroundStyle(.white)
+
+            Text(focus.mainSet)
+                .font(.callout.weight(.semibold).monospacedDigit())
+                .foregroundStyle(PoolPalette.mintLane)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(focus.targetCue)
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.64))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .poolCard(cornerRadius: 16, padding: 16)
+        .accessibilityIdentifier("nextSwimFocusCard")
+    }
+
+    // MARK: - Locked Historical Deep Analysis Preview (P0-1 Free-History + Pro-Analysis)
+
+    private var lockedDeepAnalysisCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(PoolPalette.aquaGlow)
+                Text(NSLocalizedString("detail.pro_deep_title", comment: ""))
+                    .font(.headline.bold())
+                    .foregroundStyle(.white)
+            }
+
+            Text(NSLocalizedString("detail.pro_deep_subtitle", comment: ""))
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.64))
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(alignment: .leading, spacing: 8) {
+                proLockedBullet(icon: "chart.xyaxis.line", text: NSLocalizedString("detail.pro_deep_feat_laps", comment: ""))
+                proLockedBullet(icon: "wrench.and.screwdriver.fill", text: NSLocalizedString("detail.pro_deep_feat_fixer", comment: ""))
+                proLockedBullet(icon: "doc.badge.arrow.up", text: NSLocalizedString("detail.pro_deep_feat_fit", comment: ""))
+            }
+            .padding(.vertical, 2)
+
+            Button {
+                PoolHaptics.impact(.medium)
+                showingLocalPaywall = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "lock.open.fill")
+                        .font(.subheadline.weight(.semibold))
+                    Text(NSLocalizedString("detail.pro_deep_cta", comment: ""))
+                        .font(.subheadline.bold())
+                }
+                .foregroundStyle(PoolPalette.abyssalBase)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            }
+            .buttonStyle(BouncyButtonStyle(scale: 0.97))
+            .accessibilityIdentifier("proDeepAnalysisUnlockButton")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .poolCard(cornerRadius: 16, padding: 18)
+    }
+
+    private func proLockedBullet(icon: String, text: String) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: icon)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(PoolPalette.aquaGlow)
+                .frame(width: 16)
+            Text(text)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.white.opacity(0.78))
+        }
+    }
+}
+
+private struct FITExportItem: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+private struct FITActivityShareSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

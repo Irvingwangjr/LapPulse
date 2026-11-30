@@ -251,6 +251,7 @@ struct ContentView: View {
                                 unit: unit,
                                 onSessionReviewed: {}
                             )
+                            .environment(storeManager)
                         }
                     case "lapfixer":
                         LapFixerSheet(session: first, unit: unit)
@@ -307,7 +308,7 @@ struct ContentView: View {
         for (idx, s) in resolved.enumerated() {
             // Compute coach insights only on the top 3 recent sessions for instant startup; detail view computes full insights on demand
             let ctx = idx < 3 ? resolved : []
-            metricsMap[s.id] = SwimAnalyticsEngine.analyze(session: s, allSessions: ctx)
+            metricsMap[s.id] = SwimAnalyticsEngine.analyze(session: s, allSessions: ctx, unit: unit)
         }
         let recs = SwimAnalyticsEngine.computeRecords(sessions: resolved, unit: unit)
         let grid = SwimHabitGridBuilder.buildGrid(

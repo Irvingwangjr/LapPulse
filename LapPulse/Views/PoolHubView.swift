@@ -109,8 +109,10 @@ struct PoolHubView: View {
                             allSessions: sessions,
                             records: records,
                             unit: unit,
+                            isRecentFreeSession: true,
                             onSessionReviewed: onSessionReviewed
                         )
+                        .environment(storeManager)
                     }
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(28)
@@ -442,6 +444,19 @@ struct PoolHubView: View {
                             .background(PoolPalette.goldPR.opacity(0.14), in: Capsule())
                     }
                     Spacer()
+                    if let kcal = session.activeEnergyKcal, kcal > 0 {
+                        HStack(spacing: 3) {
+                            Image(systemName: "flame.fill")
+                                .font(.system(size: 9))
+                                .foregroundStyle(PoolPalette.goldPR)
+                            Text("\(Int(kcal.rounded())) kcal")
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.64))
+                        }
+                        Text("·")
+                            .font(.caption2)
+                            .foregroundStyle(.white.opacity(0.28))
+                    }
                     Text(SwimFormatters.formatCompactDate(session.startDate))
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.44))

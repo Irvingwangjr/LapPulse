@@ -65,7 +65,7 @@
 
 /* Swim Log */
 "log.empty_filter" = "Aún no hay sesiones en este estilo.";
-"log.unlock_history_cta" = "Desbloquear las %d sesiones con Pro";
+"log.unlock_history_cta" = "Desbloquea análisis profundo y .FIT para las %d sesiones";
 
 /* Manual Log */
 "manual.title" = "Registrar natación";
@@ -161,7 +161,7 @@
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
 "paywall.subtitle" = "Desbloquea tu trayectoria completa — historial ilimitado, curvas SWOLF, récords por estilo y exportación CSV.";
-"paywall.feat_history" = "Historial ilimitado de Apple Watch y Salud";
+"paywall.feat_history" = "Diagnóstico por largo, corrector histórico y exportación .FIT";
 "paywall.feat_trends" = "Curvas de evolución de SWOLF y ritmo activo";
 "paywall.feat_prs" = "Marcas personales por estilo y exportación CSV";
 "paywall.feat_privacy" = "Experiencia pura y minimalista, diseñada para nadadores";
@@ -345,3 +345,36 @@
 "swolf.scale_starter_50" = "Inicio (100+)";
 "swolf.example_title_50" = "Ejemplo rápido (piscina 50 m)";
 "swolf.tiers_title_50" = "Niveles de eficiencia en 50 m";
+
+/* v1.1 Open History, Deep Diagnostics & FIT Export */
+"insight.catch_breakdown_title" = "Pérdida de agarre por fatiga";
+"insight.catch_breakdown_body" = "El ritmo bajó %.1f%% mientras sumaste +%.1f brazadas/largo: la fatiga está acortando tu deslizamiento.";
+"insight.cadence_fade_title" = "Caída de cadencia aeróbica";
+"insight.cadence_fade_body" = "El ritmo cedió %.1f%% y la cadencia bajó %.1f SPM con brazadas estables: límite de resistencia, no de técnica.";
+"insight.efficient_neg_split_title" = "Negative Split eficiente";
+"insight.efficient_neg_split_body" = "Cerraste %.1f%% más rápido sin aumentar brazadas por largo: excelente control de ritmo y agarre.";
+"insight.inflection_title" = "Punto de fatiga";
+"insight.inflection_body" = "Mantuviste un ritmo estable hasta el largo %d (%@), donde la velocidad cayó %.0f%% de forma sostenida.";
+"insight.aerobic_gain_title" = "Eficiencia aeróbica al alza";
+"insight.aerobic_gain_body" = "Mismo ritmo con %.0f bpm menos que tu base de 30 días: tu capacidad cardiovascular está mejorando.";
+"insight.aerobic_fatigue_title" = "Carga cardíaca elevada";
+"insight.aerobic_fatigue_body" = "Tu pulso estuvo %.0f bpm por encima de tu media de 30 días a este ritmo: considera una sesión suave.";
+"insight.interval_set_title" = "Bloques de series detectados";
+"insight.interval_set_body" = "Se detectaron %d series (%.0f%% nado activo, %@ de descanso en pared) con ritmo limpio.";
+"next_focus.drill_title" = "Proteger la brazada con fatiga";
+"next_focus.drill_set" = "4 × 50 %@ %@ Golf Drill · 20s desc.";
+"next_focus.drill_cue" = "Mantén %d brazadas o menos por largo alargando el deslizamiento frontal.";
+"next_focus.css_title" = "Resistencia en umbral CSS";
+"next_focus.css_set" = "8 × 100 %@ %@ a %@ · 15–20s desc.";
+"next_focus.css_cue" = "Controla las primeras 4 repeticiones y defiende tu conteo de brazadas en las series 6–8.";
+"next_focus.build_title" = "Progresión Negative Split";
+"next_focus.build_set" = "6 × 100 %@ %@ Descendente · 15s desc.";
+"next_focus.build_cue" = "Arranca fluido cerca de %@ y desciende con control hasta %@ en las dos últimas.";
+"detail.next_focus_header" = "Enfoque para tu próximo nado";
+"detail.export_fit" = "Exportar .FIT";
+"detail.pro_deep_title" = "Desbloquea el análisis profundo";
+"detail.pro_deep_subtitle" = "Todo tu historial, distancia, ritmo, calorías y tarjetas son gratis. Pro desbloquea el detalle en sesiones antiguas:";
+"detail.pro_deep_feat_laps" = "Diagnóstico de entrenador, punto de fatiga y gráficos";
+"detail.pro_deep_feat_fixer" = "Corrector de largos y estilos en todo el historial";
+"detail.pro_deep_feat_fit" = "Exportación .FIT corregida para tus plataformas";
+"detail.pro_deep_cta" = "Desbloquear con LapPulse Pro";

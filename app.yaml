@@ -47,13 +47,13 @@ locales:
   ja:
     name: "水泳分析・ラップパル (LapPulse)"
     subtitle: "Apple Watch水泳・SWOLF・ラップ修正"
-    keywords: "水泳,スイミング,SWOLF,ラップ,記録,分析,Apple Watch,配速,ペース,競泳,泳法,プール,トライアスロン,自己ベスト"
+    keywords: "水泳記録,ヘルスケア,ペース,競泳,泳法,クロール,平泳ぎ,プール,距離,カロリー,心拍,トライアスロン,練習,自己ベスト,ログ,ストローク"
     promotional_text: "ひと掻きまで、精密に。Apple Watch・Garminの水泳記録から実泳ペース、4泳法分析、SWOLF効率、年間スイムタイル、自己ベストを美しく可視化。"
     description: "LapPulse（ラップパル）は、Apple Watch・Garmin（Appleヘルスケア連携）とすべてのスイマーのための水中パフォーマンス解析アプリです。\n\n• 実泳ペースとSWOLF効率：休憩時間を除いた純粋な100mペース、ひと目でわかるSWOLF効率ゲージ、1掻き距離（DPS）、心拍ゾーンをクリアに表示。\n• 年間スイム記録タイル：継続が楽しくなる52週の発光タイルグリッドと、4:5の高精細シェアカード。\n• 4泳法・複数セット記録：クロール・平泳ぎ・背泳ぎ・バタフライを自動分析。手入力でも「Fr200+Br200」など複数泳法セットや主観強度(RPE)・使用ギアを記録可能。\n• ラップ・泳法1タップ修正：ラップ数のズレや泳法誤認識、プール長を後から簡単に補正。\n• 自己ベスト＆CSSペース計算：泳法別自己ベスト、ドーバー海峡チャレンジ、CSS閾値ペースゾーンを搭載。"
   de-DE:
     name: "LapPulse: Schwimm- & SWOLF-Log"
     subtitle: "Apple Watch Bahnen, Pace & PRs"
-    keywords: "schwimmen,swolf,apple watch,bahnen,tracker,pace,schwimmstil,healthkit,triathlon,training,log"
+    keywords: "schwimmtracker,bahnen zählen,schwimmstil,kalorien,kraulen,healthkit,triathlon,training,pool,tempo"
     promotional_text: "Jeder Zug, vermessen. Aktive Pace, alle 4 Schwimmstile, SWOLF-Effizienz, 52-Wochen-Check-in-Grid und Bestzeiten für Apple Watch & Garmin."
     description: "LapPulse ist dein präzises Unterwasser-Telemetrie-Studio für Apple Watch, Garmin (über Apple Health) und alle Schwimmer.\n\n• Echte aktive Pace & SWOLF: Reine Schwimm-Pace ohne Beckenpausen, leicht verständliche SWOLF-Effizienz-Skala, Zuglänge (DPS) und Herzfrequenzzonen.\n• 52-Wochen-Schwimm-Grid: Beleuchte dein Trainings-Grid, verfolge Serien und teile stilvolle 4:5-Cards.\n• Alle 4 Stile & gemischte Sets: Automatische Stil-Auswertung plus mehrteilige manuelle Sets (z. B. 200m Kraul + 200m Brust), RPE-Gefühl und Ausrüstungs-Tags.\n• 1-Tap Bahn- & Stil-Korrektur: Korrigiere Fehlbahnen, Beckenlänge oder erkannte Stile im Handumdrehen.\n• Bestzeiten-Wand & CSS-Rechner: Persönliche Rekorde, Ärmelkanal-Fortschritt und CSS-Trainingszonen."
   es-MX:

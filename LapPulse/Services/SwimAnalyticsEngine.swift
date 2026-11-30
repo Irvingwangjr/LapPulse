@@ -24,6 +24,12 @@ struct CoachInsight: Identifiable, Hashable {
     let detail: String
 }
 
+struct NextSwimFocus: Hashable {
+    let title: String
+    let mainSet: String
+    let targetCue: String
+}
+
 struct SwimSessionMetrics {
     let activeLaps: [SwimLap]
     let totalDistanceMeters: Double
@@ -38,6 +44,7 @@ struct SwimSessionMetrics {
     let primaryStroke: SwimStrokeStyle
     let strokeBreakdown: [StrokeBreakdownItem]
     let coachInsights: [CoachInsight]
+    let nextSwimFocus: NextSwimFocus?
 
     func activePacePer100(unit: SwimUnitSystem) -> Double? {
         let u = unit.convertMeters(totalDistanceMeters)
@@ -128,7 +135,11 @@ struct CSSResult {
 }
 
 enum SwimAnalyticsEngine {
-    static func analyze(session: SwimSession, allSessions: [SwimSession] = []) -> SwimSessionMetrics {
+    static func analyze(
+        session: SwimSession,
+        allSessions: [SwimSession] = [],
+        unit: SwimUnitSystem = .metric
+    ) -> SwimSessionMetrics {
         let activeLaps = session.laps.filter { !$0.isRest && $0.distanceMeters > 0 }
         let restLaps = session.laps.filter { $0.isRest }
 
@@ -198,13 +209,31 @@ enum SwimAnalyticsEngine {
 
         let primaryStroke = breakdown.first?.style ?? .freestyle
 
-        let insights = buildCoachInsights(
+        let activeUnits = unit.convertMeters(totalDist)
+        let activePace100: Double? = (activeUnits > 1 && activeDur > 1) ? (activeDur / (activeUnits / 100.0)) : nil
+
+        let diag = buildCoachInsights(
             session: session,
             activeLaps: activeLaps,
+            restLaps: restLaps,
+            primaryStroke: primaryStroke,
             avgSwolf: avgSwolf,
             restDur: restDur,
             activeDur: activeDur,
-            allSessions: allSessions
+            totalDist: totalDist,
+            allSessions: allSessions,
+            unit: unit
+        )
+
+        let nextFocus = buildNextSwimFocus(
+            session: session,
+            activeLaps: activeLaps,
+            totalDist: totalDist,
+            primaryStroke: primaryStroke,
+            avgPacePer100: activePace100,
+            hasStrokeBreakdown: diag.hasStrokeBreakdown,
+            hasAerobicFade: diag.hasAerobicFade,
+            unit: unit
         )
 
         return SwimSessionMetrics(
@@ -220,35 +249,92 @@ enum SwimAnalyticsEngine {
             averageSPM: avgSPM,
             primaryStroke: primaryStroke,
             strokeBreakdown: breakdown,
-            coachInsights: insights
+            coachInsights: diag.insights,
+            nextSwimFocus: nextFocus
         )
+    }
+
+    private struct DiagnosticResult {
+        let insights: [CoachInsight]
+        let hasStrokeBreakdown: Bool
+        let hasAerobicFade: Bool
     }
 
     private static func buildCoachInsights(
         session: SwimSession,
         activeLaps: [SwimLap],
+        restLaps: [SwimLap],
+        primaryStroke: SwimStrokeStyle,
         avgSwolf: Double?,
         restDur: Double,
         activeDur: Double,
-        allSessions: [SwimSession]
-    ) -> [CoachInsight] {
+        totalDist: Double,
+        allSessions: [SwimSession],
+        unit: SwimUnitSystem
+    ) -> DiagnosticResult {
         var list: [CoachInsight] = []
+        var hasStrokeBreakdown = false
+        var hasAerobicFade = false
 
-        // 1. Pacing split analysis (first half vs second half — ONLY when both halves use the same dominant stroke!)
+        let allSameStroke = Set(activeLaps.map(\.strokeStyle)).count == 1
+
+        // 1. Pacing split + Stroke vs. Cadence Attribution (ONLY when both halves share the same single stroke!)
         if activeLaps.count >= 6 {
             let half = activeLaps.count / 2
             let first = Array(activeLaps.prefix(half))
             let second = Array(activeLaps.suffix(activeLaps.count - half))
-            let firstStrokes = Set(first.map(\.strokeStyle))
-            let secondStrokes = Set(second.map(\.strokeStyle))
-            let sameStrokeComparison = firstStrokes.count == 1 && firstStrokes == secondStrokes
+            let firstStrokesSet = Set(first.map(\.strokeStyle))
+            let secondStrokesSet = Set(second.map(\.strokeStyle))
+            let sameStrokeComparison = firstStrokesSet.count == 1 && firstStrokesSet == secondStrokesSet
 
             if sameStrokeComparison {
                 let firstPace = first.reduce(0) { $0 + $1.durationSeconds } / max(1, first.reduce(0) { $0 + $1.distanceMeters })
                 let secondPace = second.reduce(0) { $0 + $1.durationSeconds } / max(1, second.reduce(0) { $0 + $1.distanceMeters })
                 let deltaPct = ((secondPace - firstPace) / max(0.01, firstPace)) * 100.0
 
-                if deltaPct <= -1.0 {
+                let firstSC = first.compactMap(\.strokeCount).filter { $0 > 0 }
+                let secondSC = second.compactMap(\.strokeCount).filter { $0 > 0 }
+                let hasStrokeCounts = firstSC.count >= max(2, first.count / 2) && secondSC.count >= max(2, second.count / 2)
+                let strokeDelta: Double? = hasStrokeCounts
+                    ? (Double(secondSC.reduce(0, +)) / Double(secondSC.count)) - (Double(firstSC.reduce(0, +)) / Double(firstSC.count))
+                    : nil
+
+                let spmDelta: Double? = {
+                    guard hasStrokeCounts else { return nil }
+                    let fLaps = first.filter { ($0.strokeCount ?? 0) > 0 && $0.durationSeconds > 1 }
+                    let sLaps = second.filter { ($0.strokeCount ?? 0) > 0 && $0.durationSeconds > 1 }
+                    let fTime = fLaps.reduce(0.0) { $0 + $1.durationSeconds }
+                    let sTime = sLaps.reduce(0.0) { $0 + $1.durationSeconds }
+                    guard fTime > 10, sTime > 10 else { return nil }
+                    let fSPM = Double(fLaps.reduce(0) { $0 + ($1.strokeCount ?? 0) }) / (fTime / 60.0)
+                    let sSPM = Double(sLaps.reduce(0) { $0 + ($1.strokeCount ?? 0) }) / (sTime / 60.0)
+                    return sSPM - fSPM
+                }()
+
+                if deltaPct > 3.5, let sDelta = strokeDelta, sDelta >= 1.0 {
+                    hasStrokeBreakdown = true
+                    list.append(CoachInsight(
+                        icon: "figure.pool.swim",
+                        accentHex: "#F97316",
+                        title: NSLocalizedString("insight.catch_breakdown_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.catch_breakdown_body", comment: ""), deltaPct, sDelta)
+                    ))
+                } else if deltaPct > 3.5, let cDelta = spmDelta, cDelta <= -1.5 {
+                    hasAerobicFade = true
+                    list.append(CoachInsight(
+                        icon: "lungs.fill",
+                        accentHex: "#F59E0B",
+                        title: NSLocalizedString("insight.cadence_fade_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.cadence_fade_body", comment: ""), deltaPct, abs(cDelta))
+                    ))
+                } else if deltaPct <= -1.0, let sDelta = strokeDelta, sDelta <= 0.2 {
+                    list.append(CoachInsight(
+                        icon: "bolt.fill",
+                        accentHex: "#10B981",
+                        title: NSLocalizedString("insight.efficient_neg_split_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.efficient_neg_split_body", comment: ""), abs(deltaPct))
+                    ))
+                } else if deltaPct <= -1.0 {
                     list.append(CoachInsight(
                         icon: "bolt.fill",
                         accentHex: "#10B981",
@@ -263,6 +349,7 @@ enum SwimAnalyticsEngine {
                         detail: String(format: NSLocalizedString("insight.even_pace_body", comment: ""), abs(deltaPct))
                     ))
                 } else {
+                    hasAerobicFade = true
                     list.append(CoachInsight(
                         icon: "waveform.path.ecg",
                         accentHex: "#F59E0B",
@@ -273,8 +360,78 @@ enum SwimAnalyticsEngine {
             }
         }
 
-        // 2. Late-session SWOLF drift check
-        if activeLaps.count >= 8 {
+        // 2. Fatigue Inflection Point (exact lap & distance where pace drops >= 6% for 2 consecutive laps)
+        if activeLaps.count >= 8 && allSameStroke && !session.isOpenWater {
+            let cruiseSlice = Array(activeLaps[1...min(3, activeLaps.count - 1)])
+            let cruisePace = cruiseSlice.reduce(0.0) { $0 + $1.durationSeconds } / max(1.0, cruiseSlice.reduce(0.0) { $0 + $1.distanceMeters })
+            var cumulativeBefore = activeLaps[0...3].reduce(0.0) { $0 + $1.distanceMeters }
+            for i in 4..<(activeLaps.count - 1) {
+                let p1 = activeLaps[i].durationSeconds / max(1.0, activeLaps[i].distanceMeters)
+                let p2 = activeLaps[i + 1].durationSeconds / max(1.0, activeLaps[i + 1].distanceMeters)
+                let drop1 = (p1 - cruisePace) / max(0.01, cruisePace)
+                let drop2 = (p2 - cruisePace) / max(0.01, cruisePace)
+                if drop1 >= 0.06 && drop2 >= 0.06 {
+                    hasAerobicFade = true
+                    let distStr = unit.formatDistance(cumulativeBefore)
+                    let dropPct = ((drop1 + drop2) / 2.0) * 100.0
+                    list.append(CoachInsight(
+                        icon: "chart.line.downtrend.xyaxis",
+                        accentHex: "#F59E0B",
+                        title: NSLocalizedString("insight.inflection_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.inflection_body", comment: ""), i + 1, distStr, dropPct)
+                    ))
+                    break
+                }
+                cumulativeBefore += activeLaps[i].distanceMeters
+            }
+        }
+
+        // 3. Cross-session Aerobic Efficiency (same stroke & pool length, comparable pace ±5%, HR delta)
+        if let curHR = session.averageHeartRate, curHR > 50, totalDist >= 200, activeDur > 30 {
+            let curPaceSecPerM = activeDur / totalDist
+            let cutoff = session.startDate.addingTimeInterval(-30 * 86_400)
+            let comparableHRs: [Double] = allSessions.compactMap { other in
+                guard other.id != session.id,
+                      other.startDate < session.startDate,
+                      other.startDate >= cutoff,
+                      other.isOpenWater == session.isOpenWater,
+                      let oHR = other.averageHeartRate, oHR > 50
+                else { return nil }
+                if !session.isOpenWater && poolLengthBucket(other.poolLengthMeters) != poolLengthBucket(session.poolLengthMeters) {
+                    return nil
+                }
+                let oActive = other.laps.filter { !$0.isRest && $0.distanceMeters > 0 }
+                let oDist = oActive.isEmpty ? other.rawDistanceMeters : oActive.reduce(0) { $0 + $1.distanceMeters }
+                let oDur = oActive.isEmpty ? other.rawDurationSeconds : oActive.reduce(0) { $0 + $1.durationSeconds }
+                guard oDist >= 200, oDur > 30 else { return nil }
+                if let dom = dominantStrokeLite(other), dom != primaryStroke { return nil }
+                let oPace = oDur / oDist
+                let paceDiff = abs(oPace - curPaceSecPerM) / max(0.01, curPaceSecPerM)
+                return paceDiff <= 0.05 ? oHR : nil
+            }
+            if !comparableHRs.isEmpty {
+                let baseHR = comparableHRs.reduce(0, +) / Double(comparableHRs.count)
+                let hrDelta = curHR - baseHR
+                if hrDelta <= -4.0 {
+                    list.append(CoachInsight(
+                        icon: "heart.fill",
+                        accentHex: "#10B981",
+                        title: NSLocalizedString("insight.aerobic_gain_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.aerobic_gain_body", comment: ""), abs(hrDelta))
+                    ))
+                } else if hrDelta >= 6.0 {
+                    list.append(CoachInsight(
+                        icon: "heart.text.square",
+                        accentHex: "#F97316",
+                        title: NSLocalizedString("insight.aerobic_fatigue_title", comment: ""),
+                        detail: String(format: NSLocalizedString("insight.aerobic_fatigue_body", comment: ""), hrDelta)
+                    ))
+                }
+            }
+        }
+
+        // 4. Late-session SWOLF drift check (skip if catch breakdown or cadence fade already attributed it)
+        if activeLaps.count >= 8 && !hasStrokeBreakdown && !hasAerobicFade {
             let swolfs = activeLaps.compactMap(\.swolf)
             if swolfs.count >= 8 {
                 let q = max(2, swolfs.count / 4)
@@ -282,6 +439,7 @@ enum SwimAnalyticsEngine {
                 let late = Double(swolfs.suffix(q).reduce(0, +)) / Double(q)
                 let diff = late - early
                 if diff >= 3.0 {
+                    hasStrokeBreakdown = true
                     list.append(CoachInsight(
                         icon: "figure.pool.swim",
                         accentHex: "#F97316",
@@ -299,12 +457,11 @@ enum SwimAnalyticsEngine {
             }
         }
 
-        // 3. Compare SWOLF vs recent baseline
+        // 5. Compare SWOLF vs recent baseline (same pool length)
         if let avgSwolf, allSessions.count >= 2, !session.isOpenWater {
             let priorSwolfs = allSessions
                 .filter {
                     $0.id != session.id && $0.startDate < session.startDate && !$0.isOpenWater
-                        // SWOLF is only comparable within one pool length (a 50 m length roughly doubles it).
                         && poolLengthBucket($0.poolLengthMeters) == poolLengthBucket(session.poolLengthMeters)
                 }
                 .prefix(6)
@@ -323,15 +480,26 @@ enum SwimAnalyticsEngine {
             }
         }
 
-        // 4. Rest ratio summary if intervals detected
+        // 6. Structured Interval Set vs. Rest ratio summary
         if restDur >= 30, activeDur > 60 {
             let workPct = (activeDur / (activeDur + restDur)) * 100.0
-            list.append(CoachInsight(
-                icon: "timer",
-                accentHex: "#6366F1",
-                title: NSLocalizedString("insight.rest_ratio_title", comment: ""),
-                detail: String(format: NSLocalizedString("insight.rest_ratio_body", comment: ""), workPct, SwimFormatters.formatDuration(restDur))
-            ))
+            let significantRests = restLaps.filter { $0.durationSeconds >= 10 }.count
+            if significantRests >= 2 {
+                let intervals = significantRests + 1
+                list.append(CoachInsight(
+                    icon: "timer",
+                    accentHex: "#6366F1",
+                    title: NSLocalizedString("insight.interval_set_title", comment: ""),
+                    detail: String(format: NSLocalizedString("insight.interval_set_body", comment: ""), intervals, workPct, SwimFormatters.formatDuration(restDur))
+                ))
+            } else {
+                list.append(CoachInsight(
+                    icon: "timer",
+                    accentHex: "#6366F1",
+                    title: NSLocalizedString("insight.rest_ratio_title", comment: ""),
+                    detail: String(format: NSLocalizedString("insight.rest_ratio_body", comment: ""), workPct, SwimFormatters.formatDuration(restDur))
+                ))
+            }
         }
 
         if list.isEmpty {
@@ -342,7 +510,65 @@ enum SwimAnalyticsEngine {
                 detail: NSLocalizedString("insight.solid_session_body", comment: "")
             ))
         }
-        return Array(list.prefix(3))
+        return DiagnosticResult(
+            insights: Array(list.prefix(4)),
+            hasStrokeBreakdown: hasStrokeBreakdown,
+            hasAerobicFade: hasAerobicFade
+        )
+    }
+
+    private static func buildNextSwimFocus(
+        session: SwimSession,
+        activeLaps: [SwimLap],
+        totalDist: Double,
+        primaryStroke: SwimStrokeStyle,
+        avgPacePer100: Double?,
+        hasStrokeBreakdown: Bool,
+        hasAerobicFade: Bool,
+        unit: SwimUnitSystem
+    ) -> NextSwimFocus? {
+        guard totalDist >= 200, let pace100 = avgPacePer100, pace100 >= 45, pace100 <= 360 else {
+            return nil
+        }
+        let cssPace = max(60.0, min(260.0, pace100 * 0.97))
+        let cssLabel = "\(SwimFormatters.formatPace(cssPace))\(unit.paceUnitLabel)"
+        let repUnit = unit.shortUnit
+        let strokeName = primaryStroke.localizedTitle
+
+        if hasStrokeBreakdown {
+            let avgStrokes = activeLaps.compactMap(\.strokeCount).filter { $0 > 0 }
+            let targetStrokes = avgStrokes.isEmpty
+                ? 16
+                : max(8, Int((Double(avgStrokes.reduce(0, +)) / Double(avgStrokes.count)).rounded()) - 1)
+            return NextSwimFocus(
+                title: NSLocalizedString("next_focus.drill_title", comment: ""),
+                mainSet: String(format: NSLocalizedString("next_focus.drill_set", comment: ""), repUnit, strokeName),
+                targetCue: String(format: NSLocalizedString("next_focus.drill_cue", comment: ""), targetStrokes)
+            )
+        } else if hasAerobicFade {
+            return NextSwimFocus(
+                title: NSLocalizedString("next_focus.css_title", comment: ""),
+                mainSet: String(format: NSLocalizedString("next_focus.css_set", comment: ""), repUnit, strokeName, cssLabel),
+                targetCue: NSLocalizedString("next_focus.css_cue", comment: "")
+            )
+        } else {
+            let startLabel = "\(SwimFormatters.formatPace(cssPace + 3.0))\(unit.paceUnitLabel)"
+            let finishLabel = "\(SwimFormatters.formatPace(max(55.0, cssPace - 2.0)))\(unit.paceUnitLabel)"
+            return NextSwimFocus(
+                title: NSLocalizedString("next_focus.build_title", comment: ""),
+                mainSet: String(format: NSLocalizedString("next_focus.build_set", comment: ""), repUnit, strokeName),
+                targetCue: String(format: NSLocalizedString("next_focus.build_cue", comment: ""), startLabel, finishLabel)
+            )
+        }
+    }
+
+    private static func dominantStrokeLite(_ session: SwimSession) -> SwimStrokeStyle? {
+        let active = session.laps.filter { !$0.isRest && $0.distanceMeters > 0 }
+        guard !active.isEmpty else { return nil }
+        let grouped = Dictionary(grouping: active, by: \.strokeStyle)
+        return grouped.max { lhs, rhs in
+            lhs.value.reduce(0) { $0 + $1.distanceMeters } < rhs.value.reduce(0) { $0 + $1.distanceMeters }
+        }?.key
     }
 
     private static func analyzeLiteSwolf(_ session: SwimSession) -> Double? {
