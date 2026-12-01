@@ -65,7 +65,7 @@
 
 /* Swim Log */
 "log.empty_filter" = "No swims recorded for this stroke yet.";
-"log.unlock_history_cta" = "Unlock All %d Swims with Pro";
+"log.unlock_history_cta" = "Unlock Deep Analysis & .FIT Export for All %d Swims";
 
 /* Manual Log */
 "manual.title" = "Log Swim";
@@ -161,7 +161,7 @@
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
 "paywall.subtitle" = "Unlock your complete swimming journey — unlimited swim history, long-term efficiency curves, per-stroke PRs & CSV export.";
-"paywall.feat_history" = "Unlimited Apple Watch & HealthKit swim history";
+"paywall.feat_history" = "Deep lap diagnostics, historical Lap Fixer & .FIT export";
 "paywall.feat_trends" = "Long-term SWOLF & pace progression charts";
 "paywall.feat_prs" = "Full per-stroke PR wall & CSV data export";
 "paywall.feat_privacy" = "Complete personal analytics, built exclusively for swimmers";
@@ -345,3 +345,36 @@
 "swolf.scale_starter_50" = "Starter (100+)";
 "swolf.example_title_50" = "Quick Example (50m Pool)";
 "swolf.tiers_title_50" = "50m Olympic Pool Efficiency Tiers";
+
+/* v1.1 Open History, Deep Diagnostics & FIT Export */
+"insight.catch_breakdown_title" = "Stroke Catch Breakdown";
+"insight.catch_breakdown_body" = "Second-half pace slowed %.1f%% while strokes rose +%.1f/lap — fatigue is shortening your glide and catch.";
+"insight.cadence_fade_title" = "Aerobic Cadence Fade";
+"insight.cadence_fade_body" = "Pace eased %.1f%% as cadence dropped %.1f SPM while stroke count held steady — an aerobic endurance limit, not form.";
+"insight.efficient_neg_split_title" = "Efficient Negative Split";
+"insight.efficient_neg_split_body" = "Finished %.1f%% faster without adding strokes per lap — strong pacing control and clean water catch.";
+"insight.inflection_title" = "Fatigue Inflection Point";
+"insight.inflection_body" = "Cruise pace held steady until Lap %d (%@), where speed dropped %.0f%% across consecutive laps.";
+"insight.aerobic_gain_title" = "Aerobic Efficiency Up";
+"insight.aerobic_gain_body" = "Held a similar pace at %.0f bpm lower heart rate than your 30-day baseline — cardiovascular fitness is climbing.";
+"insight.aerobic_fatigue_title" = "Elevated Heart Rate Load";
+"insight.aerobic_fatigue_body" = "Heart rate ran %.0f bpm higher than your 30-day baseline at this pace — consider an easy recovery swim next.";
+"insight.interval_set_title" = "Structured Interval Set";
+"insight.interval_set_body" = "Detected %d swim intervals (%.0f%% active work, %@ total rest) — great pace separation from wall rest.";
+"next_focus.drill_title" = "Hold Your Catch Under Fatigue";
+"next_focus.drill_set" = "4 × 50 %@ %@ Golf Drill · 20s rest";
+"next_focus.drill_cue" = "Keep strokes at or under %d per length while extending your front glide — focus on quiet, efficient catch.";
+"next_focus.css_title" = "Build Aerobic Threshold Durability";
+"next_focus.css_set" = "8 × 100 %@ %@ @ %@ · 15–20s rest";
+"next_focus.css_cue" = "Stay relaxed on reps 1–4 and defend your stroke count on reps 6–8 without spiking effort.";
+"next_focus.build_title" = "Negative-Split Speed Progression";
+"next_focus.build_set" = "6 × 100 %@ %@ Descend · 15s rest";
+"next_focus.build_cue" = "Open controlled around %@ and descend smoothly to %@ on the final two reps.";
+"detail.next_focus_header" = "Next Swim Focus";
+"detail.export_fit" = "Export .FIT";
+"detail.pro_deep_title" = "Unlock Deep Lap Analysis";
+"detail.pro_deep_subtitle" = "All swim history, distance, pace, calories & share cards are always free. Upgrade to Pro for full lap diagnostics on older swims:";
+"detail.pro_deep_feat_laps" = "Coach diagnostics, inflection point & per-lap charts";
+"detail.pro_deep_feat_fixer" = "1-Tap Lap & Stroke Fixer on full history";
+"detail.pro_deep_feat_fit" = "Corrected .FIT export for Strava & training logs";
+"detail.pro_deep_cta" = "Unlock with LapPulse Pro";

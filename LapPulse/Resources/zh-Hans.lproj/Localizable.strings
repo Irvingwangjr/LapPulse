@@ -65,7 +65,7 @@
 
 /* Swim Log */
 "log.empty_filter" = "该泳姿下暂时还没有游泳记录。";
-"log.unlock_history_cta" = "升级 Pro 查看全部 %d 场完整历史";
+"log.unlock_history_cta" = "升级 Pro 解锁全部 %d 场深度分析与 .FIT 导出";
 
 /* Manual Log */
 "manual.title" = "手动记一场";
@@ -161,7 +161,7 @@
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
 "paywall.subtitle" = "解锁完整游泳生涯——无限历史记录、长期效率曲线、全泳姿 PR 墙与数据导出。";
-"paywall.feat_history" = "无限查看 Apple Watch 与健康全量历史记录";
+"paywall.feat_history" = "全历史单趟深度诊断、历史错趟修正与 .FIT 导出";
 "paywall.feat_trends" = "长期 SWOLF 与配速进步可视化曲线";
 "paywall.feat_prs" = "全泳姿 PR 荣誉墙与完整 CSV 导出";
 "paywall.feat_privacy" = "纯粹为游泳打造的沉浸式体验，零干扰专注训练";
@@ -345,3 +345,36 @@
 "swolf.scale_starter_50" = "新手入门 (100+)";
 "swolf.example_title_50" = "3 秒看懂举例（50 米池游 1 趟）";
 "swolf.tiers_title_50" = "50 米标准池效率段位";
+
+/* v1.1 Open History, Deep Diagnostics & FIT Export */
+"insight.catch_breakdown_title" = "后程抱水效率下降";
+"insight.catch_breakdown_body" = "后半程配速慢了 %.1f%%，且每趟多划了 %.1f 次 —— 疲劳导致前伸滑行变短、出现“空划”。";
+"insight.cadence_fade_title" = "有氧耐力掉频";
+"insight.cadence_fade_body" = "后半程配速慢了 %.1f%%，划频下降 %.1f 次/分，但单趟划数很稳 —— 动作没散，主要是心肺耐力/换气上限。";
+"insight.efficient_neg_split_title" = "高效后程加速";
+"insight.efficient_neg_split_body" = "后半程提速 %.1f%% 且单趟划水数未增加 —— 典型的节奏掌控与高效抱水表现。";
+"insight.inflection_title" = "体能掉速拐点";
+"insight.inflection_body" = "前半段巡航配速很稳，但从第 %d 趟（%@）起连续两趟掉速约 %.0f%%，这就是当前续航阈值。";
+"insight.aerobic_gain_title" = "有氧心肺效率提升";
+"insight.aerobic_gain_body" = "同等配速下，本场平均心率比近 30 天基线低 %.0f bpm —— 即使速度接近，心肺底子也在实打实变强。";
+"insight.aerobic_fatigue_title" = "心率负荷偏高";
+"insight.aerobic_fatigue_body" = "同等配速下平均心率比近 30 天基线高 %.0f bpm —— 身体可能累积了疲劳，下次建议安排轻松恢复游。";
+"insight.interval_set_title" = "间歇训练结构识别";
+"insight.interval_set_body" = "识别到 %d 组间歇游（纯游动占比 %.0f%%，池边休息 %@），已自动剥离休息时间还原真实配速。";
+"next_focus.drill_title" = "稳住疲劳后的单划效率";
+"next_focus.drill_set" = "4 × 50 %@ %@ 减划数练习 · 每组休 20 秒";
+"next_focus.drill_cue" = "有意识拉长前伸滑行，把单趟划水数压在 %d 次以内，找回抓水推进感。";
+"next_focus.css_title" = "拉长有氧阈值续航";
+"next_focus.css_set" = "8 × 100 %@ %@ · 目标 %@ · 休 15–20 秒";
+"next_focus.css_cue" = "前 4 组压住别冲太快，重点盯第 6–8 组配速与划水数不散架。";
+"next_focus.build_title" = "递进提速巩固水感";
+"next_focus.build_set" = "6 × 100 %@ %@ 递进组 · 休 15 秒";
+"next_focus.build_cue" = "前两组以 %@ 轻松起游，后两组平稳提速至 %@，强化后程加速能力。";
+"detail.next_focus_header" = "下次下水主项建议";
+"detail.export_fit" = "导出 .FIT";
+"detail.pro_deep_title" = "解锁完整深度分析";
+"detail.pro_deep_subtitle" = "全部历史记录、距离、配速、热量与 4:5 分享卡永久免费。升级 Pro 解锁 5 场之前历史记录的深度能力：";
+"detail.pro_deep_feat_laps" = "教练诊断、掉速拐点与每趟配速/SWOLF 曲线";
+"detail.pro_deep_feat_fixer" = "全历史 1 键错趟、泳姿与池长修正";
+"detail.pro_deep_feat_fit" = "导出修正后的标准 .FIT 文件同步第三方平台";
+"detail.pro_deep_cta" = "升级 LapPulse Pro 解锁";

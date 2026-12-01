@@ -4,7 +4,7 @@
 > 1. **Before implementing any new feature, screen, or bugfix**, add its leaf nodes to this tree first.
 > 2. **Before committing or shipping to TestFlight**, every leaf node MUST be backed by automated tests (`LapPulseTests`, `LapPulseUITests`, `sim_visual_qa.sh`, or `preflight_audit.py`) and marked `✅` (zero open gaps or unchecked items).
 
-## Feature × State Coverage Tree (30 / 30 = 100% Automated ✅)
+## Feature × State Coverage Tree (34 / 34 = 100% Automated ✅)
 
 ```text
 LapPulse Test Coverage Tree (100% Automated)
@@ -25,10 +25,11 @@ LapPulse Test Coverage Tree (100% Automated)
 │
 ├── 3. 游泳记录列表 (Swims Log)
 │   ├── 3.1 泳姿筛选（蝶泳空状态卡片 & 切回全部恢复列表） ............ ✅ XCUITest + 📸
-│   ├── 3.2 免费版 5 场上限：第 6 场锁定 -> 点击弹出 Paywall ......... ✅ XCUITest
+│   ├── 3.2 开放全历史基础遥测（含热量）+ 第 6 场深度分析锁弹 Paywall .. ✅ XCUITest
 │   ├── 3.3 点击记录 -> 堆叠详情弹窗(遮蔽 TabBar) -> ✕ 关闭返回 ...... ✅ XCUITest + 📸
 │   ├── 3.4 手动记录详情删除 & 长按菜单删除（不与横滑切 Tab 冲突） .. ✅ XCUITest
-│   └── 3.5 等距多泳姿确定性主泳姿 + 跨泳姿防误报衰减 + 短日期防截断 .. ✅ XCTest (Unit)
+│   ├── 3.5 等距多泳姿确定性主泳姿 + 跨泳姿防误报衰减 + 短日期防截断 .. ✅ XCTest (Unit)
+│   └── 3.6 热量 activeEnergyKcal 全链路展示（详/列/总览/CSV）与空值保护 ✅ XCTest + XCUITest
 │
 ├── 4. 手动记一场 & 错趟修正 (Manual Log & Lap Fixer)
 │   ├── 4.1 多泳姿混游(200自+200蛙 / 4×100 IM)分段加权算法 ........... ✅ XCTest (Unit)
@@ -42,14 +43,17 @@ LapPulse Test Coverage Tree (100% Automated)
 │   ├── 5.3 非 Pro 点击趋势曲线解锁 CTA -> 弹出 Paywall ............. ✅ XCUITest + 📸
 │   ├── 5.4 HealthKit 仅用 .lap 事件建趟（.segment 兜底）不重复计距 . ✅ XCTest (Unit)
 │   ├── 5.5 单趟 PR 按最常用池长统计 + 最佳平均配速 + 公开水域 ...... ✅ XCTest (Unit)
-│   └── 5.6 PR 最佳 SWOLF 绑定真实池长（25m/50m 标尺与段位精准匹配） .. ✅ XCTest (Unit)
+│   ├── 5.6 PR 最佳 SWOLF 绑定真实池长（25m/50m 标尺与段位精准匹配） .. ✅ XCTest (Unit)
+│   ├── 5.7 教练深度诊断（划频/划幅归因、掉速拐点、有氧心率、下次主项） ✅ XCTest (Unit)
+│   └── 5.8 Lap Fixer 修正后趋势、PR、CSV 与 .FIT 全链路数据一致性 ... ✅ XCTest (Unit)
 │
-├── 6. 设置 / 付费墙 / 分享海报 / CSV (Settings, IAP, Share & Export)
+├── 6. 设置 / 付费墙 / 分享海报 / CSV / FIT (Settings, IAP, Share & Export)
 │   ├── 6.1 公制 <-> 英制实时切换无截断 ............................. ✅ XCUITest + 📸
 │   ├── 6.2 周/月目标步进器 (+ / -) 实时增减与恢复 ................... ✅ XCUITest
-│   ├── 6.3 4:5 战报海报渲染打开关闭 + CSV 导出完整性 ................ ✅ XCUITest + XCTest + 📸
+│   ├── 6.3 4:5 战报海报渲染打开关闭 + CSV(含热量) 导出完整性 ........ ✅ XCUITest + XCTest + 📸
 │   ├── 6.4 付费墙吸底首屏免滚动 CTA、恢复购买无闪退与防重叠关闭 ...... ✅ XCUITest + 📸
-│   └── 6.5 已有真实记录时设置内演示模式开关即时生效 + 同步状态引导 .... ✅ XCUITest + 📸
+│   ├── 6.5 已有真实记录时设置内演示模式开关即时生效 + 同步状态引导 .... ✅ XCUITest + 📸
+│   └── 6.6 Garmin FIT 2.0 二进制导出（Header/CRC-16/修正后泳趟） ... ✅ XCTest (Unit)
 │
 └── 7. 多语言 & 发版红线 (5-Locale & Compliance)
     ├── 7.1 5 国 Localizable.strings 语法 / Key 对齐 / %@ 防崩 ...... ✅ preflight_audit CI
@@ -57,7 +61,7 @@ LapPulse Test Coverage Tree (100% Automated)
     └── 7.3 中文(zh-Hans) + 德文(de) + 英文(en) 多语言长文案防爆版截屏 ✅ sim_visual_qa CI
 ```
 
-## Traceability Checklist (30 / 30 Automated)
+## Traceability Checklist (34 / 34 Automated)
 
 - [x] `1.1` 6-step swimmer onboarding -> Pool Hub (`LapPulseFlowUITests.testOnboardingCompleteFlowReachesPoolHub`, `qa_splash/onb_1/onb_4/onb_5.png`)
 - [x] `1.2` Mid-onboarding Skip -> Pool Hub (`LapPulseFlowUITests.testOnboardingSkipDirectToHubFlow`)
@@ -71,10 +75,11 @@ LapPulse Test Coverage Tree (100% Automated)
 - [x] `2.6` SWOLF 3-second visual explainer open & dismiss (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `qa_swolf.png`)
 - [x] `2.7` Per-session non-stacking trend bars, pull-to-refresh & HealthKit foreground auto-sync (`PoolHubView`, `HealthKitSwimService`, `qa_hub.png`)
 - [x] `3.1` Stroke filter empty state (Butterfly) & restore All (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`)
-- [x] `3.2` Free 5-swim cap: 6th locked row presents Paywall (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`)
+- [x] `3.2` Open history for all swims: 6th swim opens `SwimDetailView` with free hero telemetry + calories, and tapping `proDeepAnalysisUnlockButton` presents Paywall (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`)
 - [x] `3.3` Swim log stacked sheet covers TabBar & `✕` button cleanly returns (`LapPulseFlowUITests.testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow`)
 - [x] `3.4` Manual swim conflict-free delete from stacked detail sheet & context menu (`LapPulseFlowUITests.testManualMultiStrokeCreationDemoHideAndSwipeDeleteFlow`)
 - [x] `3.5` Deterministic equal-distance multi-stroke tie-break, cross-stroke fade guard & compact date formatting (`SwimAnalyticsEngineTests.testEqualDistanceMultiStrokeTieBreakAndNoFalseFadeInsight`)
+- [x] `3.6` Active calories (`activeEnergyKcal`) shown in Detail/Log/Hub/CSV and cleanly omitted when nil or zero (`SwimAnalyticsEngineTests.testCSVExporterProducesValidHeaderAndRows`, `LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`)
 - [x] `4.1` Multi-stroke segment proportional timing & RPE/gear round-trip (`SwimAnalyticsEngineTests.testMultiStrokeManualSegmentsDistribution`, `testUnitFormattingAndGearCSVRoundTrip`)
 - [x] `4.2` Manual 4×100 IM template creation & persistence (`LapPulseFlowUITests.testManualMultiStrokeCreationDemoHideAndSwipeDeleteFlow`, `qa_manual.png`)
 - [x] `4.3` LapFixer +1 missed lap save triggers live 1,500m -> 1,525m refresh on Detail sheet (`LapPulseFlowUITests.testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow`, `qa_lapfixer.png`)
@@ -85,11 +90,14 @@ LapPulse Test Coverage Tree (100% Automated)
 - [x] `5.4` HealthKit lap reconstruction uses `.lap` only, `.segment` fallback, no double-counted distance (`SwimLapParserAndRecordsTests.testLapsAndSegmentsMixedDoesNotDoubleCountDistance`, `testLapsOnly`, `testSegmentsOnlyFallback`, `testNoLapOrSegmentEventsReturnsEmptyForCallerFallback`)
 - [x] `5.5` Lap PRs scoped to most common pool length (tie-break, yards bucket, open-water-only) & best average pace (`SwimLapParserAndRecordsTests.testLapRecordsUseMostCommonPoolLength`, `testDominantPoolTieBreaksToMostRecentAndKeepsYardsSeparate`, `testOpenWaterOnlyHasNoLapRecordsButKeepsAveragePace`, `testSwolfImprovedInsightIgnoresOtherPoolLengths`)
 - [x] `5.6` PR best SWOLF tracks true session pool length for accurate 25m/50m grading (`SwimAnalyticsEngineTests.testBestSwolfTracksTruePoolLengthForAccurateGrading`)
+- [x] `5.7` Deep Coach Diagnostics: stroke-breakdown vs. cadence-fade attribution, fatigue inflection lap, interval consistency, cross-session aerobic HR efficiency, and CSS next-swim focus (`SwimAnalyticsEngineTests.testCoachDiagnosticsAttributionInflectionAerobicAndNextSet`)
+- [x] `5.8` Post-Lap-Fixer override consistency across Trends, PRs, CSV, and `.FIT` export (`SwimAnalyticsEngineTests.testPostLapFixerConsistencyAcrossRecordsCSVAndFIT`)
 - [x] `6.1` Settings Metric <-> Imperial live switch (`LapPulseFlowUITests.testSettingsUnitSwitchAndGoalSteppersFlow`, `qa_settings.png`)
 - [x] `6.2` Weekly & Monthly goal `+ / -` steppers mutate and revert cleanly (`LapPulseFlowUITests.testSettingsUnitSwitchAndGoalSteppersFlow`)
-- [x] `6.3` 4:5 OLED Share Card open/close & CSV export header/row integrity (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `SwimAnalyticsEngineTests.testCSVExporterProducesValidHeaderAndRows`, `qa_sharecard.png`)
+- [x] `6.3` 4:5 OLED Share Card open/close & CSV export header/row integrity including Calories (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `SwimAnalyticsEngineTests.testCSVExporterProducesValidHeaderAndRows`, `qa_sharecard.png`)
 - [x] `6.4` Paywall sticky above-the-fold CTA & Restore Purchases hittable without scroll + non-overlapping cancel (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`, `qa_paywall.png`)
 - [x] `6.5` Settings Demo Mode toggle works alongside manual swims + Apple Health sync status & guide (`LapPulseFlowUITests.testManualMultiStrokeCreationDemoHideAndSwipeDeleteFlow`, `qa_settings.png`)
+- [x] `6.6` Pure-Swift Garmin FIT 2.0 binary export header magic, CRC-16, FIT epoch timestamps, and post-Lap-Fixer lengths/pool length (`SwimAnalyticsEngineTests.testFITExporterProducesValidBinaryWithCRC16AndFixedLaps`)
 - [x] `7.1` 5-locale `.strings` syntax, key parity & `%@` format crash safety (`preflight_audit.py`, `ios-ci-qa.yml`)
 - [x] `7.2` Banned copy check, trademark keyword guard, AppIcon wiring, HealthKit keys & `TEST_PLAN.md` 0-gap gate (`preflight_audit.py`, `ios-ci-qa.yml`)
 - [x] `7.3` Multi-locale (`zh-Hans`, `de`, `en`) layout overflow screenshot verification (`scripts/sim_visual_qa.sh`, `ios-ci-qa.yml`)
