@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LapPulse Review & Plan Mockups</title>
+<!--
+  LapPulse v1.2 — Swim Review + Phase Goals & Weekly Plan (UI/UX mockups)
+  Spec: specs/changes/2026-12-01-swim-review-and-plan/design.md
+  Colors mirror PoolPalette (LapPulse/Views/PoolTheme.swift). iPhone frame = 390 x 844 pt.
+  Render PNGs: node docs/design/2026-12-01-swim-review-and-plan/render.js
+-->
+<style>
+  :root {
+    --base: #000000; --card: #0E1116; --elev: #151A22;
+    --hair: rgba(255,255,255,.09); --hair2: rgba(255,255,255,.06);
+    --blue: #0A84FF; --aqua: #38BDF8; --mint: #30D158; --gold: #E5C07B; --coral: #FF453A;
+    --t1: #fff; --t2: rgba(255,255,255,.84); --t3: rgba(255,255,255,.54); --t4: rgba(255,255,255,.34);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1b1d22; font-family: -apple-system, "SF Pro Text", "PingFang SC", "WenQuanYi Zen Hei", sans-serif; color: var(--t1); padding: 32px 16px; }
+  .board { display: flex; flex-direction: column; gap: 18px; padding: 28px; margin: 0 auto 40px; width: max-content; max-width: 100%; background: #26292f; border-radius: 28px; }
+  .board > h2 { font-size: 20px; font-weight: 700; }
+  .board > p.note { font-size: 13px; color: var(--t3); max-width: 860px; line-height: 1.5; }
+  .row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .caption { font-size: 12px; color: var(--t3); text-align: center; margin-top: 8px; }
+
+  .phone { width: 390px; height: 844px; background: var(--base); border-radius: 48px; overflow: hidden; position: relative; border: 10px solid #0b0c0f; box-shadow: 0 0 0 1px #3a3d44; }
+  .phone.tall { height: auto; min-height: 844px; padding-bottom: 24px; }
+  .status { height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 0 30px; font-size: 15px; font-weight: 600; }
+  .screen { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+  .navbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 6px; }
+  .navbar h1 { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
+  .iconbtn { width: 32px; height: 32px; border-radius: 16px; background: rgba(255,255,255,.08); display: grid; place-items: center; font-size: 15px; color: var(--t2); }
+
+  .card { background: var(--card); border: .5px solid var(--hair); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .card-h { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+  .card-h .sub { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--t3); }
+  .dot { width: 6px; height: 6px; border-radius: 3px; display: inline-block; }
+  .hl { height: .5px; background: var(--hair); }
+  .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .t3 { color: var(--t3); } .t2 { color: var(--t2); } .mint { color: var(--mint); } .coral { color: var(--coral); } .aqua { color: var(--aqua); } .gold { color: var(--gold); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: .5px solid var(--hair); background: rgba(255,255,255,.05); color: var(--t2); white-space: nowrap; }
+  .chip.mint { color: var(--mint); border-color: rgba(48,209,88,.35); }
+  .chip.coral { color: var(--coral); border-color: rgba(255,69,58,.35); }
+  .chip.aqua { color: var(--aqua); border-color: rgba(56,189,248,.35); }
+
+  /* hero (existing) */
+  .hero { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; padding: 4px 2px 2px; }
+  .hero .v { font-size: 22px; font-weight: 700; } .hero .l { font-size: 11px; color: var(--t3); margin-top: 2px; }
+  .existing { opacity: .45; }
+
+  /* score row */
+  .score-row { display: flex; align-items: center; gap: 16px; }
+  .big { font-family: "SF Pro Rounded", -apple-system, "WenQuanYi Zen Hei", sans-serif; font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+  .big small { font-size: 18px; color: var(--t3); font-weight: 600; margin-left: 2px; }
+  .subs { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .subbar { display: grid; grid-template-columns: 34px 1fr 30px; align-items: center; gap: 8px; font-size: 12px; color: var(--t3); }
+  .subbar b { color: var(--t1); font-size: 14px; text-align: right; }
+  .track { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .fill { height: 100%; border-radius: 3px; background: var(--aqua); }
+  .verdict { font-size: 15px; line-height: 1.5; color: var(--t2); }
+  .verdict b { color: var(--t1); }
+  .info { font-size: 11px; color: var(--t4); display: flex; align-items: center; gap: 4px; }
+
+  .cmp { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; font-size: 13px; padding: 2px 0; }
+  .cmp .lbl { color: var(--t2); } .cmp .ref { color: var(--t3); font-size: 12px; } .cmp .delta { font-weight: 600; text-align: right; min-width: 96px; }
+  .chev { color: var(--t4); font-size: 13px; }
+
+  .quarters { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; border: .5px solid var(--hair); border-radius: 14px; overflow: hidden; }
+  .q { padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; border-right: .5px solid var(--hair); position: relative; }
+  .q:last-child { border-right: 0; }
+  .q .r { font-size: 10px; color: var(--t4); } .q .p { font-size: 15px; font-weight: 700; } .q .s { font-size: 11px; color: var(--t3); }
+  .q.hit { background: rgba(48,209,88,.06); }
+  .q .flag { font-size: 10px; font-weight: 700; color: var(--mint); margin-top: 2px; }
+  .hrline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--t2); }
+
+  /* sheet */
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 120px; background: var(--elev); border-radius: 22px 22px 0 0; padding: 10px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .grab { width: 36px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); margin: 0 auto 4px; }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+  .rail { position: relative; height: 26px; }
+  .rail .line { position: absolute; top: 12px; left: 0; right: 0; height: 2px; background: rgba(255,255,255,.12); }
+  .rail .tick { position: absolute; top: 6px; width: 2px; height: 14px; background: rgba(255,255,255,.3); }
+  .rail .tl { position: absolute; top: -2px; font-size: 10px; color: var(--t4); transform: translateX(-50%); white-space: nowrap; }
+  .rail .me { position: absolute; top: 5px; width: 16px; height: 16px; border-radius: 8px; background: var(--aqua); box-shadow: 0 0 0 4px rgba(56,189,248,.2); transform: translateX(-50%); }
+  .railrow { display: flex; flex-direction: column; gap: 6px; }
+  .railrow .h { display: flex; justify-content: space-between; font-size: 13px; }
+
+  /* tabbar */
+  .tabbar { position: absolute; bottom: 22px; left: 16px; right: 16px; height: 62px; border-radius: 31px; background: rgba(20,22,28,.92); border: .5px solid var(--hair); display: grid; grid-template-columns: repeat(5,1fr); align-items: center; backdrop-filter: blur(20px); }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--t4); }
+  .tab i { font-style: normal; font-size: 18px; }
+  .tab.on { color: var(--mint); }
+  .tab.new::after { content: "NEW"; font-size: 8px; font-weight: 800; color: #000; background: var(--mint); padding: 1px 4px; border-radius: 4px; margin-top: 1px; }
+
+  /* plan */
+  .phase { font-size: 13px; color: var(--t3); margin-top: -8px; }
+  .diag { font-size: 17px; font-weight: 700; line-height: 1.45; }
+  .ingr { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .ing { border: .5px solid var(--hair); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+  .ing .k { font-size: 11px; color: var(--t3); } .ing .d { font-size: 13px; font-weight: 700; } .ing .v { font-size: 12px; color: var(--aqua); }
+  .plus { text-align: center; font-size: 12px; color: var(--t3); }
+  .goal { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; }
+  .ring { width: 38px; height: 38px; border-radius: 19px; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .goal .n { font-size: 12px; color: var(--t3); } .goal .t { font-size: 16px; font-weight: 700; }
+  .goal .last { font-size: 12px; text-align: right; }
+  .sess { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 4px 0; }
+  .st { width: 18px; height: 18px; border-radius: 9px; border: 1.5px solid var(--t4); display: grid; place-items: center; font-size: 10px; }
+  .st.done { background: var(--mint); border-color: var(--mint); color: #000; font-weight: 800; }
+  .st.part { border-color: var(--aqua); background: linear-gradient(90deg, var(--aqua) 50%, transparent 50%); }
+  .st.today { border-color: var(--aqua); box-shadow: 0 0 0 3px rgba(56,189,248,.18); }
+  .sess .nm { font-size: 14px; font-weight: 600; } .sess .ms { font-size: 12px; color: var(--t3); margin-top: 2px; }
+  .sess .dist { font-size: 12px; color: var(--t3); text-align: right; }
+  .weekdots { display: flex; gap: 6px; }
+  .recent { display: grid; grid-template-columns: 44px 1fr 34px; gap: 10px; align-items: center; padding: 3px 0; }
+  .recent .dt { font-size: 12px; color: var(--t3); } .recent .ty { font-size: 13px; font-weight: 600; } .recent .vd { font-size: 12px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent .sc { font-size: 18px; font-weight: 800; text-align: right; }
+
+  /* session sheet */
+  .blk { display: flex; flex-direction: column; gap: 6px; }
+  .blk .h { font-size: 12px; color: var(--t3); font-weight: 600; letter-spacing: .5px; }
+  .line2 { display: flex; justify-content: space-between; font-size: 14px; color: var(--t2); }
+  .main { border: .5px solid rgba(56,189,248,.35); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .main .big2 { font-size: 22px; font-weight: 800; }
+  .targets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cue { font-size: 13px; color: var(--t2); background: rgba(255,255,255,.04); border-radius: 12px; padding: 10px 12px; }
+  .banner { border: .5px solid rgba(48,209,88,.35); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .btn { height: 48px; border-radius: 24px; display: grid; place-items: center; font-size: 16px; font-weight: 700; }
+  .btn.pri { background: var(--blue); color: #fff; }
+  .btn.sec { background: rgba(255,255,255,.08); color: var(--t1); }
+
+  /* states */
+  .blur { filter: blur(5px); opacity: .6; pointer-events: none; }
+  .lockwrap { position: relative; }
+  .lockcta { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(255,255,255,.06); border-radius: 12px; padding: 3px; }
+  .seg div { text-align: center; font-size: 14px; padding: 8px 0; border-radius: 9px; color: var(--t2); }
+  .seg .on { background: rgba(255,255,255,.16); color: #fff; font-weight: 700; }
+  .q2 { font-size: 13px; color: var(--t3); margin-bottom: 6px; }
+  .opt { border: .5px solid var(--hair); border-radius: 14px; padding: 12px; font-size: 14px; display: flex; justify-content: space-between; }
+  .opt.on { border-color: var(--aqua); }
+  .anno { font-size: 11px; color: var(--gold); border: 1px dashed rgba(229,192,123,.5); border-radius: 10px; padding: 6px 8px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ============ 01 REVIEW CARD ============ -->
+<section class="board" id="m01">
+  <h2>01 · 训练复盘卡片 (SwimDetailView 顶部)</h2>
+  <p class="note">放在原「教练洞察」之前。类型 + 总分 + 一句话结论免费；三项对比、分段、心率代价沿用 v1.1 的 <code>isDeepAnalysisUnlocked</code>。示例数据取自真实 11/19 连续 1000m。</p>
+  <div class="row">
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="screen">
+          <div class="navbar"><span class="iconbtn">✕</span><span style="font-size:15px;font-weight:600">11月19日 · 25m 泳池</span><span class="iconbtn">⋯</span></div>
+          <div class="hero existing">
+            <div><div class="v mono">1,000<span style="font-size:13px">m</span></div><div class="l">距离</div></div>
+            <div><div class="v mono">22:20</div><div class="l">总用时</div></div>
+            <div><div class="v mono">2:00</div><div class="l">纯游配速/100m</div></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="chip aqua">→ 连续游</span><span class="sub">训练复盘 · ⓘ</span></div>
+            <div class="score-row">
+              <div class="big mono">8.5<small>/10</small></div>
+              <div class="subs">
+                <div class="subbar"><span>成绩</span><div class="track"><div class="fill" style="width:100%"></div></div><b class="mono">10</b></div>
+                <div class="subbar"><span>技术</span><div class="track"><div class="fill" style="width:65%"></div></div><b class="mono">6.5</b></div>
+              </div>
+            </div>
+            <div class="verdict"><b>1000m 真实成绩目前最好，</b>最后 250m 还能明显加速，平均只有 9.35 划。</div>
+            <div class="hl"></div>
+            <div class="cmp"><span class="lbl"><span class="dot" style="background:var(--gold)"></span>&nbsp; 1000m 最佳</span><span class="ref">此前 11/6</span><span class="delta mint mono">快 38s ↑</span></div>
+            <div class="cmp"><span class="lbl">技术最好的一次</span><span class="ref">9/23</span><span class="delta coral mono">SWOLF +3 · 慢 5s <span class="chev">›</span></span></div>
+            <div class="cmp"><span class="lbl">近 4 周平均</span><span class="ref">6 次</span><span class="delta mint mono">快 6s/100m <span class="chev">›</span></span></div>
+            <div class="hl"></div>
+            <div class="card-h" style="font-size:13px">分段表现 <span class="sub">配速/100m · 划/趟 · SWOLF</span></div>
+            <div class="quarters mono">
+              <div class="q"><span class="r">0–250</span><span class="p">2:01</span><span class="s">9.2 · 40</span></div>
+              <div class="q"><span class="r">250–500</span><span class="p">2:02</span><span class="s">9.4 · 41</span></div>
+              <div class="q"><span class="r">500–750</span><span class="p">2:01</span><span class="s">9.4 · 41</span></div>
+              <div class="q hit"><span class="r">750–1000</span><span class="p mint">1:56</span><span class="s">9.4 · 39</span><span class="flag">加速 ↑</span></div>
+            </div>
+            <div class="hrline"><span class="dot" style="background:var(--coral)"></span> 同配速心率 <b class="mono">161</b> · 比平时 <span class="coral mono">+6 bpm</span><span class="chev" style="margin-left:auto">›</span></div>
+          </div>
+          <div class="card existing">
+            <div class="card-h">原因 <span class="sub">v1.1 Coach Diagnostics（保留）</span></div>
+            <div class="verdict" style="font-size:13px">后程加速且划数稳定 — 滑行和节奏控制良好…</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption">正常状态</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;width:300px">
+      <div class="anno">① 类型芯片决定比较范围：连续游只和「同池长 + 同泳姿 + 距离 ±15%」的连续游比。</div>
+      <div class="anno">② 总分 = (成绩 + 技术) / 2，四舍五入到 0.5。点分数或 ⓘ 打开 02 解释页。</div>
+      <div class="anno">③ 结论一句话，最多 2 行；按 design.md §5.6 模板优先级拼接。</div>
+      <div class="anno">④ 三行对比可点击，直接打开对应那次训练。没有参照就隐藏该行。</div>
+      <div class="anno">⑤ 分段：连续游按距离四等分；间歇课改为「每组一列」可横滑（最多 8 列）；&lt; 8 趟或技术课隐藏。</div>
+      <div class="anno">⑥ 颜色只用于文字/细线/小圆点，卡片背景不着色（沿用 PoolPalette 规范）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 SCORE EXPLAINER ============ -->
+<section class="board" id="m02">
+  <h2>02 · 分数怎么算（解释弹层）</h2>
+  <p class="note">medium / large detent。所有分数都能追溯到输入：基线 = 同类训练中位数（5 分），此前最佳 = 9 分，超越最佳 ≥1% = 10 分，比基线差 10% = 1 分。技术分 = 0.4·SWOLF + 0.4·划数 + 0.2·心率（本例 0.4×7 + 0.4×8 + 0.2×3 = 6.6 → 6.5）。</p>
+  <div class="row">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="navbar" style="padding:0"><span style="font-size:20px;font-weight:800">分数怎么算</span><span class="iconbtn">✕</span></div>
+        <div class="t3" style="font-size:13px">对比 6 次同类训练（连续游 · 25m · 850–1150m · 自由泳）</div>
+        <div class="card" style="background:var(--card)">
+          <div class="card-h">成绩 <span class="sub mono" style="color:#fff;font-size:15px;font-weight:700">10</span></div>
+          <div class="railrow">
+            <div class="h t3"><span>纯游配速/100m</span><span class="mono t2">2:00</span></div>
+            <div class="rail">
+              <div class="line"></div>
+              <div class="tick" style="left:3%"></div><div class="tl" style="left:6%">2:19 · 1分</div>
+              <div class="tick" style="left:44%"></div><div class="tl" style="left:44%">2:06 基线 · 5</div>
+              <div class="tick" style="left:89%"></div><div class="tl" style="left:84%">2:04 此前最佳 · 9</div>
+              <div class="me" style="left:98%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="background:var(--card)">
+          <div class="card-h">技术 <span class="sub mono" style="color:#fff;font-size:15px;font-weight:700">6.5</span></div>
+          <div class="railrow"><div class="h t3"><span>SWOLF · 权重 40%</span><span class="mono t2">40</span></div>
+            <div class="rail"><div class="line"></div><div class="tick" style="left:44%"></div><div class="tl" style="left:44%">43 基线</div><div class="tick" style="left:89%"></div><div class="tl" style="left:86%">37 最佳 9/23</div><div class="me" style="left:67%"></div></div></div>
+          <div class="railrow"><div class="h t3"><span>划/趟 · 权重 40%</span><span class="mono t2">9.35</span></div>
+            <div class="rail"><div class="line"></div><div class="tick" style="left:44%"></div><div class="tl" style="left:44%">10.4 基线</div><div class="tick" style="left:89%"></div><div class="tl" style="left:86%">9.0 最佳</div><div class="me" style="left:78%"></div></div></div>
+          <div class="railrow"><div class="h t3"><span>同配速心率 · 权重 20%</span><span class="mono coral">161 (+6)</span></div>
+            <div class="rail"><div class="line"></div><div class="tick" style="left:44%"></div><div class="tl" style="left:44%">155 基线</div><div class="me" style="left:22%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,69,58,.2)"></div></div></div>
+        </div>
+        <div class="info">ⓘ 少于 3 次同类训练时不打分，显示「校准中」。缺心率或划数时自动重新分配权重。</div>
+        <div class="card-h" style="font-size:13px">参与对比的训练 <span class="sub">6 次 ›</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 PLAN TAB TOP ============ -->
+<section class="board" id="m03">
+  <h2>03 · 计划 Tab（新）— 瓶颈诊断 + 阶段目标</h2>
+  <p class="note">新增第 5 个 Tab（插在「游泳」之后、「记录」之前，图标 target，强调色 mintLane）。目标全部从本人数据推算，可编辑；目标只在「目标距离的连续段」上判定，而不是整场平均。</p>
+  <div class="row">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="screen">
+        <div class="navbar"><h1>计划</h1><span class="iconbtn">⋯</span></div>
+        <div class="phase">第 2 / 4 周 · 连续性阶段 · 目标 1000m</div>
+        <div class="card">
+          <div class="card-h"><span class="dot" style="background:var(--gold)"></span> 当前瓶颈 <span class="sub">近 6 周 · 14 次</span></div>
+          <div class="diag">间歇游得很高效，连续长游还保持不住高效泳姿。</div>
+          <div class="ingr">
+            <div class="ing"><span class="k">效率</span><span class="d mono">11/5</span><span class="v mono">SWOLF 37</span></div>
+            <div class="ing"><span class="k">稳定</span><span class="d mono">11/3</span><span class="v mono">波动 1.8%</span></div>
+            <div class="ing"><span class="k">连续</span><span class="d mono">11/6</span><span class="v mono">1000m 不停</span></div>
+          </div>
+          <div class="plus">把三件事合在一起，就是下一个档次。</div>
+        </div>
+        <div class="card">
+          <div class="card-h">阶段目标 <span class="sub">连续 ≥500m 时判定 · 编辑</span></div>
+          <div class="goal">
+            <div class="ring mono" style="background:conic-gradient(var(--aqua) 50%, rgba(255,255,255,.08) 0)"><span style="background:var(--card);width:30px;height:30px;border-radius:15px;display:grid;place-items:center">1/2</span></div>
+            <div><div class="n">划数</div><div class="t mono">9–9.5 <span class="t3" style="font-size:12px;font-weight:500">划/趟</span></div></div>
+            <div class="last">上次 <b class="mono">9.35</b> <span class="mint">✓</span></div>
+          </div>
+          <div class="hl"></div>
+          <div class="goal">
+            <div class="ring mono" style="background:conic-gradient(var(--aqua) 50%, rgba(255,255,255,.08) 0)"><span style="background:var(--card);width:30px;height:30px;border-radius:15px;display:grid;place-items:center">1/2</span></div>
+            <div><div class="n">配速</div><div class="t mono">1:55–2:00 <span class="t3" style="font-size:12px;font-weight:500">/100m</span></div></div>
+            <div class="last">上次 <b class="mono">2:00</b> <span class="mint">✓</span></div>
+          </div>
+          <div class="hl"></div>
+          <div class="goal">
+            <div class="ring mono" style="background:rgba(255,255,255,.08)"><span style="background:var(--card);width:30px;height:30px;border-radius:15px;display:grid;place-items:center">0/2</span></div>
+            <div><div class="n">SWOLF</div><div class="t mono">≤ 39</div></div>
+            <div class="last">上次 <b class="mono">40</b> <span class="coral">✕</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab"><i>◎</i>总览</div><div class="tab"><i>☰</i>游泳</div><div class="tab on new"><i>◉</i>计划</div><div class="tab"><i>♛</i>记录</div><div class="tab"><i>⚙</i>设置</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;width:300px">
+      <div class="anno">瓶颈 5 类（优先级）：连续性差距 → 耐力 → 有氧代价 → 平台期 → 均衡。规则见 design.md §5.7。</div>
+      <div class="anno">三个「最佳成分」芯片可点，打开对应训练。对应截图里「11/5 的效率 + 11/3 的稳定 + 11/6 的连续性」。</div>
+      <div class="anno">目标环 = 已达标次数 / 需要次数(2)。达成时 .success 触感 + 可能触发 ReviewPrompter。</div>
+      <div class="anno">Tab 顺序：总览 · 游泳 · 计划 · 记录 · 设置。德语标签需验证不截断。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 PLAN TAB WEEK + RECENT ============ -->
+<section class="board" id="m04">
+  <h2>04 · 计划 Tab（下滑）— 本周计划 + 最近 5 次</h2>
+  <p class="note">训练按周递进（4 周），距离自动对齐池长（25m / 50m / 25yd）。新的 Apple Watch 训练同步后自动核对，不需要手动打卡。</p>
+  <div class="row">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="screen">
+        <div class="card">
+          <div class="card-h">本周计划 <span class="sub">第 2 / 4 周 · 11/30–12/6</span></div>
+          <div class="sess"><span class="st part"></span><div><div class="nm">连续性 A</div><div class="ms mono">4×250 @2:00 · 休 20s</div></div><div class="dist mono">1,400m<br><span class="aqua">11/30 · 2/3</span></div></div>
+          <div class="hl"></div>
+          <div class="sess"><span class="st today"></span><div><div class="nm">技术 B <span class="chip aqua" style="padding:1px 7px;font-size:10px">今天</span></div><div class="ms mono">8×50 高尔夫练习 · 目标 9 划</div></div><div class="dist mono">1,200m</div></div>
+          <div class="hl"></div>
+          <div class="sess"><span class="st"></span><div><div class="nm">测试 C</div><div class="ms mono">600m 连续 · 1:55–2:00</div></div><div class="dist mono">1,100m<br><span class="t3">周四</span></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h">最近 5 次 <span class="sub">全部 ›</span></div>
+          <div class="recent"><span class="dt mono">11/30</span><div><div class="ty">间歇 4×250</div><div class="vd">节奏稳，后两组划数上来了</div></div><span class="sc mono">8</span></div>
+          <div class="recent"><span class="dt mono">11/19</span><div><div class="ty">连续 1000m <span class="gold">●</span></div><div class="vd">1000m 真实成绩目前最好，最后 250m 加速</div></div><span class="sc mono">8.5</span></div>
+          <div class="recent"><span class="dt mono">11/17</span><div><div class="ty">技术·混合</div><div class="vd">省划不错，更像调整状态的一天</div></div><span class="sc mono">7</span></div>
+          <div class="recent"><span class="dt mono">11/6</span><div><div class="ty">连续 1000m</div><div class="vd">完全游下来，墙边衔接很紧，效率代价大</div></div><span class="sc mono">7</span></div>
+          <div class="recent"><span class="dt mono">11/5</span><div><div class="ty">间歇 8×100</div><div class="vd">高效动作还在，SWOLF 37</div></div><span class="sc mono">8</span></div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab"><i>◎</i>总览</div><div class="tab"><i>☰</i>游泳</div><div class="tab on"><i>◉</i>计划</div><div class="tab"><i>♛</i>记录</div><div class="tab"><i>⚙</i>设置</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;width:300px">
+      <div class="anno">状态圆点：○ 计划中 · ◐ 部分达成 · ● 已完成 · – 跳过 · 光圈 = 今天。</div>
+      <div class="anno">「连续性 A」按周递进：6×200 → 4×250 → 3×400 → 2×500（目标配速，休 20s）。模板见 design.md §5.9。</div>
+      <div class="anno">最近 5 次 = 截图里「如果让我给最近三次打分」的常驻版。金点 = 该距离 PR。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 SESSION SHEET ============ -->
+<section class="board" id="m05">
+  <h2>05 · 训练详情（游前 / 自动核对后）</h2>
+  <p class="note">左：游前看要练什么。右：Apple Watch 同步后自动匹配（同类型、总距离 ±20%），逐项给出达标结果，可一键跳到这次复盘。</p>
+  <div class="row">
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="dim"></div>
+        <div class="sheet" style="top:70px">
+          <div class="grab"></div>
+          <div class="navbar" style="padding:0"><div><div style="font-size:22px;font-weight:800">连续性 A</div><div class="t3" style="font-size:12px">第 2 周 · 1,400m · 约 35 分钟</div></div><span class="iconbtn">⋯</span></div>
+          <div class="blk"><div class="h">热身</div><div class="line2"><span>300 轻松自由泳</span><span class="mono t3">300</span></div><div class="line2"><span>4×50 渐快 · 休 15s</span><span class="mono t3">200</span></div></div>
+          <div class="blk"><div class="h">主项</div>
+            <div class="main">
+              <div class="big2 mono">4 × 250 <span style="font-size:14px;color:var(--t3);font-weight:600">休 20s</span></div>
+              <div class="targets"><span class="chip aqua mono">配速 1:55–2:00</span><span class="chip aqua mono">9–9.5 划/趟</span><span class="chip aqua mono">SWOLF ≤ 39</span></div>
+              <div class="t3" style="font-size:12px">每组最后 50m 保持划数，不要加划提速</div>
+            </div>
+          </div>
+          <div class="blk"><div class="h">放松</div><div class="line2"><span>200 仰泳 / 自由泳</span><span class="mono t3">200</span></div></div>
+          <div class="cue">开始前：先用 50m 找到 9 划的节奏，再进主项。</div>
+          <div style="margin-top:auto" class="btn sec">游完会自动核对 · 无需打卡</div>
+        </div>
+      </div>
+      <div class="caption">游前</div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="dim"></div>
+        <div class="sheet" style="top:70px">
+          <div class="grab"></div>
+          <div class="navbar" style="padding:0"><div><div style="font-size:22px;font-weight:800">连续性 A</div><div class="t3" style="font-size:12px">第 2 周 · 1,400m</div></div><span class="iconbtn">⋯</span></div>
+          <div class="banner">
+            <div style="font-size:13px;font-weight:700" class="mint">✓ 已自动核对 · 11/30 游泳 · 部分达成 2/3</div>
+            <div class="targets"><span class="chip mint mono">配速 1:58 ✓</span><span class="chip coral mono">划数 9.6 ✕</span><span class="chip mint mono">SWOLF 39 ✓</span></div>
+          </div>
+          <div class="blk"><div class="h">主项 · 每组结果</div>
+            <div class="quarters mono">
+              <div class="q"><span class="r">#1</span><span class="p">1:57</span><span class="s">9.3 · 38</span></div>
+              <div class="q"><span class="r">#2</span><span class="p">1:58</span><span class="s">9.4 · 39</span></div>
+              <div class="q"><span class="r">#3</span><span class="p">1:58</span><span class="s coral">9.8 · 40</span></div>
+              <div class="q"><span class="r">#4</span><span class="p">1:59</span><span class="s coral">9.9 · 40</span></div>
+            </div>
+            <div class="t3" style="font-size:12px">后两组划数超过 9.5 — 下次主项保持同样配速，先守住划数。</div>
+          </div>
+          <div class="btn pri">查看这次复盘</div>
+          <div class="t3" style="font-size:12px;text-align:center">⋯ 菜单：标记为已完成 · 跳过 · 改为其他训练</div>
+        </div>
+      </div>
+      <div class="caption">自动核对后</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 STATES ============ -->
+<section class="board" id="m06">
+  <h2>06 · 状态：校准中 / 免费版 / 首次设置 / 总览今日计划</h2>
+  <p class="note">免费版：类型 + 总分 + 结论在所有训练上可见；深度复盘遵循 v1.1 规则（最近 5 次免费）；计划只展示第 1 周第 1 节，其余模糊 + 付费墙。</p>
+  <div class="row">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="screen">
+        <div class="t3" style="font-size:12px;font-weight:600">校准中（同类训练 &lt; 3 次）</div>
+        <div class="card">
+          <div class="card-h"><span class="chip aqua">↻ 间歇</span><span class="sub">训练复盘</span></div>
+          <div class="score-row">
+            <div class="ring mono" style="width:64px;height:64px;border-radius:32px;background:conic-gradient(var(--aqua) 66%, rgba(255,255,255,.08) 0)"><span style="background:var(--card);width:54px;height:54px;border-radius:27px;display:grid;place-items:center;font-size:16px">2/3</span></div>
+            <div class="verdict" style="font-size:14px">校准中 · 再游 <b>1</b> 次同类训练即可评分</div>
+          </div>
+        </div>
+        <div class="t3" style="font-size:12px;font-weight:600">免费版 · 最近 5 次之外的旧训练</div>
+        <div class="card">
+          <div class="card-h"><span class="chip aqua">→ 连续游</span><span class="sub">训练复盘</span></div>
+          <div class="score-row"><div class="big mono" style="font-size:44px">7<small>/10</small></div><div class="verdict" style="font-size:14px"><b>完全游下来，</b>墙边衔接很紧，但效率代价偏大。</div></div>
+          <div class="lockwrap">
+            <div class="blur">
+              <div class="cmp"><span class="lbl">1000m 最佳</span><span class="ref">10/28</span><span class="delta mint">快 12s</span></div>
+              <div class="quarters mono" style="margin-top:8px"><div class="q"><span class="p">2:05</span></div><div class="q"><span class="p">2:07</span></div><div class="q"><span class="p">2:09</span></div><div class="q"><span class="p">2:08</span></div></div>
+            </div>
+            <div class="lockcta"><span class="chip aqua">🔒 解锁深度复盘 · Pro</span></div>
+          </div>
+        </div>
+        <div class="t3" style="font-size:12px;font-weight:600">总览 Tab · 今日计划行</div>
+        <div class="card" style="padding:12px 16px">
+          <div class="sess"><span class="st today"></span><div><div class="nm">今天 · 技术 B · 1,200m</div><div class="ms">8×50 高尔夫练习 · 目标 9 划</div></div><span class="chev">›</span></div>
+        </div>
+        <div class="card" style="padding:12px 16px">
+          <div class="sess"><span class="st"></span><div><div class="nm t2">今天休息 · 下次 周四</div><div class="ms">测试 C · 600m 连续</div></div><span class="chev">›</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="screen">
+        <div class="navbar"><h1 style="font-size:26px">生成你的 4 周计划</h1></div>
+        <div class="t3" style="font-size:13px;margin-top:-8px">根据你最近 14 次游泳，瓶颈是「连续性」。</div>
+        <div><div class="q2">每周游几次</div><div class="seg"><div>2</div><div class="on">3</div><div>4</div></div></div>
+        <div><div class="q2">目标连续距离</div><div class="seg mono"><div>500</div><div class="on">1000</div><div>1500</div><div>2000</div></div><div class="t3" style="font-size:11px;margin-top:6px">已按你最常游的 25m 泳池对齐 · 你最长连续 1000m</div></div>
+        <div><div class="q2">临界配速（CSS）</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="opt on"><span>根据我的记录估算</span><span class="mono aqua">≈ 1:58/100m</span></div>
+            <div class="opt"><span>我做过 400+200 测试</span><span class="t3">输入 ›</span></div>
+          </div>
+        </div>
+        <div class="card" style="gap:6px">
+          <div class="card-h" style="font-size:13px">将生成的目标</div>
+          <div class="t2 mono" style="font-size:13px">划数 9–9.5 · 配速 1:55–2:00 · SWOLF ≤ 39</div>
+        </div>
+        <div class="btn pri" style="margin-top:8px">生成我的 4 周计划</div>
+        <div class="t3" style="font-size:11px;text-align:center">全部在本机计算，不上传任何数据</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
