@@ -7,6 +7,11 @@ struct LapPulseApp: App {
     @State private var swimRepo = SwimRepository()
     @State private var profileStore = SwimmerProfileStore()
 
+    init() {
+        LapObservability.configureIfNeeded()
+        LapTelemetry.track("app_launched")
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

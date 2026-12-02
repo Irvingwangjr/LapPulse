@@ -20,6 +20,7 @@ struct SwimDetailView: View {
     @State private var showingShareCard = false
     @State private var showingSwolfGuide = false
     @State private var showingLocalPaywall = false
+    @State private var localPaywallTrigger = "swim_detail"
     @State private var fitExportItem: FITExportItem?
 
     private var isDeepAnalysisUnlocked: Bool {
@@ -93,7 +94,7 @@ struct SwimDetailView: View {
                     if isDeepAnalysisUnlocked {
                         showingLapFixer = true
                     } else {
-                        showingLocalPaywall = true
+                        presentLocalPaywall(trigger: "detail_lap_fixer")
                     }
                 } label: {
                     Image(systemName: "wrench.and.screwdriver.fill")
@@ -106,10 +107,12 @@ struct SwimDetailView: View {
                     PoolHaptics.impact(.light)
                     if storeManager.isPro {
                         if let url = SwimFITExporter.exportURL(session: session, unit: unit) {
+                            LapTelemetry.track("fit_export_tapped")
+                            LapObservability.log("export", level: .info, "Exported FIT file")
                             fitExportItem = FITExportItem(url: url)
                         }
                     } else {
-                        showingLocalPaywall = true
+                        presentLocalPaywall(trigger: "detail_fit_export")
                     }
                 } label: {
                     Image(systemName: "doc.badge.arrow.up")
@@ -169,6 +172,7 @@ struct SwimDetailView: View {
         .sheet(isPresented: $showingLocalPaywall) {
             PaywallView()
                 .environment(storeManager)
+                .trackLapScreenDwell("paywall", properties: ["trigger": localPaywallTrigger])
         }
         .sheet(item: $fitExportItem) { item in
             FITActivityShareSheet(url: item.url)
@@ -177,11 +181,19 @@ struct SwimDetailView: View {
         .onAppear {
             onSessionReviewed()
         }
+        .trackLapScreenDwell("swim_detail", properties: ["is_manual": session.isManualRecord, "is_deep_unlocked": isDeepAnalysisUnlocked])
         .preferredColorScheme(.dark)
     }
 
     private var hasHeartRateZones: Bool {
         session.heartRateZoneMinutes.values.reduce(0, +) > 0.5
+    }
+
+    private func presentLocalPaywall(trigger: String) {
+        localPaywallTrigger = trigger
+        LapTelemetry.track("paywall_shown", properties: ["trigger": trigger])
+        LapObservability.log("paywall", level: .info, "Presented paywall", attributes: ["trigger": trigger])
+        showingLocalPaywall = true
     }
 
     // MARK: - Borderless Editorial Hero Telemetry (Directly on OLED Black — Zero Card-In-Card!)
@@ -765,7 +777,7 @@ struct SwimDetailView: View {
 
             Button {
                 PoolHaptics.impact(.medium)
-                showingLocalPaywall = true
+                presentLocalPaywall(trigger: "detail_deep_analysis")
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "lock.open.fill")

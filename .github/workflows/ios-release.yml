@@ -30,6 +30,7 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -77,9 +78,20 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             PRODUCT_BUNDLE_IDENTIFIER="$APP_IDENTIFIER" \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            SENTRY_DSN="$SENTRY_DSN" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
+
+      - name: Strip unlinked Sentry.framework stub before exportArchive
+        run: |
+          APP_DIR="$RUNNER_TEMP/${APP_NAME}.xcarchive/Products/Applications/${APP_NAME}.app"
+          SENTRY_FW="$APP_DIR/Frameworks/Sentry.framework"
+          if [ -d "$SENTRY_FW" ] && ! otool -L "$APP_DIR/${APP_NAME}" | grep -q "Sentry.framework"; then
+            echo "Removing unlinked Sentry.framework stub (Sentry is statically linked into ${APP_NAME})"
+            rm -rf "$SENTRY_FW"
+            rmdir "$APP_DIR/Frameworks" 2>/dev/null || true
+          fi
 
       - name: Cloud-Sign and Upload to App Store Connect / TestFlight
         if: ${{ !inputs.skip_upload }}

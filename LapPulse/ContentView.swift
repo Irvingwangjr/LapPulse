@@ -21,6 +21,7 @@ struct ContentView: View {
     @State private var selectedTab: PoolTab = .hub
     @State private var pagerState = PoolTabPagerState()
     @State private var showingPaywall = false
+    @State private var paywallTrigger: String = "unknown"
     @State private var showingManualAdd = false
     @State private var showingOnboardingReplay = false
     @State private var reviewedSessionsCount = 0
@@ -52,6 +53,8 @@ struct ContentView: View {
                     monthlyGoalMeters: $monthlyGoalMeters,
                     weeklyGoalMeters: $weeklyGoalMeters,
                     onComplete: {
+                        LapTelemetry.track("onboarding_completed")
+                        LapObservability.log("onboarding", level: .info, "Completed onboarding")
                         withAnimation(PoolMotion.bouncy) {
                             hasCompletedOnboarding = true
                         }
@@ -59,6 +62,7 @@ struct ContentView: View {
                 )
                 .environment(swimRepo)
                 .environment(profileStore)
+                .trackLapScreenDwell("onboarding")
                 .transition(.opacity)
             } else {
                 mainAppContent
@@ -70,6 +74,7 @@ struct ContentView: View {
             #if DEBUG
             applyDebugLaunchOverrides()
             #endif
+            LapDwellTracker.shared.onAppForegrounded()
             recomputeDerivedCache()
             #if DEBUG
             scheduleDebugOverlaySheetIfNeeded()
@@ -77,6 +82,16 @@ struct ContentView: View {
         }
         .onChange(of: dataFingerprint) { _, _ in
             recomputeDerivedCache()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            switch newPhase {
+            case .active:
+                LapDwellTracker.shared.onAppForegrounded()
+            case .background:
+                LapDwellTracker.shared.onAppBackgrounded()
+            default:
+                break
+            }
         }
     }
 
@@ -99,7 +114,7 @@ struct ContentView: View {
                     weeklyGoalMeters: weeklyGoalMeters,
                     onShowPaywall: {
                         PoolHaptics.impact(.light)
-                        showingPaywall = true
+                        presentPaywall(trigger: tabScreenName(for: selectedTab))
                     },
                     onShowManualAdd: {
                         PoolHaptics.impact(.medium)
@@ -128,7 +143,7 @@ struct ContentView: View {
                     unit: unit,
                     onShowPaywall: {
                         PoolHaptics.impact(.light)
-                        showingPaywall = true
+                        presentPaywall(trigger: tabScreenName(for: selectedTab))
                     },
                     onShowManualAdd: {
                         PoolHaptics.impact(.medium)
@@ -146,7 +161,7 @@ struct ContentView: View {
                     unit: unit,
                     onShowPaywall: {
                         PoolHaptics.impact(.light)
-                        showingPaywall = true
+                        presentPaywall(trigger: tabScreenName(for: selectedTab))
                     }
                 )
                 .trackPoolTabProgress(index: PoolTab.records.rawValue, in: "poolTabPager", pagerState: pagerState)
@@ -159,7 +174,7 @@ struct ContentView: View {
                     weeklyGoalMeters: $weeklyGoalMeters,
                     onShowPaywall: {
                         PoolHaptics.impact(.light)
-                        showingPaywall = true
+                        presentPaywall(trigger: tabScreenName(for: selectedTab))
                     },
                     onReplayOnboarding: {
                         PoolHaptics.impact(.medium)
@@ -175,6 +190,10 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onChange(of: selectedTab) { _, newTab in
                 pagerState.progress = CGFloat(newTab.rawValue)
+                LapDwellTracker.shared.switchRootTab(to: tabScreenName(for: newTab))
+            }
+            .onAppear {
+                LapDwellTracker.shared.switchRootTab(to: tabScreenName(for: selectedTab))
             }
 
             FloatingPoolTabBar(selectedTab: $selectedTab, pagerState: pagerState)
@@ -224,12 +243,14 @@ struct ContentView: View {
         .sheet(isPresented: $showingPaywall) {
             PaywallView()
                 .environment(storeManager)
+                .trackLapScreenDwell("paywall", properties: ["trigger": paywallTrigger])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
         }
         .sheet(isPresented: $showingManualAdd) {
             ManualSwimFormView(unit: unit)
                 .environment(swimRepo)
+                .trackLapScreenDwell("manual_swim_form")
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
         }
@@ -298,6 +319,22 @@ struct ContentView: View {
             if newPhase == .active {
                 Task { await swimRepo.autoSyncIfEligible() }
             }
+        }
+    }
+
+    private func presentPaywall(trigger: String) {
+        paywallTrigger = trigger
+        LapTelemetry.track("paywall_shown", properties: ["trigger": trigger])
+        LapObservability.log("paywall", level: .info, "Presented paywall", attributes: ["trigger": trigger])
+        showingPaywall = true
+    }
+
+    private func tabScreenName(for tab: PoolTab) -> String {
+        switch tab {
+        case .hub: return "pool_hub"
+        case .log: return "swim_log_list"
+        case .records: return "records_trends"
+        case .settings: return "settings"
         }
     }
 

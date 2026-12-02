@@ -263,6 +263,8 @@ struct SettingsView: View {
                     set: {
                         PoolHaptics.selection()
                         swimRepo.useDemoData = $0
+                        LapTelemetry.track("demo_mode_toggled", properties: ["enabled": $0])
+                        LapObservability.log("settings", level: .info, "Demo mode toggled", attributes: ["enabled": String($0)])
                     }
                 )
             ) {
@@ -440,6 +442,10 @@ struct SettingsView: View {
                                 .foregroundStyle(.white.opacity(0.35))
                         }
                     }
+                    .simultaneousGesture(TapGesture().onEnded {
+                        LapTelemetry.track("csv_export_tapped")
+                        LapObservability.log("export", level: .info, "Exported CSV file")
+                    })
                 }
             } else {
                 Button(action: onShowPaywall) {

@@ -647,6 +647,14 @@ struct ManualSwimFormView: View {
         modelContext.insert(record)
         try? modelContext.save()
         swimRepo.useDemoData = false
+        LapTelemetry.track("manual_swim_saved", properties: [
+            "segment_count": segments.count,
+            "is_open_water": isOpenWater,
+            "has_gear": !selectedGear.isEmpty
+        ])
+        LapObservability.log("manual", level: .info, "Saved manual swim record", attributes: [
+            "segment_count": String(segments.count)
+        ])
         PoolHaptics.notify(.success)
         dismiss()
     }

@@ -231,6 +231,7 @@ struct PaywallView: View {
         let isSelected = selectedProductID == product.id
         return Button {
             PoolHaptics.selection()
+            LapTelemetry.track("paywall_plan_selected", properties: ["product_id": product.id])
             withAnimation(PoolMotion.snappy) {
                 selectedProductID = product.id
             }
