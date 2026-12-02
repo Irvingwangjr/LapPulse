@@ -1,0 +1,34 @@
+{
+  "stack": "ios",
+  "default_branch": "main",
+  "allowed_actors": [
+    "Irvingwangjr"
+  ],
+  "local_checks": [
+    "./scripts/sim_visual_qa.sh"
+  ],
+  "required_ci_checks": [
+    "test-and-visual-qa",
+    "agy/code-review"
+  ],
+  "high_risk_paths": [],
+  "models": {
+    "dev": [
+      "gemini-4-neon-medium",
+      "gemini-4-carbon-high",
+      "claude-sonnet-5-5-medium"
+    ],
+    "review": [
+      "claude-sonnet-5-5-medium",
+      "gemini-4-neon-medium",
+      "claude-opus-5-5-high"
+    ]
+  },
+  "max_rounds": 3,
+  "timeouts": {
+    "dev_seconds": 2400,
+    "review_seconds": 480,
+    "local_check_seconds": 900,
+    "max_continuations": 3
+  }
+}
