@@ -133,17 +133,34 @@ final class LapPulseFlowUITests: XCTestCase {
         butterflyChip.tap()
         XCTAssertTrue(app.otherElements["logEmptyFilterView"].waitForExistence(timeout: 4) || app.staticTexts["logEmptyFilterView"].waitForExistence(timeout: 4), "Empty stroke filter state must render")
 
-        // 2. Restore All filter -> tap locked 6th session (Free limit = 5) -> Paywall opens
+        // 2. Restore All filter -> tap 6th session: OPEN HISTORY shows free hero telemetry + calories,
+        //    while deep analysis card offers `proDeepAnalysisUnlockButton` -> Paywall opens!
         app.buttons["strokeFilter_all"].tap()
-        let lockedRow = app.buttons["swimRow_5"]
-        if !lockedRow.isHittable {
+        let olderRow = app.buttons["swimRow_5"]
+        if !olderRow.isHittable {
             app.swipeUp()
         }
-        XCTAssertTrue(lockedRow.waitForExistence(timeout: 5), "6th swim row should exist")
-        lockedRow.tap()
+        XCTAssertTrue(olderRow.waitForExistence(timeout: 5), "6th swim row should exist")
+        olderRow.tap()
+
+        let detailClose = app.buttons["swimDetailCloseButton"]
+        XCTAssertTrue(detailClose.waitForExistence(timeout: 5), "Tapping 6th historical swim must open SwimDetailView (never hard-block history)")
+        XCTAssertTrue(app.staticTexts["swimDetailDistanceLabel"].waitForExistence(timeout: 3), "Free hero distance must render on older swims")
+        XCTAssertTrue(
+            app.otherElements["swimDetailCaloriesPill"].waitForExistence(timeout: 3)
+                || app.staticTexts["swimDetailCaloriesPill"].waitForExistence(timeout: 3),
+            "Active calories pill must render on SwimDetailView"
+        )
+
+        let unlockDeepBtn = app.buttons["proDeepAnalysisUnlockButton"]
+        if !unlockDeepBtn.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(unlockDeepBtn.waitForExistence(timeout: 5), "Older swim must present Pro Deep Analysis unlock CTA for Free users")
+        unlockDeepBtn.tap()
 
         let paywallCancel = app.buttons["paywallCancelButton"]
-        XCTAssertTrue(paywallCancel.waitForExistence(timeout: 5), "Tapping 6th locked swim must open PaywallView")
+        XCTAssertTrue(paywallCancel.waitForExistence(timeout: 5), "Tapping Deep Analysis unlock CTA must open PaywallView")
 
         // Sticky bottom CTA & Restore Purchases must be immediately visible above the fold WITHOUT scrolling!
         let purchaseBtn = app.buttons["paywallPurchaseButton"]
@@ -154,6 +171,9 @@ final class LapPulseFlowUITests: XCTestCase {
         XCTAssertTrue(restoreBtn.exists && restoreBtn.isHittable, "Restore Purchases must be pinned above the fold without scrolling")
         restoreBtn.tap()
         paywallCancel.tap()
+
+        XCTAssertTrue(detailClose.waitForExistence(timeout: 5), "Dismissing Paywall returns to SwimDetailView")
+        detailClose.tap()
 
         // 3. Switch to Records & CSS tab -> tap Pro SWOLF Trend CTA -> Paywall opens
         let recordsTab = app.buttons["tabButton_2"]

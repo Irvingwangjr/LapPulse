@@ -56,19 +56,12 @@ struct SwimLogListView: View {
                         .accessibilityIdentifier("logEmptyFilterView")
                     } else {
                         ForEach(Array(filteredSessions.enumerated()), id: \.element.id) { idx, session in
-                            let isLocked = !storeManager.isPro && idx >= AppConfig.freeItemLimit
-                            if isLocked {
-                                Button(action: onShowPaywall) {
-                                    sessionRow(session: session, locked: true)
-                                }
-                                .buttonStyle(BouncyButtonStyle(scale: 0.985))
-                                .accessibilityIdentifier("swimRow_\(idx)")
-                            } else if session.isManualRecord, let manualObj = manualRecords.first(where: { $0.recordID == session.id }) {
+                            if session.isManualRecord, let manualObj = manualRecords.first(where: { $0.recordID == session.id }) {
                                 Button {
                                     PoolHaptics.impact(.light)
                                     selectedDetailSessionID = session.id
                                 } label: {
-                                    sessionRow(session: session, locked: false)
+                                    sessionRow(session: session)
                                 }
                                 .buttonStyle(BouncyButtonStyle(scale: 0.985))
                                 .accessibilityIdentifier("swimRow_\(idx)")
@@ -86,7 +79,7 @@ struct SwimLogListView: View {
                                     PoolHaptics.impact(.light)
                                     selectedDetailSessionID = session.id
                                 } label: {
-                                    sessionRow(session: session, locked: false)
+                                    sessionRow(session: session)
                                 }
                                 .buttonStyle(BouncyButtonStyle(scale: 0.985))
                                 .accessibilityIdentifier("swimRow_\(idx)")
@@ -130,12 +123,14 @@ struct SwimLogListView: View {
             )) {
                 if let detail = selectedDetailSession {
                     let manualObj = manualRecords.first(where: { $0.recordID == detail.id })
+                    let globalIdx = sessions.firstIndex(where: { $0.id == detail.id }) ?? 0
                     NavigationStack {
                         SwimDetailView(
                             session: detail,
                             allSessions: sessions,
                             records: records,
                             unit: unit,
+                            isRecentFreeSession: globalIdx < AppConfig.freeItemLimit,
                             onSessionReviewed: onSessionReviewed,
                             onDeleteManual: manualObj.map { obj in
                                 {
@@ -145,6 +140,7 @@ struct SwimLogListView: View {
                                 }
                             }
                         )
+                        .environment(storeManager)
                     }
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(28)
@@ -218,23 +214,15 @@ struct SwimLogListView: View {
         .buttonStyle(BouncyButtonStyle(scale: 0.95))
     }
 
-    private func sessionRow(session: SwimSession, locked: Bool) -> some View {
-        let m = metricsByID[session.id] ?? SwimAnalyticsEngine.analyze(session: session)
+    private func sessionRow(session: SwimSession) -> some View {
+        let m = metricsByID[session.id] ?? SwimAnalyticsEngine.analyze(session: session, unit: unit)
         let isPR = records.prSessionIDs.contains(session.id)
 
         return VStack(spacing: 10) {
             HStack(spacing: 12) {
-                // Clean vertical stroke accent indicator (replaces bulky 48x48 tinted square!)
-                if locked {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.36))
-                        .frame(width: 18)
-                } else {
-                    Capsule()
-                        .fill(m.primaryStroke.tintColor)
-                        .frame(width: 3, height: 34)
-                }
+                Capsule()
+                    .fill(m.primaryStroke.tintColor)
+                    .frame(width: 3, height: 34)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
@@ -280,6 +268,11 @@ struct SwimLogListView: View {
                         Text(SwimFormatters.formatCompactDate(session.startDate))
                         Text("·")
                         Text(session.isOpenWater ? NSLocalizedString("pool.open_water", comment: "") : unit.formatShortPoolLength(session.poolLengthMeters))
+                        if let kcal = session.activeEnergyKcal, kcal > 0 {
+                            Text("·")
+                            Text("\(Int(kcal.rounded())) kcal")
+                                .monospacedDigit()
+                        }
                     }
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.45))
@@ -291,7 +284,7 @@ struct SwimLogListView: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)")
                         .font(.subheadline.bold().monospacedDigit())
-                        .foregroundStyle(locked ? .white.opacity(0.40) : .white)
+                        .foregroundStyle(.white)
 
                     if let swolf = m.averageSwolf {
                         Text("SWOLF \(Int(swolf.rounded())) ↓")
@@ -305,7 +298,7 @@ struct SwimLogListView: View {
                 }
             }
 
-            if m.strokeBreakdown.count >= 2 && !locked {
+            if m.strokeBreakdown.count >= 2 {
                 VStack(alignment: .leading, spacing: 6) {
                     GeometryReader { geo in
                         let total = max(1.0, m.totalDistanceMeters)
@@ -337,6 +330,5 @@ struct SwimLogListView: View {
             }
         }
         .poolCard(cornerRadius: 16, padding: 15)
-        .opacity(locked ? 0.56 : 1.0)
     }
 }

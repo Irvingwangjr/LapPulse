@@ -65,7 +65,7 @@
 
 /* Swim Log */
 "log.empty_filter" = "この泳法の記録はまだありません。";
-"log.unlock_history_cta" = "Pro で全 %d 件の履歴をすべて見る";
+"log.unlock_history_cta" = "Proで全%d件のラップ詳細分析と.FIT出力を解放";
 
 /* Manual Log */
 "manual.title" = "水泳を手動記録";
@@ -161,7 +161,7 @@
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
 "paywall.subtitle" = "すべてのスイム履歴、長期SWOLF推移、泳法別ベスト記録、CSV書き出しをフル解放。";
-"paywall.feat_history" = "Apple Watch・ヘルスケアの全水泳履歴を無制限表示";
+"paywall.feat_history" = "全履歴の詳細ラップ診断・ラップ修正・.FIT書き出し";
 "paywall.feat_trends" = "SWOLF＆ペースの長期成長グラフ";
 "paywall.feat_prs" = "泳法別ベスト記録＆CSVエクスポート";
 "paywall.feat_privacy" = "スイマーのために研ぎ澄まされた、ノイズのない体験";
@@ -345,3 +345,36 @@
 "swolf.scale_starter_50" = "ビギナー (100+)";
 "swolf.example_title_50" = "3秒でわかる例（50mプール）";
 "swolf.tiers_title_50" = "50m長水路の効率ランク";
+
+/* v1.1 Open History, Deep Diagnostics & FIT Export */
+"insight.catch_breakdown_title" = "後半のキャッチ効率低下";
+"insight.catch_breakdown_body" = "後半ペースが %.1f%% 落ち、1ラップあたり +%.1f ストローク増加。疲労で伸びと水のかきが浅くなっています。";
+"insight.cadence_fade_title" = "有酸素持久によるテンポ低下";
+"insight.cadence_fade_body" = "ペースが %.1f%% 低下しテンポも %.1f SPM 落ちましたがストローク数は安定。フォームではなく持久力の上限です。";
+"insight.efficient_neg_split_title" = "高効率ネガティブスプリット";
+"insight.efficient_neg_split_body" = "ストローク数を増やさずに後半 %.1f%% スピードアップ。理想的なペース配分と水感覚です。";
+"insight.inflection_title" = "失速ポイント検出";
+"insight.inflection_body" = "序盤は安定していましたが、第%dラップ（%@）から連続して約 %.0f%% ペースが落ちています。";
+"insight.aerobic_gain_title" = "有酸素効率が向上";
+"insight.aerobic_gain_body" = "直近30日の同ペース記録より平均心拍が %.0f bpm 低下。心肺のベースが確実に強くなっています。";
+"insight.aerobic_fatigue_title" = "心拍負荷が高め";
+"insight.aerobic_fatigue_body" = "直近30日の同ペース記録より平均心拍が %.0f bpm 高めです。次回は軽めのリカバリー泳がおすすめ。";
+"insight.interval_set_title" = "インターバル構成を検出";
+"insight.interval_set_body" = "%d本のインターバルを検出（実泳率 %.0f%%・休憩 %@）。休憩を除いた純粋な実泳ペースで集計済み。";
+"next_focus.drill_title" = "疲労時のひと掻きを安定させる";
+"next_focus.drill_set" = "4 × 50 %@ %@ ゴルフドリル · 休憩20秒";
+"next_focus.drill_cue" = "1ラップ %d ストローク以内を目安に、前方の伸びと確実なキャッチを意識しましょう。";
+"next_focus.css_title" = "有酸素しきい値の持久力強化";
+"next_focus.css_set" = "8 × 100 %@ %@ · 目標 %@ · 休憩15–20秒";
+"next_focus.css_cue" = "1〜4本目は余裕を持ち、6〜8本目でストローク数を崩さず維持するのがポイントです。";
+"next_focus.build_title" = "ビルドアップで仕上げる";
+"next_focus.build_set" = "6 × 100 %@ %@ ディセンド · 休憩15秒";
+"next_focus.build_cue" = "序盤は %@ でゆったり入り、ラスト2本で %@ まで滑らかに引き上げましょう。";
+"detail.next_focus_header" = "次回のメインメニュー提案";
+"detail.export_fit" = ".FIT書き出し";
+"detail.pro_deep_title" = "詳細なラップ分析を解放";
+"detail.pro_deep_subtitle" = "すべての水泳履歴・距離・ペース・カロリー・シェアカードは無料です。Proで過去ログの詳細解析が解放されます：";
+"detail.pro_deep_feat_laps" = "コーチ診断・失速ポイント・ラップ別グラフ";
+"detail.pro_deep_feat_fixer" = "全履歴の1タップ ラップ・泳法修正";
+"detail.pro_deep_feat_fit" = "補正済み .FIT ファイルの書き出し";
+"detail.pro_deep_cta" = "LapPulse Pro で解放";

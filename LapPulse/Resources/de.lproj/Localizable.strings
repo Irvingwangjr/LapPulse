@@ -65,7 +65,7 @@
 
 /* Swim Log */
 "log.empty_filter" = "Noch keine Trainings in diesem Stil.";
-"log.unlock_history_cta" = "Alle %d Trainings mit Pro freischalten";
+"log.unlock_history_cta" = "Pro: Tiefenanalyse & .FIT-Export für alle %d Einheiten";
 
 /* Manual Log */
 "manual.title" = "Training eintragen";
@@ -161,7 +161,7 @@
 /* Paywall */
 "paywall.title" = "LapPulse Pro";
 "paywall.subtitle" = "Schalte deine komplette Schwimm-Historie frei — unbegrenzte Einheiten, SWOLF-Trends, Bestzeiten & CSV-Export.";
-"paywall.feat_history" = "Unbegrenzte Apple Watch & HealthKit Historie";
+"paywall.feat_history" = "Tiefenanalyse, Bahnen-Korrektur & .FIT-Export für alle Einheiten";
 "paywall.feat_trends" = "Langzeit-Kurven für SWOLF & aktive Pace";
 "paywall.feat_prs" = "PR-Übersicht pro Stil & CSV-Export";
 "paywall.feat_privacy" = "Fokussiertes Design — pur auf dein Training ausgerichtet";
@@ -345,3 +345,36 @@
 "swolf.scale_starter_50" = "Einstieg (100+)";
 "swolf.example_title_50" = "Kurzes Beispiel (50-m-Becken)";
 "swolf.tiers_title_50" = "50-m-Becken Effizienzstufen";
+
+/* v1.1 Open History, Deep Diagnostics & FIT Export */
+"insight.catch_breakdown_title" = "Wasserfassen lässt nach";
+"insight.catch_breakdown_body" = "Tempo fiel um %.1f%% bei +%.1f Zügen/Bahn — unter Ermüdung verkürzt sich deine Gleitphase.";
+"insight.cadence_fade_title" = "Aerobe Frequenz-Ermüdung";
+"insight.cadence_fade_body" = "Tempo sank um %.1f%% und Frequenz um %.1f SPM bei stabiler Zugzahl — Konditionsgrenze, nicht Technik.";
+"insight.efficient_neg_split_title" = "Effizienter Negative Split";
+"insight.efficient_neg_split_body" = "Zweite Hälfte %.1f%% schneller ohne mehr Züge pro Bahn — starkes Pacing und sauberer Zug.";
+"insight.inflection_title" = "Ermüdungs-Knickpunkt";
+"insight.inflection_body" = "Konstantes Grundtempo bis Bahn %d (%@), danach fiel die Pace zwei Bahnen in Folge um %.0f%%.";
+"insight.aerobic_gain_title" = "Aerobe Effizienz gestiegen";
+"insight.aerobic_gain_body" = "Gleiche Pace bei %.0f bpm niedrigerem Puls als dein 30-Tage-Schnitt — deine Ausdauer wächst.";
+"insight.aerobic_fatigue_title" = "Erhöhte Puls-Belastung";
+"insight.aerobic_fatigue_body" = "Puls lag bei dieser Pace %.0f bpm über deinem 30-Tage-Schnitt — nächste Einheit locker planen.";
+"insight.interval_set_title" = "Intervall-Struktur erkannt";
+"insight.interval_set_body" = "%d Intervalle erkannt (%.0f%% aktive Schwimmzeit, %@ Beckenpause) — sauber getrennt ausgewertet.";
+"next_focus.drill_title" = "Zuglänge unter Ermüdung halten";
+"next_focus.drill_set" = "4 × 50 %@ %@ Golf-Drill · 20s Pause";
+"next_focus.drill_cue" = "Bleibe bei höchstens %d Zügen pro Bahn und verlängere bewusst deine Gleitphase.";
+"next_focus.css_title" = "CSS-Schwellenausdauer ausbauen";
+"next_focus.css_set" = "8 × 100 %@ %@ @ %@ · 15–20s Pause";
+"next_focus.css_cue" = "Starte kontrolliert auf 1–4 und halte deine Zugzahl auf den Bahnen 6–8 konstant.";
+"next_focus.build_title" = "Negative-Split Steigerung";
+"next_focus.build_set" = "6 × 100 %@ %@ Steigerung · 15s Pause";
+"next_focus.build_cue" = "Beginne locker bei %@ und steigere dich bis zu den letzten zwei Wiederholungen auf %@.";
+"detail.next_focus_header" = "Fokus fürs nächste Training";
+"detail.export_fit" = ".FIT-Export";
+"detail.pro_deep_title" = "Tiefenanalyse freischalten";
+"detail.pro_deep_subtitle" = "Gesamte Historie, Distanz, Pace, Kalorien & Share-Cards bleiben kostenlos. Pro schaltet ältere Einheiten tief frei:";
+"detail.pro_deep_feat_laps" = "Coach-Diagnose, Knickpunkt & Bahnen-Charts";
+"detail.pro_deep_feat_fixer" = "1-Tap Bahnen- & Stil-Korrektur für alle Einheiten";
+"detail.pro_deep_feat_fit" = "Korrigierter .FIT-Export für Trainingsplattformen";
+"detail.pro_deep_cta" = "Mit LapPulse Pro freischalten";

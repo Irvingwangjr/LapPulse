@@ -385,4 +385,210 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         XCTAssertEqual(eval50.normalized25m, 80.0 * 0.52, accuracy: 0.01)
         XCTAssertEqual(eval50.gradeLabel, NSLocalizedString("swolf.grade_steady", comment: ""))
     }
+
+    func testCoachDiagnosticsAttributionInflectionAerobicAndNextSet() {
+        let now = Date()
+
+        // 1. Stroke Catch Breakdown + Fatigue Inflection Point (pace slows >6% after lap 6 while strokes rise +3/lap)
+        let catchBreakdownLaps: [SwimLap] = (1...12).map { i in
+            let fatigued = i >= 7
+            return SwimLap(
+                index: i,
+                distanceMeters: 25,
+                durationSeconds: fatigued ? 31.0 : 26.0,
+                strokeCount: fatigued ? 16 : 12,
+                strokeStyle: .freestyle,
+                averageHeartRate: 152,
+                isRest: false
+            )
+        }
+        let catchSession = SwimSession(
+            id: "diag-catch",
+            startDate: now,
+            endDate: now.addingTimeInterval(350),
+            isOpenWater: false,
+            poolLengthMeters: 25,
+            source: .appleWatch,
+            sourceName: "Apple Watch",
+            activeEnergyKcal: 210,
+            averageHeartRate: 146,
+            maxHeartRate: 162,
+            heartRateZoneMinutes: [:],
+            laps: catchBreakdownLaps,
+            notes: "",
+            hasUserEdits: false,
+            rawDistanceMeters: 300,
+            rawDurationSeconds: 350
+        )
+
+        // Prior 30-day comparable-pace baseline at higher HR (154 bpm vs 146 bpm today -> aerobic gain!)
+        let priorLaps: [SwimLap] = catchBreakdownLaps.map { lap in
+            SwimLap(index: lap.index, distanceMeters: 25, durationSeconds: 28.5, strokeCount: 13, strokeStyle: .freestyle, averageHeartRate: 154)
+        }
+        let priorSession = SwimSession(
+            id: "diag-prior",
+            startDate: now.addingTimeInterval(-10 * 86_400),
+            endDate: now.addingTimeInterval(-10 * 86_400 + 342),
+            isOpenWater: false,
+            poolLengthMeters: 25,
+            source: .appleWatch,
+            sourceName: "Apple Watch",
+            activeEnergyKcal: 205,
+            averageHeartRate: 154,
+            maxHeartRate: 168,
+            heartRateZoneMinutes: [:],
+            laps: priorLaps,
+            notes: "",
+            hasUserEdits: false,
+            rawDistanceMeters: 300,
+            rawDurationSeconds: 342
+        )
+
+        let catchMetrics = SwimAnalyticsEngine.analyze(session: catchSession, allSessions: [catchSession, priorSession], unit: .metric)
+        let catchTitles = catchMetrics.coachInsights.map { $0.title }
+        XCTAssertTrue(catchTitles.contains(NSLocalizedString("insight.catch_breakdown_title", comment: "")), "Must attribute slower pace + higher strokes to catch breakdown: \(catchTitles)")
+        XCTAssertTrue(catchTitles.contains(NSLocalizedString("insight.inflection_title", comment: "")), "Must detect fatigue inflection point: \(catchTitles)")
+        XCTAssertTrue(catchTitles.contains(NSLocalizedString("insight.aerobic_gain_title", comment: "")), "Must detect aerobic HR efficiency gain vs 30-day baseline: \(catchTitles)")
+        XCTAssertEqual(catchMetrics.nextSwimFocus?.title, NSLocalizedString("next_focus.drill_title", comment: ""), "Stroke breakdown should recommend Golf Drill focus")
+
+        // 2. Aerobic Cadence Fade (strokes/lap steady at 13, but slower duration -> SPM drops -> CSS endurance focus)
+        let cadenceLaps: [SwimLap] = (1...12).map { i in
+            let fatigued = i >= 7
+            return SwimLap(
+                index: i,
+                distanceMeters: 25,
+                durationSeconds: fatigued ? 31.5 : 25.5,
+                strokeCount: 13,
+                strokeStyle: .freestyle,
+                averageHeartRate: 155,
+                isRest: false
+            )
+        }
+        let cadenceSession = SwimSession(
+            id: "diag-cadence",
+            startDate: now,
+            endDate: now.addingTimeInterval(360),
+            isOpenWater: false,
+            poolLengthMeters: 25,
+            source: .appleWatch,
+            sourceName: "Apple Watch",
+            activeEnergyKcal: 220,
+            averageHeartRate: 155,
+            maxHeartRate: 170,
+            heartRateZoneMinutes: [:],
+            laps: cadenceLaps,
+            notes: "",
+            hasUserEdits: false,
+            rawDistanceMeters: 300,
+            rawDurationSeconds: 360
+        )
+        let cadenceMetrics = SwimAnalyticsEngine.analyze(session: cadenceSession, allSessions: [cadenceSession], unit: .imperial)
+        XCTAssertTrue(cadenceMetrics.coachInsights.map { $0.title }.contains(NSLocalizedString("insight.cadence_fade_title", comment: "")))
+        XCTAssertEqual(cadenceMetrics.nextSwimFocus?.title, NSLocalizedString("next_focus.css_title", comment: ""))
+        XCTAssertTrue(cadenceMetrics.nextSwimFocus?.mainSet.contains("yd") == true, "Imperial next-swim focus must format in yards")
+    }
+
+    func testFITExporterProducesValidBinaryWithCRC16AndFixedLaps() throws {
+        let start = Date(timeIntervalSince1970: 1_764_460_800) // 2025-11-30T00:00:00Z
+        let laps: [SwimLap] = [
+            SwimLap(index: 1, distanceMeters: 50, durationSeconds: 52.0, strokeCount: 22, strokeStyle: .freestyle, averageHeartRate: 148, isRest: false),
+            SwimLap(index: 2, distanceMeters: 0, durationSeconds: 20.0, strokeCount: nil, strokeStyle: .freestyle, averageHeartRate: 120, isRest: true),
+            SwimLap(index: 3, distanceMeters: 50, durationSeconds: 58.0, strokeCount: 18, strokeStyle: .breaststroke, averageHeartRate: 152, isRest: false),
+        ]
+        let session = SwimSession(
+            id: "fit-test-50m",
+            startDate: start,
+            endDate: start.addingTimeInterval(130),
+            isOpenWater: false,
+            poolLengthMeters: 50,
+            source: .appleWatch,
+            sourceName: "Apple Watch",
+            activeEnergyKcal: 95,
+            averageHeartRate: 145,
+            maxHeartRate: 160,
+            heartRateZoneMinutes: [:],
+            laps: laps,
+            notes: "",
+            hasUserEdits: true,
+            rawDistanceMeters: 100,
+            rawDurationSeconds: 130
+        )
+
+        let data = SwimFITExporter.encode(session: session, unit: .metric)
+        XCTAssertGreaterThan(data.count, 100)
+        XCTAssertEqual(data[0], 14, "FIT 2.0 header size must be 14 bytes")
+        XCTAssertEqual(data[1], 0x20, "FIT protocol version must be 2.0")
+        XCTAssertEqual(String(data: data.subdata(in: 8..<12), encoding: .ascii), ".FIT", "FIT magic bytes must match '.FIT'")
+
+        // Verify header CRC-16
+        let storedHeaderCRC = UInt16(data[12]) | (UInt16(data[13]) << 8)
+        XCTAssertEqual(storedHeaderCRC, SwimFITExporter.crc16(data.subdata(in: 0..<12)), "FIT header CRC-16 must validate")
+
+        // Verify data size field matches payload length (excluding 14-byte header and 2-byte trailing CRC)
+        let storedDataSize = UInt32(data[4]) | (UInt32(data[5]) << 8) | (UInt32(data[6]) << 16) | (UInt32(data[7]) << 24)
+        XCTAssertEqual(Int(storedDataSize), data.count - 16, "FIT header dataSize must match payload byte length")
+
+        // Verify trailing file CRC-16 matches both full prefix and records-only (FIT SDK invariant)
+        let bodyWithoutTrailingCRC = data.subdata(in: 0..<(data.count - 2))
+        let recordsOnly = data.subdata(in: 14..<(data.count - 2))
+        let storedFileCRC = UInt16(data[data.count - 2]) | (UInt16(data[data.count - 1]) << 8)
+        XCTAssertEqual(storedFileCRC, SwimFITExporter.crc16(bodyWithoutTrailingCRC), "FIT trailing file CRC-16 must validate")
+        XCTAssertEqual(storedFileCRC, SwimFITExporter.crc16(recordsOnly), "Header+Records CRC must equal Records-only CRC")
+
+        // Verify temp file export creates a real .fit file on disk
+        let url = try XCTUnwrap(SwimFITExporter.exportURL(session: session, unit: .metric))
+        XCTAssertEqual(url.pathExtension, "fit")
+        let diskBytes = try Data(contentsOf: url)
+        XCTAssertEqual(diskBytes, data)
+    }
+
+    @MainActor
+    func testPostLapFixerConsistencyAcrossRecordsCSVAndFIT() throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: ManualSwimRecord.self, SwimWorkoutOverride.self, configurations: config)
+        let ctx = container.mainContext
+
+        let repo = SwimRepository()
+        repo.useDemoData = true
+        let baseSessions = repo.combinedSessions(manualRecords: [], overrides: [])
+        let target = try XCTUnwrap(baseSessions.first) // sample-swim-01 (activeEnergyKcal = 365, pool = 25m)
+
+        // Apply a Lap Fixer override: pool length corrected to 50m and 5 active laps = 250m
+        let fixedLaps: [SwimLap] = (1...5).map { i in
+            SwimLap(index: i, distanceMeters: 50, durationSeconds: 50, strokeCount: 24, strokeStyle: .freestyle, averageHeartRate: 144, isRest: false, isUserEdited: true)
+        }
+        repo.saveOverride(
+            for: target,
+            poolLengthMeters: 50,
+            laps: fixedLaps,
+            notes: "Fixed 50m pool",
+            effortRPE: 3,
+            gearTags: [],
+            in: ctx
+        )
+        let overrides = try ctx.fetch(FetchDescriptor<SwimWorkoutOverride>())
+        let resolved = repo.combinedSessions(manualRecords: [], overrides: overrides)
+        let fixedSession = try XCTUnwrap(resolved.first(where: { $0.id == target.id }))
+        XCTAssertTrue(fixedSession.hasUserEdits)
+        XCTAssertEqual(fixedSession.poolLengthMeters, 50, accuracy: 0.01)
+
+        // 1. PRs / Records reflect corrected 250m & 50m pool length consistently when scoped to this session
+        let records = SwimAnalyticsEngine.computeRecords(sessions: [fixedSession], unit: .metric, now: fixedSession.startDate)
+        XCTAssertEqual(records.longestSwimMeters ?? 0, 250, accuracy: 0.01)
+        XCTAssertEqual(records.lapRecordsPoolLengthMeters ?? 0, 50, accuracy: 0.01)
+
+        // 2. CSV reflects corrected 250m distance AND Calories(kcal) column (365 kcal)
+        let csvURL = try XCTUnwrap(SwimCSVExporter.exportURL(sessions: [fixedSession], unit: .metric))
+        let csvText = try String(contentsOf: csvURL, encoding: .utf8)
+        XCTAssertTrue(csvText.contains("Calories(kcal)"), "CSV header must include Calories(kcal)")
+        XCTAssertTrue(csvText.contains(",250,"), "CSV row must export post-Lap-Fixer 250m distance")
+        XCTAssertTrue(csvText.contains(",365,"), "CSV row must export 365 kcal")
+
+        // 3. FIT binary encodes corrected 250m distance (25000 cm = 0x000061A8 LE) & 50m pool (5000 cm = 0x1388 LE)
+        let fitBytes = SwimFITExporter.encode(session: fixedSession, unit: .metric)
+        let expectedDistBytes = Data([0xA8, 0x61, 0x00, 0x00])
+        let expectedPoolBytes = Data([0x88, 0x13])
+        XCTAssertNotNil(fitBytes.range(of: expectedDistBytes), "FIT binary must encode post-Lap-Fixer 250m distance")
+        XCTAssertNotNil(fitBytes.range(of: expectedPoolBytes), "FIT binary must encode post-Lap-Fixer 50m pool length")
+    }
 }
