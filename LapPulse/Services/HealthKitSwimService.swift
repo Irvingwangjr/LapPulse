@@ -22,6 +22,9 @@ final class SwimRepository {
     private(set) var statusMessage: String?
     var syncFeedbackMessage: String?
     var syncFeedbackIsPositive: Bool = true
+    #if DEBUG
+    private var isMarketingScenarioActive = false
+    #endif
 
     var useDemoData: Bool = false
 
@@ -72,6 +75,9 @@ final class SwimRepository {
 
     /// Silent foreground auto-sync (throttled to 15s) — pulls new Apple Watch/Health swims without showing permission dialogs or toasts.
     func autoSyncIfEligible() async {
+        #if DEBUG
+        guard !isMarketingScenarioActive else { return }
+        #endif
         guard HKHealthStore.isHealthDataAvailable(), !isLoading else { return }
         if let last = lastAutoSyncAttempt, Date().timeIntervalSince(last) < 15 {
             return
@@ -214,6 +220,16 @@ final class SwimRepository {
 
         return resolved.sorted { $0.startDate > $1.startDate }
     }
+
+    #if DEBUG
+    func applyMarketingScenario(_ name: String) {
+        let seeded = SampleSwimData.marketingScenarioSessions(named: name)
+        guard !seeded.isEmpty else { return }
+        isMarketingScenarioActive = true
+        useDemoData = false
+        healthKitSessions = seeded
+    }
+    #endif
 
     func saveOverride(
         for session: SwimSession,

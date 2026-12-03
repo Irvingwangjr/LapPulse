@@ -242,4 +242,110 @@ enum SampleSwimData {
 
         return [s1, s2, s3, s4, s5, s6]
     }
+
+    #if DEBUG
+    /// Clean, realistic simulator datasets for marketing screen recordings (`-LapPulseMarketingScenario <name>`).
+    /// Marked `.appleWatch` with real watch source names so Demo Mode banners and "(Sample)" labels never appear on camera.
+    static func marketingScenarioSessions(named name: String, now: Date = Date()) -> [SwimSession] {
+        switch name {
+        case "lapfix_1950":
+            return buildLapFix1950Scenario(now: now)
+        default:
+            return []
+        }
+    }
+
+    private static func buildLapFix1950Scenario(now: Date) -> [SwimSession] {
+        let cal = Calendar.current
+        func daysAgo(_ d: Int, hour: Int = 7, minute: Int = 15) -> Date {
+            let base = cal.date(byAdding: .day, value: -d, to: now) ?? now
+            return cal.date(bySettingHour: hour, minute: minute, second: 0, of: base) ?? base
+        }
+
+        // Today: 25m pool, 78 active freestyle lengths = 1,950 m (missing 2 lengths from a 2,000 m set)
+        var laps: [SwimLap] = []
+        laps.reserveCapacity(79)
+        for i in 1...40 {
+            let dur = 26.2 + Double(i % 4) * 0.25
+            let strokes = (i % 3 == 0) ? 12 : 11
+            laps.append(SwimLap(
+                index: i,
+                distanceMeters: 25,
+                durationSeconds: dur,
+                strokeCount: strokes,
+                strokeStyle: .freestyle,
+                averageHeartRate: 146 + Double(i / 5),
+                isRest: false
+            ))
+        }
+        laps.append(SwimLap(
+            index: 41,
+            distanceMeters: 0,
+            durationSeconds: 75,
+            strokeCount: nil,
+            strokeStyle: .freestyle,
+            averageHeartRate: 118,
+            isRest: true
+        ))
+        for j in 1...38 {
+            let idx = 41 + j
+            let dur = 26.0 + Double(j % 3) * 0.3
+            let strokes = (j % 4 == 0) ? 12 : 11
+            laps.append(SwimLap(
+                index: idx,
+                distanceMeters: 25,
+                durationSeconds: dur,
+                strokeCount: strokes,
+                strokeStyle: .freestyle,
+                averageHeartRate: 154 + Double(j / 6),
+                isRest: false
+            ))
+        }
+
+        let todayStart = daysAgo(0, hour: 7, minute: 15)
+        let todayDuration = laps.reduce(0.0) { $0 + $1.durationSeconds }
+        let todaySwim = SwimSession(
+            id: "mkt-lapfix-1950-today",
+            startDate: todayStart,
+            endDate: todayStart.addingTimeInterval(todayDuration),
+            isOpenWater: false,
+            poolLengthMeters: 25,
+            source: .appleWatch,
+            sourceName: "Apple Watch Ultra 2",
+            activeEnergyKcal: 468,
+            averageHeartRate: 152,
+            maxHeartRate: 168,
+            heartRateZoneMinutes: [1: 2.0, 2: 6.5, 3: 15.5, 4: 10.2, 5: 1.4],
+            laps: laps,
+            notes: "",
+            hasUserEdits: false,
+            rawDistanceMeters: 1950,
+            rawDurationSeconds: todayDuration
+        )
+
+        // Prior sessions this week & month so Pool Hub weekly/monthly totals & habit grid look realistic
+        let priorSwims: [SwimSession] = buildSessions(now: now).dropFirst().prefix(4).enumerated().map { idx, s in
+            SwimSession(
+                id: "mkt-lapfix-prior-\(idx + 1)",
+                startDate: daysAgo(idx + 2, hour: 7, minute: 30),
+                endDate: daysAgo(idx + 2, hour: 7, minute: 30).addingTimeInterval(s.rawDurationSeconds),
+                isOpenWater: s.isOpenWater,
+                poolLengthMeters: s.poolLengthMeters,
+                source: .appleWatch,
+                sourceName: "Apple Watch Ultra 2",
+                activeEnergyKcal: s.activeEnergyKcal,
+                averageHeartRate: s.averageHeartRate,
+                maxHeartRate: s.maxHeartRate,
+                heartRateZoneMinutes: s.heartRateZoneMinutes,
+                laps: s.laps,
+                notes: "",
+                hasUserEdits: false,
+                rawDistanceMeters: s.rawDistanceMeters,
+                rawDurationSeconds: s.rawDurationSeconds
+            )
+        }
+
+        return [todaySwim] + priorSwims
+    }
+    #endif
 }

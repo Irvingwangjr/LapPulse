@@ -30,8 +30,20 @@ MARKETING = ROOT / "marketing"
 TEST_DIRS = [ROOT / "LapPulseTests", ROOT / "LapPulseUITests"]
 
 SAFE_Y_MIN, SAFE_Y_MAX = 0.12, 0.72
-# TikTok UI overlay zones as fractions of the frame: (x0, y0, x1, y1)
+SAFE_Y_BY_PLATFORM = {
+    "tiktok": (0.12, 0.72),
+    "reels": (0.12, 0.72),
+    "shorts": (0.12, 0.72),
+    "xiaohongshu": (0.12, 0.70),
+}
+# UI overlay zones as fractions of the frame: (x0, y0, x1, y1)
 UNSAFE_ZONES = [(0.0, 0.0, 1.0, 0.085), (0.0, 0.75, 1.0, 1.0), (0.87, 0.35, 1.0, 0.85)]
+UNSAFE_ZONES_BY_PLATFORM = {
+    "tiktok": UNSAFE_ZONES,
+    "reels": UNSAFE_ZONES,
+    "shorts": UNSAFE_ZONES,
+    "xiaohongshu": [(0.0, 0.0, 1.0, 0.10), (0.0, 0.73, 1.0, 1.0), (0.85, 0.42, 1.0, 0.85)],
+}
 FIRST_PERSON = re.compile(r"\b(I|I'm|I've|my|me|mine)\b|我")
 VALID_SOURCES = {"self_filmed", "seedance", "simulator", "template", "stock"}
 
@@ -152,14 +164,16 @@ def lint_script(path: Path, claims: dict, banned: list[dict]) -> Report:
         r.ok("no banned copy")
 
     # captions: safe zone
+    platform = str(fm.get("platform", "tiktok")).lower()
+    safe_min, safe_max = SAFE_Y_BY_PLATFORM.get(platform, (SAFE_Y_MIN, SAFE_Y_MAX))
     bad_y = False
     for c in captions:
         y = c.get("y")
         if y is None:
             r.fail(f"caption `{c.get('text')}` has no `y` position")
             bad_y = True
-        elif not (SAFE_Y_MIN <= float(y) <= SAFE_Y_MAX):
-            r.fail(f"caption `{c.get('text')}` at y={y} is outside the TikTok safe zone [{SAFE_Y_MIN}, {SAFE_Y_MAX}]")
+        elif not (safe_min <= float(y) <= safe_max):
+            r.fail(f"caption `{c.get('text')}` at y={y} is outside the {platform} safe zone [{safe_min}, {safe_max}]")
             bad_y = True
     if captions and not bad_y:
         r.ok(f"{len(captions)} captions inside safe zone")
@@ -262,7 +276,7 @@ def volume(video: Path) -> dict:
     return {"mean_db": float(mean.group(1)) if mean else None, "max_db": float(peak.group(1)) if peak else None}
 
 
-def extract(video: Path, out_dir: Path, meta: dict, cuts: list[float]) -> list[str]:
+def extract(video: Path, out_dir: Path, meta: dict, cuts: list[float], platform: str = "tiktok") -> list[str]:
     files: list[str] = []
     dur = meta["duration"]
     cols = 5
@@ -285,9 +299,10 @@ def extract(video: Path, out_dir: Path, meta: dict, cuts: list[float]) -> list[s
         name = f"key_{i:02d}.jpg"
         save(name, ff + ["-ss", f"{t + 0.3:.2f}", "-i", str(video), "-frames:v", "1", "-vf", "scale=720:-1", "-q:v", "3", str(out_dir / name)])
 
+    zones = UNSAFE_ZONES_BY_PLATFORM.get(platform.lower(), UNSAFE_ZONES)
     boxes = ",".join(
         f"drawbox=x=iw*{x0}:y=ih*{y0}:w=iw*{x1 - x0:.3f}:h=ih*{y1 - y0:.3f}:color=red@0.35:t=fill"
-        for x0, y0, x1, y1 in UNSAFE_ZONES
+        for x0, y0, x1, y1 in zones
     )
     picks = [min(dur - 0.1, t) for t in (1.0, dur / 2, max(0.0, dur - 2.0))]
     tiles = []
@@ -341,7 +356,8 @@ def cmd_review(script: Path, video: Path, out_dir: Path) -> int:
     if cuts and cuts[0] > 3.0:
         rep.warn(f"first scene cut at {cuts[0]}s — hook may feel static")
 
-    files = extract(video, out_dir, meta, cuts)
+    platform = str(fm.get("platform", "tiktok")).lower()
+    files = extract(video, out_dir, meta, cuts, platform=platform)
     meta["files"] = files
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     report = [

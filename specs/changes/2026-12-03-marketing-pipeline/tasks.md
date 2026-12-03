@@ -13,7 +13,8 @@
 - [x] Sample `marketing/tiktok/2026-12-03-missed-laps/script.md`
 
 ## PR 2 (follow-up)
-- [ ] `-LapPulseMarketingScenario <name>` launch argument seeding script data (e.g. `lapfix_1950`: 25 m, 78 lengths)
-- [ ] XCUITest + `simctl io recordVideo` recording job (macOS) → Actions artifact
-- [ ] Seedance generation step (personal Ark/BytePlus key) + ffmpeg compose
-- [ ] Optional: LLM review comment, Postiz auto-posting, audio transcription
+- [x] `-LapPulseMarketingScenario <name>` launch argument seeding script data (`lapfix_1950`: 25 m, 78 lengths = 1,950 m, zero `(Sample)` artifacts)
+- [x] `MarketingRecordingUITests` + `simctl io recordVideo` automated real-UI capture (`scripts/marketing_produce.sh`)
+- [x] Native macOS CoreGraphics caption/end-card renderer + `ffmpeg` 1080×1920 composer (`scripts/marketing_render_overlays.swift`, `scripts/marketing_compose.py`)
+- [x] `xiaohongshu` platform safe-zone support + `marketing-video` Issue label + mandatory `ci-reviewer` multi-modal visual inspection contract in `AGENTS.md` §5
+- [ ] Optional PR 3: Personal Ark Seedance CLI hook (strictly personal key), Postiz auto-posting, audio transcription
