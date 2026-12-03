@@ -4,3 +4,7 @@ DerivedData/
 *.xcodeproj/
 *.p8
 *.env
+
+# Marketing videos live in draft GitHub Releases, never in git
+marketing/**/*.mp4
+marketing/**/*.mov
