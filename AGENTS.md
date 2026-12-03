@@ -28,3 +28,9 @@ We operate on a **single $99/year personal Apple Developer account** — protect
 4. **Day-3 ASO Signal & 6-Week Sunset Discipline**:
    - Register target US/JP/DE keywords in `ug-engine` (`aso-rank`) on launch day; inspect Day-3 organic rank movement.
    - If an app shows **zero organic rank traction & zero revenue after 6 weeks** (after 1 metadata/screenshot iteration), **remove from sale cleanly** instead of accumulating unmaintained zombie apps on the account.
+
+## 5. Marketing Content Truthfulness Gate
+- All promotional videos/scripts live in `marketing/<platform>/<YYYY-MM-DD-slug>/` and follow [MARKETING_PLAYBOOK.md](MARKETING_PLAYBOOK.md).
+- Every product statement MUST reference a claim in `marketing/claims.yml` that points at real code/tests; app UI footage MUST be a real simulator/device recording, never mocked or AI-generated.
+- Run `python3 scripts/marketing_review.py lint` before opening a PR and publish cuts only via `scripts/marketing_publish.sh` (video → draft GitHub Release, review bundle → PR). Never commit video files.
+- AI-generated people: enable the platform's AI-content label and never caption them in first person.
