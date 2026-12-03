@@ -96,6 +96,7 @@ def main() -> int:
     ap.add_argument("--hook-clip", default=None, help="Optional self-filmed or personal Seedance opening clip")
     ap.add_argument("--audio", default=None, help="Optional audio track MP3/M4A/WAV")
     ap.add_argument("--ui-trim-start", type=float, default=1.2, help="Seconds to skip from UI recording startup")
+    ap.add_argument("--ui-trim-end", type=float, default=1.4, help="Seconds to trim from UI recording teardown (avoids Home Screen flash)")
     ap.add_argument("--out", required=True, help="Output 1080x1920 final.mp4 path")
     args = ap.parse_args()
 
@@ -119,7 +120,8 @@ def main() -> int:
 
     ui_raw_dur = probe_duration(ui_video)
     trim_start = min(max(0.0, args.ui_trim_start), max(0.0, ui_raw_dur - 2.0))
-    available_ui = max(1.0, ui_raw_dur - trim_start)
+    trim_end = min(max(0.0, args.ui_trim_end), max(0.0, ui_raw_dur - trim_start - 2.0))
+    available_ui = max(1.0, ui_raw_dur - trim_start - trim_end)
     # Fit the full recorded UI interaction smoothly inside the scripted UI beat
     speed_factor = min(2.4, max(0.85, available_ui / ui_window))
 
@@ -164,7 +166,7 @@ def main() -> int:
             [
                 "ffmpeg", "-nostdin", "-y", "-v", "error",
                 "-loop", "1", "-i", str(overlay_dir / "backdrop.png"),
-                "-ss", f"{trim_start:.3f}", "-i", str(ui_video),
+                "-ss", f"{trim_start:.3f}", "-t", f"{available_ui:.3f}", "-i", str(ui_video),
                 "-filter_complex",
                 (
                     f"[1:v]setpts=(PTS-STARTPTS)/{speed_factor:.4f},scale=-2:{ui_frame_h}:flags=lanczos[ui];"

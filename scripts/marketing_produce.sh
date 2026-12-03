@@ -144,7 +144,7 @@ COMPOSE_ARGS=(
   python3 scripts/marketing_compose.py
   --script "$SCRIPT"
   --ui-video "$UI_RAW"
-  --ui-trim-start 1.5
+  --ui-trim-start 3.6
   --out "$FINAL_MP4"
 )
 if [ -n "$HOOK_CLIP" ]; then
