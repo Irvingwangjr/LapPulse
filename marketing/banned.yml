@@ -1,0 +1,24 @@
+# Phrasings that must never appear in scripts or on-screen captions.
+# Case-insensitive Python regexes. `reason` is printed by `marketing_review.py lint`.
+
+banned:
+  - pattern: 'laps? missing|missing laps? detected|auto[- ]?detect|detects? (missed|missing)'
+    reason: "LapPulse does not auto-detect missed laps; the swimmer adds them manually (+1 Length)."
+  - pattern: '\+\s*[2-9]\d*\s*lengths?|1 tap\.? fixed|one tap fixes'
+    reason: "Adding lengths is one tap per length; do not show '+2 Lengths' or '1 tap. Fixed.' for multiple lengths."
+  - pattern: '(pace|swolf)[^.\n]{0,40}(now real|got faster|improv\w*) after (fix|adding)'
+    reason: "Adding a missed length keeps pace/SWOLF about the same (average lap is copied)."
+  - pattern: '\bgarmin\b|佳明|ガーミン|\bcoros\b|\bstrava\b|\bfitbit\b|\bsuunto\b|\bpolar\b|myswimpro|swim\.com'
+    reason: "Third-party trademarks (App Store 2.3.7 / disparagement risk)."
+  - pattern: 'crash|buggy|闪退|崩溃|abstürze|se cierren'
+    reason: "Competitor/watch-app bashing."
+  - pattern: 'apple watch (miscount|is wrong|lies|can.t count)|watch got it wrong|missed \d+ laps?\. again'
+    reason: "Do not blame Apple Watch; frame misses as normal (push-offs, glides)."
+  - pattern: "apple health won.t let you"
+    reason: "Avoid framing Apple's products negatively."
+  - pattern: '100\s*% accurate|perfectly accurate|never miss|guaranteed'
+    reason: "Absolute accuracy claims cannot be substantiated."
+  - pattern: '\(sample\)|sample data'
+    reason: "Demo/sample labels must not be visible in marketing footage."
+  - pattern: 'heart (disease|condition)|diagnos(e|is) (your|heart)|medical'
+    reason: "No medical claims."

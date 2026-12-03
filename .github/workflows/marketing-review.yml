@@ -1,0 +1,68 @@
+name: Marketing Review
+
+on:
+  pull_request:
+    paths:
+      - "marketing/**"
+      - "scripts/marketing_review.py"
+      - "MARKETING_PLAYBOOK.md"
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "tiktok | reels | shorts"
+        required: true
+        default: tiktok
+      slug:
+        description: "e.g. 2026-12-03-missed-laps (video is read from draft release mkt-<slug>)"
+        required: true
+
+permissions:
+  contents: write # needed to read assets of DRAFT releases
+
+jobs:
+  lint:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PyYAML
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-yaml
+      - name: Lint scripts, claims evidence & banned copy
+        run: python3 scripts/marketing_review.py lint
+
+  review:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PLATFORM: ${{ inputs.platform }}
+      SLUG: ${{ inputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate inputs
+        run: |
+          echo "$PLATFORM" | grep -Eq '^(tiktok|reels|shorts)$'
+          echo "$SLUG" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$'
+          test -f "marketing/$PLATFORM/$SLUG/script.md"
+      - name: Install ffmpeg & PyYAML
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-yaml
+      - name: Download video from draft release
+        run: gh release download "mkt-$SLUG" --repo "$GITHUB_REPOSITORY" --pattern final.mp4 --dir "$RUNNER_TEMP/in"
+      - name: Extract frames & run checks
+        run: |
+          python3 scripts/marketing_review.py review \
+            --script "marketing/$PLATFORM/$SLUG/script.md" \
+            --video "$RUNNER_TEMP/in/final.mp4" \
+            --out "$RUNNER_TEMP/review"
+      - name: Job summary
+        if: always()
+        run: test -f "$RUNNER_TEMP/review/report.md" && cat "$RUNNER_TEMP/review/report.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload review bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketing-review-${{ inputs.slug }}
+          path: ${{ runner.temp }}/review
+          retention-days: 30

@@ -4,7 +4,7 @@
 > 1. **Before implementing any new feature, screen, or bugfix**, add its leaf nodes to this tree first.
 > 2. **Before committing or shipping to TestFlight**, every leaf node MUST be backed by automated tests (`LapPulseTests`, `LapPulseUITests`, `sim_visual_qa.sh`, or `preflight_audit.py`) and marked `✅` (zero open gaps or unchecked items).
 
-## Feature × State Coverage Tree (34 / 34 = 100% Automated ✅)
+## Feature × State Coverage Tree (35 / 35 = 100% Automated ✅)
 
 ```text
 LapPulse Test Coverage Tree (100% Automated)
@@ -58,10 +58,11 @@ LapPulse Test Coverage Tree (100% Automated)
 └── 7. 多语言 & 发版红线 (5-Locale & Compliance)
     ├── 7.1 5 国 Localizable.strings 语法 / Key 对齐 / %@ 防崩 ...... ✅ preflight_audit CI
     ├── 7.2 禁用词巡检（零闪退/零账号/竞品商标）& HealthKit/TEST_PLAN ✅ preflight_audit CI
-    └── 7.3 中文(zh-Hans) + 德文(de) + 英文(en) 多语言长文案防爆版截屏 ✅ sim_visual_qa CI
+    ├── 7.3 中文(zh-Hans) + 德文(de) + 英文(en) 多语言长文案防爆版截屏 ✅ sim_visual_qa CI
+    └── 7.4 宣传剧本：卖点↔代码/测试证据、禁用说法、安全区、AI 标注 ... ✅ marketing-review CI
 ```
 
-## Traceability Checklist (34 / 34 Automated)
+## Traceability Checklist (35 / 35 Automated)
 
 - [x] `1.1` 6-step swimmer onboarding -> Pool Hub (`LapPulseFlowUITests.testOnboardingCompleteFlowReachesPoolHub`, `qa_splash/onb_1/onb_4/onb_5.png`)
 - [x] `1.2` Mid-onboarding Skip -> Pool Hub (`LapPulseFlowUITests.testOnboardingSkipDirectToHubFlow`)
@@ -101,3 +102,4 @@ LapPulse Test Coverage Tree (100% Automated)
 - [x] `7.1` 5-locale `.strings` syntax, key parity & `%@` format crash safety (`preflight_audit.py`, `ios-ci-qa.yml`)
 - [x] `7.2` Banned copy check, trademark keyword guard, AppIcon wiring, HealthKit keys & `TEST_PLAN.md` 0-gap gate (`preflight_audit.py`, `ios-ci-qa.yml`)
 - [x] `7.3` Multi-locale (`zh-Hans`, `de`, `en`) layout overflow screenshot verification (`scripts/sim_visual_qa.sh`, `ios-ci-qa.yml`)
+- [x] `7.4` Marketing scripts: claim ↔ code/test evidence, banned copy, TikTok safe zone, AI disclosure & first-person rule (`scripts/marketing_review.py lint`, `marketing-review.yml`)

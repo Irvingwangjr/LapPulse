@@ -1,0 +1,138 @@
+# Whitelist of product claims marketing content may make.
+# Every claim MUST point at code evidence (path or path::symbol) and/or automated tests
+# (test function names in LapPulseTests / LapPulseUITests). `scripts/marketing_review.py lint`
+# fails if a referenced claim id is missing or its evidence no longer exists.
+#
+# `caveats` are binding: footage and captions must not contradict them.
+
+claims:
+  lap_fixer_add_missed_length:
+    en: "Add a length your watch missed — one tap per length."
+    zh: "手表漏记的趟，点一下补一趟。"
+    evidence:
+      code: ["LapPulse/Views/LapFixerSheet.swift::addMissedLap"]
+      tests: [testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow]
+    caveats:
+      - "The swimmer adds lengths manually; the app does NOT auto-detect missing laps."
+      - "Button is '+1 Length'. Two missing lengths = two taps, then Save."
+      - "The added length copies the swim's average lap time and strokes, so pace and SWOLF stay about the same. Only distance/lap count change."
+
+  lap_fixer_set_all_strokes:
+    en: "Fix a misdetected stroke for every lap at once."
+    zh: "泳姿识别错了，一次改对全部趟。"
+    evidence:
+      code: ["LapPulse/Views/LapFixerSheet.swift", "LapPulse/Resources/en.lproj/Localizable.strings::fixer.bulk_stroke"]
+      tests: [testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow]
+
+  lap_fixer_delete_phantom:
+    en: "Delete a phantom length."
+    zh: "删掉多记的趟。"
+    evidence:
+      code: ["LapPulse/Views/LapFixerSheet.swift::deleteLap"]
+
+  lap_fixer_pool_length:
+    en: "Correct the pool length (25 m, 50 m, 25 yd, 33.3 m)."
+    zh: "池长设错了也能改。"
+    evidence:
+      code: ["LapPulse/Views/LapFixerSheet.swift::poolLengthMeters"]
+
+  lap_fixer_non_destructive:
+    en: "Edits are non-destructive — reset to the original Apple Health data anytime."
+    zh: "修改不破坏原始数据，随时还原 Apple 健康原始记录。"
+    evidence:
+      code: ["LapPulse/Services/HealthKitSwimService.swift::resetOverride"]
+      tests: [testSwimRepositoryDemoFallbackOverridesAndReset, testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow]
+    caveats:
+      - "LapPulse never writes to Apple Health; corrections live only in LapPulse."
+
+  lap_fixer_totals_update:
+    en: "Corrected distance flows into your PRs, weekly totals, CSV and .FIT export."
+    zh: "修正后的距离同步到 PR、周总量、CSV 和 .FIT 导出。"
+    evidence:
+      tests: [testPostLapFixerConsistencyAcrossRecordsCSVAndFIT]
+
+  active_pace_excludes_rest:
+    en: "True active pace — poolside rest excluded."
+    zh: "纯游配速，自动剔除池边休息。"
+    evidence:
+      tests: [testActivePaceExcludesRestTime]
+
+  swolf_and_dps:
+    en: "SWOLF and distance-per-stroke for every swim."
+    zh: "每次训练都有 SWOLF 和每划距离。"
+    evidence:
+      tests: [testSwolfAndDPSCalculation]
+    caveats:
+      - "Requires stroke counts from the watch; not available for every open-water swim."
+
+  pool_aware_prs:
+    en: "PRs compared within the same pool length."
+    zh: "PR 按池长分别统计，25 米和 50 米不混比。"
+    evidence:
+      tests: [testLapRecordsUseMostCommonPoolLength, testBestSwolfTracksTruePoolLengthForAccurateGrading]
+
+  coach_diagnostics:
+    en: "On-device coach debrief: why your pace faded and what to swim next."
+    zh: "本地教练复盘：为什么掉速、下次练什么。"
+    evidence:
+      tests: [testCoachDiagnosticsAttributionInflectionAerobicAndNextSet]
+    pro: true
+
+  fit_export:
+    en: "Export corrected swims as .FIT."
+    zh: "把修正后的训练导出为 .FIT 文件。"
+    evidence:
+      code: ["LapPulse/Services/SwimFITExporter.swift::encode"]
+      tests: [testFITExporterProducesValidBinaryWithCRC16AndFixedLaps]
+    pro: true
+    caveats:
+      - "Do not claim automatic sync to any third-party service; it is a file export."
+
+  csv_export:
+    en: "Export your swims to CSV."
+    zh: "导出 CSV。"
+    evidence:
+      tests: [testCSVExporterProducesValidHeaderAndRows]
+
+  habit_grid:
+    en: "Light up a 52-week swim check-in grid."
+    zh: "点亮 52 周游泳打卡墙。"
+    evidence:
+      tests: [testHabitGridFullYearAndShareWallFlow, testMondayISOWeekParityBetweenRecordsAndHabitGrid]
+
+  share_cards:
+    en: "Share 4:5 swim cards."
+    zh: "一键生成 4:5 分享卡片。"
+    evidence:
+      tests: [testHubLatestSwimShareCardAndSwipeDownDismissal]
+
+  css_calculator:
+    en: "Critical Swim Speed (CSS) training zones."
+    zh: "CSS 临界泳速训练区间。"
+    evidence:
+      tests: [testCSSCalculationAndEdgeGuards]
+
+  multi_stroke_manual:
+    en: "Log mixed sets manually (e.g. 200 free + 200 breast)."
+    zh: "手动记录混合泳组（如 200 自 + 200 蛙）。"
+    evidence:
+      tests: [testMultiStrokeManualSegmentsDistribution]
+
+  apple_watch_workout_app:
+    en: "Works with swims from Apple's built-in Workout app via Apple Health."
+    zh: "直接读取 Apple Watch 自带「体能训练」记录的游泳数据（通过 Apple 健康）。"
+    evidence:
+      code: ["LapPulse/Services/HealthKitSwimService.swift::requestHealthKitAndSync", "LapPulse/Services/SwimLapParser.swift::selectLapEvents"]
+      tests: [testLapsAndSegmentsMixedDoesNotDoubleCountDistance]
+
+  on_device_private:
+    en: "100% on-device. No account. Read-only Apple Health access."
+    zh: "数据只在本机，不用注册账号，只读 Apple 健康。"
+    evidence:
+      code: ["LapPulse/Services/HealthKitSwimService.swift::toShare: []", "LapPulse/PrivacyInfo.xcprivacy"]
+
+  five_languages:
+    en: "Available in English, 中文, 日本語, Deutsch and Español."
+    zh: "支持中英日德西五种语言。"
+    evidence:
+      code: ["LapPulse/Resources/ja.lproj/Localizable.strings", "LapPulse/Resources/de.lproj/Localizable.strings", "LapPulse/Resources/es.lproj/Localizable.strings", "LapPulse/Resources/zh-Hans.lproj/Localizable.strings"]
