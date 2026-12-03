@@ -51,8 +51,12 @@ final class StoreManager {
             let fetched = try await Product.products(for: AppConfig.ProductID.all)
             products = fetched.sorted { $0.price < $1.price }
             errorMessage = nil
+            LapObservability.log("store", level: .info, "Loaded StoreKit products", attributes: [
+                "count": String(fetched.count)
+            ])
         } catch {
             errorMessage = error.localizedDescription
+            LapObservability.captureError("store", error, context: "loadProducts failed")
         }
     }
 
@@ -60,6 +64,8 @@ final class StoreManager {
         isPurchasing = true
         errorMessage = nil
         defer { isPurchasing = false }
+        LapTelemetry.track("purchase_started", properties: ["product_id": product.id])
+        LapObservability.log("store", level: .info, "Purchase started", attributes: ["product_id": product.id])
         do {
             let result = try await product.purchase()
             switch result {
@@ -67,17 +73,25 @@ final class StoreManager {
                 let transaction = try checkVerified(verification)
                 await transaction.finish()
                 await refreshEntitlements()
+                LapTelemetry.track("purchase_result", properties: ["product_id": product.id, "outcome": "success"])
+                LapObservability.log("store", level: .info, "Purchase succeeded", attributes: ["product_id": product.id])
                 return true
             case .pending:
                 errorMessage = NSLocalizedString("store.pending", comment: "")
+                LapTelemetry.track("purchase_result", properties: ["product_id": product.id, "outcome": "pending"])
+                LapObservability.log("store", level: .warn, "Purchase pending approval", attributes: ["product_id": product.id])
                 return false
             case .userCancelled:
+                LapTelemetry.track("purchase_result", properties: ["product_id": product.id, "outcome": "cancelled"])
                 return false
             @unknown default:
+                LapTelemetry.track("purchase_result", properties: ["product_id": product.id, "outcome": "unknown"])
                 return false
             }
         } catch {
             errorMessage = error.localizedDescription
+            LapTelemetry.track("purchase_result", properties: ["product_id": product.id, "outcome": "error"])
+            LapObservability.captureError("store", error, context: "purchase \(product.id)")
             return false
         }
     }
@@ -86,9 +100,13 @@ final class StoreManager {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
+            LapTelemetry.track("restore_result", properties: ["restored": isPro])
+            LapObservability.log("store", level: .info, "Restore completed", attributes: ["restored": String(isPro)])
             return isPro
         } catch {
             errorMessage = error.localizedDescription
+            LapTelemetry.track("restore_result", properties: ["restored": false, "outcome": "error"])
+            LapObservability.captureError("store", error, context: "restorePurchases")
             return false
         }
     }

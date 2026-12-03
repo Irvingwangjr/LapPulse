@@ -378,3 +378,29 @@
 "detail.pro_deep_feat_fixer" = "全履歴の1タップ ラップ・泳法修正";
 "detail.pro_deep_feat_fit" = "補正済み .FIT ファイルの書き出し";
 "detail.pro_deep_cta" = "LapPulse Pro で解放";
+
+/* Beta Co-Creation Feedback */
+"feedback.pill_label" = "要望";
+"feedback.badge_live" = "ベータ共創";
+"feedback.sheet_title" = "LapPulseを一緒に改善";
+"feedback.sheet_subtitle" = "欲しい機能や不具合をひとこと送ってください。採用されたアイデアは最短30分でTestFlightに反映されます。";
+"feedback.cat.wish" = "機能リクエスト";
+"feedback.cat.bug" = "不具合報告";
+"feedback.cat.ux" = "使い心地";
+"feedback.message_label" = "ご意見・不具合の内容";
+"feedback.placeholder.wish" = "例：25m/50mのワンタップ切替やキック練習の記録など...";
+"feedback.placeholder.bug" = "どの画面で何が起きたか簡単に教えてください...";
+"feedback.placeholder.ux" = "分かりにくい点や動きが気になる箇所はありますか？";
+"feedback.nickname_label" = "ニックネーム（任意）";
+"feedback.nickname_placeholder" = "例：@スイマー太郎（空欄で匿名送信）";
+"feedback.nickname_hint" = "デフォルトは完全匿名です。記入すると次回TestFlight更新履歴にクレジット掲載できます。";
+"feedback.submit_button" = "開発者に送る";
+"feedback.privacy_note" = "入力内容・任意のニックネーム・画面名のみ送信されます。ヘルスケアや水泳データは一切含まれません。";
+"feedback.sent_title" = "ありがとうございます！";
+"feedback.sent_subtitle" = "内容を受け取りました。採用されるとTestFlightのアップデート通知でお知らせします。";
+"feedback.done_button" = "プールに戻る";
+"feedback.cooldown_banner" = "連続送信を防ぐため、%d秒後にもう一度お試しください。";
+"feedback.too_short_banner" = "3文字以上入力してください。";
+"feedback.unavailable_banner" = "このローカルビルドではフィードバック送信が無効です。";
+"feedback.settings_title" = "機能リクエスト・不具合報告";
+"feedback.settings_subtitle" = "10秒で開発者へ送信・TestFlightに素早く反映";

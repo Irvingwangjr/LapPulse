@@ -378,3 +378,29 @@
 "detail.pro_deep_feat_fixer" = "1-Tap Lap & Stroke Fixer on full history";
 "detail.pro_deep_feat_fit" = "Corrected .FIT export for Strava & training logs";
 "detail.pro_deep_cta" = "Unlock with LapPulse Pro";
+
+/* Beta Co-Creation Feedback */
+"feedback.pill_label" = "Wish";
+"feedback.badge_live" = "Beta Co-Creation";
+"feedback.sheet_title" = "Shape LapPulse Together";
+"feedback.sheet_subtitle" = "Spot a bug or want a swim feature? Drop a quick note — accepted ideas often ship to TestFlight in under 30 minutes.";
+"feedback.cat.wish" = "Feature Wish";
+"feedback.cat.bug" = "Report Bug";
+"feedback.cat.ux" = "UX Polish";
+"feedback.message_label" = "Your Idea or Issue";
+"feedback.placeholder.wish" = "e.g. Add a 25m / 50m quick toggle or custom kick-set splits...";
+"feedback.placeholder.bug" = "Tell us what happened and which screen you were on...";
+"feedback.placeholder.ux" = "Anything that felt confusing, slow, or could feel smoother?";
+"feedback.nickname_label" = "Nickname (Optional)";
+"feedback.nickname_placeholder" = "e.g. @SwimmerAlex (for TestFlight release credit)";
+"feedback.nickname_hint" = "Completely anonymous by default. Add a handle only if you'd like credit in the next TestFlight What's New.";
+"feedback.submit_button" = "Send to Developer";
+"feedback.privacy_note" = "Only your note, optional nickname, and current screen name are sent. Never includes Apple Health or swim data.";
+"feedback.sent_title" = "Received — Thank You!";
+"feedback.sent_subtitle" = "Your note is in the queue. If accepted, watch for a TestFlight update notification on your iPhone soon.";
+"feedback.done_button" = "Back to Pool";
+"feedback.cooldown_banner" = "Please wait %ds before sending another note.";
+"feedback.too_short_banner" = "Please enter at least 3 characters so we can act on it.";
+"feedback.unavailable_banner" = "Feedback channel is inactive in this local build without a Sentry DSN.";
+"feedback.settings_title" = "Co-Creation & Bug Report";
+"feedback.settings_subtitle" = "Wish for a feature or report a bug — fast TestFlight updates";

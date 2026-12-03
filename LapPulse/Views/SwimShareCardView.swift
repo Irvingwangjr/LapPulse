@@ -268,6 +268,7 @@ struct SwimShareCardSheet: View {
                 renderImage()
             }
         }
+        .trackLapScreenDwell("share_card")
         .preferredColorScheme(.dark)
     }
 

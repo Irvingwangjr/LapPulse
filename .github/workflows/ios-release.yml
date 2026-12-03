@@ -19,10 +19,27 @@ on:
         required: false
         default: false
         type: boolean
+      beta_group:
+        description: "TestFlight Beta Group name (default: public link group; or VIP group for a dedicated tester)"
+        required: false
+        default: "LapPulse Swim Friends"
+        type: string
+      create_group_if_missing:
+        description: "Auto-create external Beta Group with public link if beta_group does not exist"
+        required: false
+        default: false
+        type: boolean
+      whats_new:
+        description: "Optional TestFlight What's New release note (e.g. crediting a swimmer's wish)"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   build-and-upload:
     runs-on: xcode-27
+    outputs:
+      build_number: ${{ github.run_number }}
     env:
       APP_NAME: "LapPulse"
       APP_IDENTIFIER: ${{ vars.APP_IDENTIFIER || 'com.irvingwangjr.lappulse' }}
@@ -30,6 +47,7 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -77,14 +95,73 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             PRODUCT_BUNDLE_IDENTIFIER="$APP_IDENTIFIER" \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            SENTRY_DSN="$SENTRY_DSN" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
-      - name: Cloud-Sign and Upload to App Store Connect / TestFlight
+      - name: Strip unlinked Sentry.framework stub before exportArchive
+        run: |
+          APP_DIR="$RUNNER_TEMP/${APP_NAME}.xcarchive/Products/Applications/${APP_NAME}.app"
+          SENTRY_FW="$APP_DIR/Frameworks/Sentry.framework"
+          if [ -d "$SENTRY_FW" ] && ! otool -L "$APP_DIR/${APP_NAME}" | grep -q "Sentry.framework"; then
+            echo "Removing unlinked Sentry.framework stub (Sentry is statically linked into ${APP_NAME})"
+            rm -rf "$SENTRY_FW"
+            rmdir "$APP_DIR/Frameworks" 2>/dev/null || true
+          fi
+
+      - name: Embed entitlements into archive for Cloud Signing
+        run: |
+          APP_DIR="$RUNNER_TEMP/${APP_NAME}.xcarchive/Products/Applications/${APP_NAME}.app"
+          ENTITLEMENTS_FILE="${APP_NAME}/${APP_NAME}.entitlements"
+          test -f "$ENTITLEMENTS_FILE"
+          codesign --force --sign - --entitlements "$ENTITLEMENTS_FILE" "$APP_DIR"
+          ARCHIVE_ENTS=$(codesign -d --entitlements - --xml "$APP_DIR" 2>/dev/null)
+          echo "$ARCHIVE_ENTS"
+          echo "$ARCHIVE_ENTS" | grep -q "<key>com.apple.developer.healthkit</key>"
+
+      - name: Cloud-Sign, Verify Entitlements, and Upload to App Store Connect / TestFlight
         if: ${{ !inputs.skip_upload }}
         run: |
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          cat > "$RUNNER_TEMP/ExportOptions-export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>destination</key>
+            <string>export</string>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/${APP_NAME}.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-export.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          mkdir -p "$RUNNER_TEMP/ipa-verify"
+          unzip -q "$RUNNER_TEMP/export/${APP_NAME}.ipa" -d "$RUNNER_TEMP/ipa-verify"
+          SIGNED_ENTS=$(codesign -d --entitlements - --xml "$RUNNER_TEMP/ipa-verify/Payload/${APP_NAME}.app" 2>/dev/null)
+          echo "=== Verified Cloud-Signed IPA Entitlements ==="
+          echo "$SIGNED_ENTS"
+          echo "$SIGNED_ENTS" | grep -q "<key>com.apple.developer.healthkit</key>"
+          security cms -D -i "$RUNNER_TEMP/ipa-verify/Payload/${APP_NAME}.app/embedded.mobileprovision" | grep -q "<key>com.apple.developer.healthkit</key>"
+
+          cat > "$RUNNER_TEMP/ExportOptions-upload.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -107,8 +184,45 @@ jobs:
 
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/${APP_NAME}.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-upload.plist" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+  distribute-testflight:
+    needs: build-and-upload
+    runs-on: ubuntu-latest
+    if: ${{ !inputs.skip_upload && inputs.target == 'beta' }}
+    env:
+      ASC_APP_ID: ${{ vars.ASC_APP_ID || '6840357950' }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+      BETA_GROUP: ${{ inputs.beta_group || 'LapPulse Swim Friends' }}
+      CREATE_GROUP: ${{ inputs.create_group_if_missing }}
+      WHATS_NEW: ${{ inputs.whats_new }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for ASC VALID and auto-release to TestFlight group
+        run: |
+          KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf "%s" "$ASC_KEY_CONTENT" | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+
+          EXTRA_ARGS=()
+          if [ "$CREATE_GROUP" = "true" ]; then
+            EXTRA_ARGS+=(--create-group-if-missing)
+          fi
+
+          python3 scripts/asc_distribute_testflight.py \
+            --app-id "$ASC_APP_ID" \
+            --build-version "${{ needs.build-and-upload.outputs.build_number }}" \
+            --key-id "$ASC_KEY_ID" \
+            --issuer-id "$ASC_ISSUER_ID" \
+            --key-path "$KEY_PATH" \
+            --beta-group "$BETA_GROUP" \
+            --whats-new "$WHATS_NEW" \
+            "${EXTRA_ARGS[@]}"

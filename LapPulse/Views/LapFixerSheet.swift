@@ -102,6 +102,12 @@ struct LapFixerSheet: View {
                             gearTags: SwimGearTag.allCases.filter { selectedGear.contains($0) },
                             in: modelContext
                         )
+                        LapTelemetry.track("lap_fixer_applied", properties: [
+                            "has_notes": !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                            "has_rpe": effortRPE != nil,
+                            "gear_count": selectedGear.count
+                        ])
+                        LapObservability.log("fixer", level: .info, "Saved lap fixer override")
                         dismiss()
                     }
                     .font(.headline.bold())
@@ -110,6 +116,7 @@ struct LapFixerSheet: View {
                 }
             }
         }
+        .trackLapScreenDwell("lap_fixer")
         .preferredColorScheme(.dark)
     }
 

@@ -378,3 +378,29 @@
 "detail.pro_deep_feat_fixer" = "1-Tap Bahnen- & Stil-Korrektur für alle Einheiten";
 "detail.pro_deep_feat_fit" = "Korrigierter .FIT-Export für Trainingsplattformen";
 "detail.pro_deep_cta" = "Mit LapPulse Pro freischalten";
+
+/* Beta Co-Creation Feedback */
+"feedback.pill_label" = "Wunsch";
+"feedback.badge_live" = "Beta Co-Creation";
+"feedback.sheet_title" = "LapPulse mitgestalten";
+"feedback.sheet_subtitle" = "Feature-Wunsch oder Bug gefunden? Kurz schreiben — angenommene Ideen landen oft in unter 30 Min. in TestFlight.";
+"feedback.cat.wish" = "Wunsch";
+"feedback.cat.bug" = "Fehler";
+"feedback.cat.ux" = "Feinschliff";
+"feedback.message_label" = "Deine Idee oder Meldung";
+"feedback.placeholder.wish" = "z. B. Schnellwechsel für 25m/50m oder eigene Beinschlag-Splits...";
+"feedback.placeholder.bug" = "Beschreibe kurz, was passiert ist und auf welchem Screen...";
+"feedback.placeholder.ux" = "Was wirkte unklar oder könnte sich geschmeidiger anfühlen?";
+"feedback.nickname_label" = "Spitzname (Optional)";
+"feedback.nickname_placeholder" = "z. B. @SchwimmerMax (leer lassen für anonym)";
+"feedback.nickname_hint" = "Standardmäßig anonym. Mit Namen wirst du bei Umsetzung in den TestFlight-Hinweisen erwähnt.";
+"feedback.submit_button" = "An Entwickler senden";
+"feedback.privacy_note" = "Gesendet werden nur dein Text, optionaler Name und Screen-Name — niemals Apple-Health- oder Schwimmdaten.";
+"feedback.sent_title" = "Angekommen — Danke!";
+"feedback.sent_subtitle" = "Deine Nachricht ist im Eingang. Bei Umsetzung meldet sich TestFlight direkt auf deinem iPhone.";
+"feedback.done_button" = "Zurück ins Becken";
+"feedback.cooldown_banner" = "Bitte warte noch %d Sek. vor der nächsten Nachricht.";
+"feedback.too_short_banner" = "Bitte gib mindestens 3 Zeichen ein.";
+"feedback.unavailable_banner" = "Feedback-Kanal ist in diesem lokalen Build ohne DSN inaktiv.";
+"feedback.settings_title" = "Wunsch & Fehler melden";
+"feedback.settings_subtitle" = "In 10 Sek. senden — schnelle TestFlight-Updates";

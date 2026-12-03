@@ -227,6 +227,7 @@ struct SwolfExplainerSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+        .trackLapScreenDwell("swolf_explainer")
         .presentationDetents([.large])
     }
 

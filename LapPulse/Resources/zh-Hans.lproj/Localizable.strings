@@ -378,3 +378,29 @@
 "detail.pro_deep_feat_fixer" = "全历史 1 键错趟、泳姿与池长修正";
 "detail.pro_deep_feat_fit" = "导出修正后的标准 .FIT 文件同步第三方平台";
 "detail.pro_deep_cta" = "升级 LapPulse Pro 解锁";
+
+/* Beta Co-Creation Feedback */
+"feedback.pill_label" = "许愿";
+"feedback.badge_live" = "内测共创通道";
+"feedback.sheet_title" = "泳友许愿池 & 反馈";
+"feedback.sheet_subtitle" = "缺什么功能或遇到任何小毛病？写一句话直达开发者，采纳后最快半小时推送到你的 TestFlight 更新。";
+"feedback.cat.wish" = "许个愿";
+"feedback.cat.bug" = "报 Bug";
+"feedback.cat.ux" = "体验吐槽";
+"feedback.message_label" = "想说的建议或问题";
+"feedback.placeholder.wish" = "比如：想加个 25m/50m 一键切换、希望配速图能对比上周...";
+"feedback.placeholder.bug" = "简单描述遇到了什么异常，以及当时在哪个页面...";
+"feedback.placeholder.ux" = "哪里觉得不够顺手、字看不清或交互别扭？欢迎直说...";
+"feedback.nickname_label" = "小红书昵称 / 署名（选填）";
+"feedback.nickname_placeholder" = "如 @爱游自由泳的阿明（留空则完全匿名）";
+"feedback.nickname_hint" = "完全匿名也可提交；留下昵称的话，需求上线时会把你署名写进下个 TestFlight 更新日志。";
+"feedback.submit_button" = "发给开发者";
+"feedback.privacy_note" = "仅发送你填写的文字、可选昵称及当前页面名称，绝不包含任何 Apple 健康或游泳数据。";
+"feedback.sent_title" = "收到啦，感谢共创！";
+"feedback.sent_subtitle" = "你的想法已进入优先队列，一旦实现，留意手机上的 TestFlight 更新提醒哦。";
+"feedback.done_button" = "继续畅游";
+"feedback.cooldown_banner" = "提交太快啦，请 %d 秒后再试。";
+"feedback.too_short_banner" = "至少写 3 个字，方便我们准确理解你的想法。";
+"feedback.unavailable_banner" = "当前本地调试包未配置反馈通道，请在 TestFlight 版本中使用。";
+"feedback.settings_title" = "许愿新功能 / 报 Bug";
+"feedback.settings_subtitle" = "10 秒直达开发者，采纳后极速推送 TestFlight 更新";

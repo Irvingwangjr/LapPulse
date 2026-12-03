@@ -15,4 +15,10 @@ enum AppConfig {
         static let proLifetime = "com.irvingwangjr.lappulse.pro.lifetime"
         static let all: [String] = [proMonthly, proYearly, proLifetime]
     }
+
+    enum Telemetry {
+        static let appSlug = "lappulse"
+        static let postHogHost = "https://us.i.posthog.com"
+        static let postHogAPIKey = "phc_wuxeoVZSA3twTB3ddU3UYkeCtrNi8eLyspp3ybBCTduc"
+    }
 }

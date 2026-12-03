@@ -591,4 +591,175 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         XCTAssertNotNil(fitBytes.range(of: expectedDistBytes), "FIT binary must encode post-Lap-Fixer 250m distance")
         XCTAssertNotNil(fitBytes.range(of: expectedPoolBytes), "FIT binary must encode post-Lap-Fixer 50m pool length")
     }
+
+    // MARK: - 8. Observability, HealthKit 5.1.3 Privacy Scrubber & Screen Dwell Tracker
+
+    func testTelemetryPayloadPrivacyHealthKitFirewallAndQASuppression() {
+        XCTAssertTrue(LapTelemetry.isSuppressedForTesting)
+
+        let payload = LapTelemetry.buildPayload(
+            event: "healthkit_sync_completed",
+            properties: [
+                "user_initiated": true,
+                "workout_count_bucket": LapTelemetry.countBucket(12),
+                // Forbidden HealthKit & PII keys MUST be dropped before leaving device
+                "heart_rate": 152,
+                "swolf": 38,
+                "pace": 92.5,
+                "distance_meters": 1500,
+                "calories": 365,
+                "workout_id": "550E8400-E29B-41D4-A716-446655440000",
+                "email": "swimmer@example.com",
+                "bad_nan": Double.nan,
+                "bad_inf": Double.infinity
+            ],
+            distinctID: "anon-test-01",
+            apiKey: "phc_test"
+        )
+
+        XCTAssertTrue(JSONSerialization.isValidJSONObject(payload), "Payload must always be valid JSON")
+        XCTAssertEqual(payload["event"] as? String, "healthkit_sync_completed")
+        XCTAssertEqual(payload["distinct_id"] as? String, "anon-test-01")
+
+        let props = payload["properties"] as? [String: Any]
+        XCTAssertEqual(props?["$process_person_profile"] as? Bool, false)
+        XCTAssertEqual(props?["app"] as? String, "lappulse")
+        XCTAssertEqual(props?["user_initiated"] as? Bool, true)
+        XCTAssertEqual(props?["workout_count_bucket"] as? String, "6-20")
+
+        for forbidden in ["heart_rate", "swolf", "pace", "distance_meters", "calories", "workout_id", "email"] {
+            XCTAssertNil(props?[forbidden], "Forbidden HealthKit/PII key '\(forbidden)' leaked into telemetry payload!")
+        }
+
+        XCTAssertEqual(LapTelemetry.countBucket(0), "0")
+        XCTAssertEqual(LapTelemetry.countBucket(3), "1-5")
+        XCTAssertEqual(LapTelemetry.countBucket(25), "21-50")
+        XCTAssertEqual(LapTelemetry.countBucket(80), "51+")
+    }
+
+    func testObservabilityScrubberAndConfigSanitization() {
+        XCTAssertNil(LapObservability.sanitizedConfigValue(nil))
+        XCTAssertNil(LapObservability.sanitizedConfigValue(""))
+        XCTAssertNil(LapObservability.sanitizedConfigValue("$(SENTRY_DSN)"))
+        XCTAssertEqual(
+            LapObservability.sanitizedConfigValue(" https://abc@o1.ingest.sentry.io/2 "),
+            "https://abc@o1.ingest.sentry.io/2"
+        )
+
+        let raw = "Sync failed for swimmer@example.com workout 550e8400-e29b-41d4-a716-446655440000?token=secret123"
+        let scrubbed = LapObservability.scrubSensitive(raw)
+        XCTAssertFalse(scrubbed.contains("swimmer@example.com"))
+        XCTAssertFalse(scrubbed.contains("550e8400"))
+        XCTAssertFalse(scrubbed.contains("secret123"))
+
+        let attrs = LapObservability.sanitizeAttributes([
+            "screen": "swim_detail",
+            "heart_rate": "155",
+            "swolf": "39"
+        ], category: "nav")
+        XCTAssertEqual(attrs["screen"], "swim_detail")
+        XCTAssertEqual(attrs["app"], "lappulse")
+        XCTAssertNil(attrs["heart_rate"])
+        XCTAssertNil(attrs["swolf"])
+    }
+
+    @MainActor
+    func testScreenDwellTrackerTimingDebounceAndBackgroundFlush() {
+        let tracker = LapDwellTracker.shared
+        tracker.resetForTesting()
+
+        // Sub-300ms bounce is suppressed
+        tracker.enterScreen("pool_hub", now: 100.0)
+        XCTAssertNil(tracker.leaveScreen("pool_hub", now: 100.2))
+
+        // Normal dwell computes exact 0.1s-rounded duration; duplicate enterScreen must NOT reset startedAt
+        tracker.enterScreen("swim_detail", now: 200.0)
+        tracker.enterScreen("swim_detail", now: 210.0)
+        let dwell = tracker.leaveScreen("swim_detail", now: 214.37)
+        XCTAssertEqual(dwell ?? 0, 14.4, accuracy: 0.01)
+
+        // Transient .inactive -> .active (e.g. StoreKit sheet / HealthKit alert) must preserve ongoing dwell
+        tracker.onAppForegrounded(now: 300.0)
+        tracker.switchRootTab(to: "records_trends", now: 300.0)
+        tracker.onAppForegrounded(now: 305.0) // transient return without backgrounding
+        let afterInactive = tracker.leaveScreen("records_trends", now: 312.5)
+        XCTAssertEqual(afterInactive ?? 0, 12.5, accuracy: 0.01)
+
+        // Background flush resets start time so lock-screen time is excluded upon resume
+        tracker.switchRootTab(to: "pool_hub", now: 320.0)
+        tracker.onAppBackgrounded(now: 332.5)
+        // Resume 1 hour later -> leave 4 seconds after resume -> dwell must be ~4.0s, NOT 3604s!
+        tracker.onAppForegrounded(now: 3932.5)
+        let resumedDwell = tracker.leaveScreen("pool_hub", now: 3936.5)
+        XCTAssertEqual(resumedDwell ?? 0, 4.0, accuracy: 0.01)
+
+        // Upper clamp protects against bogus durations
+        XCTAssertEqual(tracker.clampDwell(99_999), 14_400.0, accuracy: 0.01)
+        tracker.resetForTesting()
+    }
+
+    @MainActor
+    func testBetaFeedbackValidationCooldownAndPrivacyFirewall() {
+        // Rejects empty or <3-char messages
+        XCTAssertNil(LapFeedbackValidator.validate(category: .wish, rawMessage: "  hi ", rawNickname: nil, originScreen: "pool_hub"))
+
+        // Formats valid feedback with category, origin screen, version & bounded nickname
+        let longNick = String(repeating: "泳", count: 60)
+        let valid = LapFeedbackValidator.validate(
+            category: .wish,
+            rawMessage: "  Add 25m / 50m quick switch  ",
+            rawNickname: "  \(longNick)  ",
+            originScreen: "pool_hub",
+            appVersion: "1.0.0",
+            buildNumber: "18"
+        )
+        XCTAssertEqual(valid?.formattedMessage, "[wish] [screen:pool_hub] [v1.0.0+18] Add 25m / 50m quick switch")
+        XCTAssertEqual(valid?.cleanedNickname?.count, LapFeedbackValidator.maxNicknameLength)
+
+        // Blank nickname collapses cleanly to nil (anonymous by default)
+        let anon = LapFeedbackValidator.validate(
+            category: .bug,
+            rawMessage: "Chart clipped on SE",
+            rawNickname: "   ",
+            originScreen: "records_trends",
+            appVersion: "1.0.0",
+            buildNumber: "18"
+        )
+        XCTAssertNil(anon?.cleanedNickname)
+        XCTAssertEqual(anon?.formattedMessage, "[bug] [screen:records_trends] [v1.0.0+18] Chart clipped on SE")
+
+        // Cooldown enforcement (30s)
+        LapObservability.resetFeedbackCooldownForTesting()
+        XCTAssertEqual(
+            LapObservability.submitUserFeedback(category: .ux, message: "Love the new pool theme", nickname: "@TestSwimmer", originScreen: "settings", now: 100.0),
+            .sent
+        )
+        XCTAssertEqual(
+            LapObservability.submitUserFeedback(category: .ux, message: "Duplicate tap", nickname: nil, originScreen: "settings", now: 105.0),
+            .cooldown(remainingSeconds: 25)
+        )
+        XCTAssertEqual(
+            LapObservability.submitUserFeedback(category: .ux, message: "After cooldown window", nickname: nil, originScreen: "settings", now: 131.0),
+            .sent
+        )
+        LapObservability.resetFeedbackCooldownForTesting()
+
+        // PostHog privacy firewall drops raw feedback text & nickname if ever passed accidentally
+        let payload = LapTelemetry.buildPayload(
+            event: "feedback_submitted",
+            properties: [
+                "category": "wish",
+                "origin_screen": "pool_hub",
+                "has_nickname": true,
+                "nickname": "@SwimmerA",
+                "feedback_message": "Secret note"
+            ],
+            distinctID: "anon-feedback-test",
+            apiKey: "phc_test"
+        )
+        let props = payload["properties"] as? [String: Any]
+        XCTAssertEqual(props?["category"] as? String, "wish")
+        XCTAssertNil(props?["nickname"])
+        XCTAssertNil(props?["feedback_message"])
+    }
 }

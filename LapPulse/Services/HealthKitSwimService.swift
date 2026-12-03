@@ -1,6 +1,7 @@
 import Foundation
 import HealthKit
 import Observation
+import QuartzCore
 import SwiftData
 
 @MainActor
@@ -86,6 +87,8 @@ final class SwimRepository {
             statusMessage = msg
             useDemoData = true
             postSyncFeedback(msg, positive: false)
+            LapTelemetry.track("healthkit_auth_result", properties: ["status": "unavailable"])
+            LapObservability.log("healthkit", level: .warn, "HealthKit unavailable on device")
             return
         }
 
@@ -109,11 +112,15 @@ final class SwimRepository {
             try await healthStore.requestAuthorization(toShare: [], read: readTypes)
             isHealthKitAuthorized = true
             statusMessage = nil
+            LapTelemetry.track("healthkit_auth_result", properties: ["status": "requested"])
+            LapObservability.log("healthkit", level: .info, "HealthKit authorization completed")
             startObservingHealthKitWorkouts()
             await fetchHealthKitSwims(userInitiated: true)
         } catch {
             statusMessage = error.localizedDescription
             postSyncFeedback(error.localizedDescription, positive: false)
+            LapTelemetry.track("healthkit_auth_result", properties: ["status": "error"])
+            LapObservability.captureError("healthkit", error, context: "requestAuthorization failed")
         }
     }
 
@@ -123,6 +130,7 @@ final class SwimRepository {
         if !wasLoading { isLoading = true }
         defer { if !wasLoading { isLoading = false } }
 
+        let syncStartedAt = CACurrentMediaTime()
         let previousIDs = Set(healthKitSessions.map(\.id))
         let predicate = HKQuery.predicateForWorkouts(with: .swimming)
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
@@ -133,7 +141,12 @@ final class SwimRepository {
                 predicate: predicate,
                 limit: limit,
                 sortDescriptors: [sort]
-            ) { _, samples, _ in
+            ) { _, samples, error in
+                if let error {
+                    Task { @MainActor in
+                        LapObservability.captureError("healthkit", error, context: "HKSampleQuery swimming workouts")
+                    }
+                }
                 continuation.resume(returning: (samples as? [HKWorkout]) ?? [])
             }
             healthStore.execute(query)
@@ -148,6 +161,16 @@ final class SwimRepository {
         let now = Date()
         lastSyncedAt = now
         UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Keys.lastSyncedAt)
+
+        let elapsedMs = Int(((CACurrentMediaTime() - syncStartedAt) * 1000).rounded())
+        LapTelemetry.track("healthkit_sync_completed", properties: [
+            "user_initiated": userInitiated,
+            "elapsed_ms": elapsedMs
+        ])
+        LapObservability.log("healthkit", level: .info, "HealthKit sync completed", attributes: [
+            "user_initiated": String(userInitiated),
+            "elapsed_ms": String(elapsedMs)
+        ])
 
         if !parsed.isEmpty {
             useDemoData = false

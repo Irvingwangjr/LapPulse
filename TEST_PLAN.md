@@ -4,7 +4,7 @@
 > 1. **Before implementing any new feature, screen, or bugfix**, add its leaf nodes to this tree first.
 > 2. **Before committing or shipping to TestFlight**, every leaf node MUST be backed by automated tests (`LapPulseTests`, `LapPulseUITests`, `sim_visual_qa.sh`, or `preflight_audit.py`) and marked `✅` (zero open gaps or unchecked items).
 
-## Feature × State Coverage Tree (34 / 34 = 100% Automated ✅)
+## Feature × State Coverage Tree (38 / 38 = 100% Automated ✅)
 
 ```text
 LapPulse Test Coverage Tree (100% Automated)
@@ -55,13 +55,19 @@ LapPulse Test Coverage Tree (100% Automated)
 │   ├── 6.5 已有真实记录时设置内演示模式开关即时生效 + 同步状态引导 .... ✅ XCUITest + 📸
 │   └── 6.6 Garmin FIT 2.0 二进制导出（Header/CRC-16/修正后泳趟） ... ✅ XCTest (Unit)
 │
-└── 7. 多语言 & 发版红线 (5-Locale & Compliance)
-    ├── 7.1 5 国 Localizable.strings 语法 / Key 对齐 / %@ 防崩 ...... ✅ preflight_audit CI
-    ├── 7.2 禁用词巡检（零闪退/零账号/竞品商标）& HealthKit/TEST_PLAN ✅ preflight_audit CI
-    └── 7.3 中文(zh-Hans) + 德文(de) + 英文(en) 多语言长文案防爆版截屏 ✅ sim_visual_qa CI
+├── 7. 多语言 & 发版红线 (5-Locale & Compliance)
+│   ├── 7.1 5 国 Localizable.strings 语法 / Key 对齐 / %@ 防崩 ...... ✅ preflight_audit CI
+│   ├── 7.2 禁用词巡检（零闪退/零账号/竞品商标）& HealthKit/TEST_PLAN ✅ preflight_audit CI
+│   └── 7.3 中文(zh-Hans) + 德文(de) + 英文(en) 多语言长文案防爆版截屏 ✅ sim_visual_qa CI
+│
+└── 8. 可观测性、崩溃日志与匿名停留时长 (Sentry + PostHog)
+    ├── 8.1 Sentry 崩溃/卡顿/MetricKit/结构化日志 + PII 脱敏与空 DSN 保护 ✅ XCTest (Unit)
+    ├── 8.2 PostHog 匿名埋点 + HealthKit 5.1.3 敏感字段防火墙 + QA 静默 . ✅ XCTest (Unit)
+    ├── 8.3 页面停留时长单调计时 + 300ms 防抖 + 退后台结算排除锁屏时长 .. ✅ XCTest (Unit)
+    └── 8.4 内测共创反馈校验、30s 冷却防刷与零健康/零文本外泄防火墙 ..... ✅ XCTest (Unit)
 ```
 
-## Traceability Checklist (34 / 34 Automated)
+## Traceability Checklist (38 / 38 Automated)
 
 - [x] `1.1` 6-step swimmer onboarding -> Pool Hub (`LapPulseFlowUITests.testOnboardingCompleteFlowReachesPoolHub`, `qa_splash/onb_1/onb_4/onb_5.png`)
 - [x] `1.2` Mid-onboarding Skip -> Pool Hub (`LapPulseFlowUITests.testOnboardingSkipDirectToHubFlow`)
@@ -101,3 +107,7 @@ LapPulse Test Coverage Tree (100% Automated)
 - [x] `7.1` 5-locale `.strings` syntax, key parity & `%@` format crash safety (`preflight_audit.py`, `ios-ci-qa.yml`)
 - [x] `7.2` Banned copy check, trademark keyword guard, AppIcon wiring, HealthKit keys & `TEST_PLAN.md` 0-gap gate (`preflight_audit.py`, `ios-ci-qa.yml`)
 - [x] `7.3` Multi-locale (`zh-Hans`, `de`, `en`) layout overflow screenshot verification (`scripts/sim_visual_qa.sh`, `ios-ci-qa.yml`)
+- [x] `8.1` Sentry observability config sanitization, PII/UUID/token scrubber & HealthKit attribute filter (`SwimAnalyticsEngineTests.testObservabilityScrubberAndConfigSanitization`)
+- [x] `8.2` PostHog personless payload, `app=lappulse` isolation, HealthKit 5.1.3 forbidden-key firewall & QA suppression (`SwimAnalyticsEngineTests.testTelemetryPayloadPrivacyHealthKitFirewallAndQASuppression`)
+- [x] `8.3` Monotonic screen dwell timing, `<0.3s` bounce filter, background flush excluding lock-screen time & upper clamp (`SwimAnalyticsEngineTests.testScreenDwellTrackerTimingDebounceAndBackgroundFlush`)
+- [x] `8.4` Beta co-creation feedback validation (3–500 chars, nickname cap, anonymous default), 30s cooldown guard & PostHog privacy firewall (`SwimAnalyticsEngineTests.testBetaFeedbackValidationCooldownAndPrivacyFirewall`)

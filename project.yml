@@ -18,8 +18,13 @@ settings:
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: 1
+    SENTRY_DSN: ""
     TARGETED_DEVICE_FAMILY: "1"
     SWIFT_EMIT_LOC_STRINGS: YES
+packages:
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    from: 8.58.0
 targets:
   LapPulse:
     type: application
@@ -30,6 +35,9 @@ targets:
           - Info.plist
           - LapPulse.entitlements
           - Resources/LapPulse.storekit
+    dependencies:
+      - package: Sentry
+        product: Sentry
     entitlements:
       path: LapPulse/LapPulse.entitlements
       properties:
@@ -42,6 +50,9 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: "LapPulse/Info.plist"
         CODE_SIGN_ENTITLEMENTS: "LapPulse/LapPulse.entitlements"
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-ObjC"
   LapPulseTests:
     type: bundle.unit-test
     platform: iOS
