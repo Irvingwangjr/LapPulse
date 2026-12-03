@@ -106,7 +106,11 @@ xcodebuild build-for-testing \
 xcrun simctl terminate "$SIM_UDID" com.irvingwangjr.lappulse 2>/dev/null || true
 
 # Start UI test runner in background (TEST_RUNNER_ prefix forwards env var into iOS Simulator XCTest process!)
-TEST_RUNNER_LAPPULSE_RECORD_MARKETING=1 TEST_RUNNER_LAPPULSE_RECORD_LOCALE="$LOCALE" xcodebuild test-without-building \
+READY_FILE="$WORK_DIR/ui_ready"
+TEST_RUNNER_LAPPULSE_RECORD_MARKETING=1 \
+TEST_RUNNER_LAPPULSE_RECORD_LOCALE="$LOCALE" \
+TEST_RUNNER_LAPPULSE_RECORD_READY_FILE="$READY_FILE" \
+xcodebuild test-without-building \
   -project LapPulse.xcodeproj \
   -scheme LapPulse \
   -destination "platform=iOS Simulator,id=$SIM_UDID" \
@@ -114,17 +118,17 @@ TEST_RUNNER_LAPPULSE_RECORD_MARKETING=1 TEST_RUNNER_LAPPULSE_RECORD_LOCALE="$LOC
   -quiet &
 TEST_PID=$!
 
-# Wait until LapPulse is actually foregrounded in the simulator before starting recordVideo (zero Home Screen frames!)
-for _ in $(seq 1 150); do
+# Wait until MarketingRecordingUITests confirms the first app screen (tabButton_1) is rendered
+# so recordVideo captures zero Home Screen / launch-animation frames.
+for _ in $(seq 1 600); do
   if ! kill -0 "$TEST_PID" 2>/dev/null; then
     break
   fi
-  if xcrun simctl spawn "$SIM_UDID" launchctl list 2>/dev/null | grep -q "UIKitApplication:com.irvingwangjr.lappulse"; then
+  if [ -f "$READY_FILE" ]; then
     break
   fi
-  sleep 0.1
+  sleep 0.05
 done
-sleep 0.4
 
 xcrun simctl io "$SIM_UDID" recordVideo --codec=h264 --force "$UI_RAW" >/dev/null 2>&1 &
 REC_PID=$!
@@ -144,7 +148,7 @@ COMPOSE_ARGS=(
   python3 scripts/marketing_compose.py
   --script "$SCRIPT"
   --ui-video "$UI_RAW"
-  --ui-trim-start 3.6
+  --ui-trim-start 0.3
   --out "$FINAL_MP4"
 )
 if [ -n "$HOOK_CLIP" ]; then

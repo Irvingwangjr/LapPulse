@@ -69,6 +69,35 @@ def find_segment_windows(shots: list[dict], target_seconds: float) -> tuple[floa
     return hook_end, ui_end, total_end
 
 
+def compute_ui_trim(
+    ui_raw_dur: float,
+    requested_start: float,
+    requested_end: float,
+    ui_window: float,
+) -> tuple[float, float, float, float]:
+    """Clamp start/end trims safely and compute playback speed to fit ui_window."""
+    trim_start = min(max(0.0, requested_start), max(0.0, ui_raw_dur - 2.0))
+    trim_end = min(max(0.0, requested_end), max(0.0, ui_raw_dur - trim_start - 2.0))
+    available_ui = max(1.0, ui_raw_dur - trim_start - trim_end)
+    speed_factor = min(2.4, max(0.85, available_ui / ui_window))
+    return trim_start, trim_end, available_ui, speed_factor
+
+
+def build_ui_filter_complex(
+    trim_start: float,
+    available_ui: float,
+    speed_factor: float,
+    ui_frame_h: int = 980,
+    ui_y_offset: int = 445,
+) -> str:
+    """Frame-accurate trim + speed + overlay filter (avoids keyframe seek drift)."""
+    return (
+        f"[1:v]trim=start={trim_start:.3f}:duration={available_ui:.3f},"
+        f"setpts=(PTS-STARTPTS)/{speed_factor:.4f},scale=-2:{ui_frame_h}:flags=lanczos[ui];"
+        f"[0:v][ui]overlay=(W-w)/2:{ui_y_offset}:shortest=0,fps={FPS},format=yuv420p[v]"
+    )
+
+
 def render_overlays(tmp_dir: Path, captions: list[dict], cta: str) -> Path:
     overlay_dir = tmp_dir / "overlays"
     spec = {
@@ -119,11 +148,9 @@ def main() -> int:
     cta_window = max(1.5, total_end - ui_end)
 
     ui_raw_dur = probe_duration(ui_video)
-    trim_start = min(max(0.0, args.ui_trim_start), max(0.0, ui_raw_dur - 2.0))
-    trim_end = min(max(0.0, args.ui_trim_end), max(0.0, ui_raw_dur - trim_start - 2.0))
-    available_ui = max(1.0, ui_raw_dur - trim_start - trim_end)
-    # Fit the full recorded UI interaction smoothly inside the scripted UI beat
-    speed_factor = min(2.4, max(0.85, available_ui / ui_window))
+    trim_start, _trim_end, available_ui, speed_factor = compute_ui_trim(
+        ui_raw_dur, args.ui_trim_start, args.ui_trim_end, ui_window
+    )
 
     with tempfile.TemporaryDirectory(prefix="lappulse-compose-") as tmp:
         tmp_dir = Path(tmp)
@@ -166,12 +193,9 @@ def main() -> int:
             [
                 "ffmpeg", "-nostdin", "-y", "-v", "error",
                 "-loop", "1", "-i", str(overlay_dir / "backdrop.png"),
-                "-ss", f"{trim_start:.3f}", "-t", f"{available_ui:.3f}", "-i", str(ui_video),
+                "-i", str(ui_video),
                 "-filter_complex",
-                (
-                    f"[1:v]setpts=(PTS-STARTPTS)/{speed_factor:.4f},scale=-2:{ui_frame_h}:flags=lanczos[ui];"
-                    f"[0:v][ui]overlay=(W-w)/2:{ui_y_offset}:shortest=0,fps={FPS},format=yuv420p[v]"
-                ),
+                build_ui_filter_complex(trim_start, available_ui, speed_factor, ui_frame_h, ui_y_offset),
                 "-map", "[v]",
                 "-t", f"{ui_window:.3f}",
                 "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-video_track_timescale", "30000",

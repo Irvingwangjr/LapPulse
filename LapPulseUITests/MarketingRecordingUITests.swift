@@ -26,7 +26,10 @@ final class MarketingRecordingUITests: XCTestCase {
         // Beat 1: Show Pool Hub briefly so weekly total is established, then switch to Swims Log
         let logTab = app.buttons["tabButton_1"]
         XCTAssertTrue(logTab.waitForExistence(timeout: 8), "Swims Log tab must appear")
-        Thread.sleep(forTimeInterval: 1.0)
+        if let readyFile = ProcessInfo.processInfo.environment["LAPPULSE_RECORD_READY_FILE"], !readyFile.isEmpty {
+            try? "ready\n".write(toFile: readyFile, atomically: true, encoding: .utf8)
+        }
+        Thread.sleep(forTimeInterval: 1.3)
         logTab.tap()
 
         // Beat 2: Open today's 1,950 m swim
