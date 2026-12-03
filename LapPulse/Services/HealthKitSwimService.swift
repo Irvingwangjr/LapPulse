@@ -143,8 +143,16 @@ final class SwimRepository {
                 sortDescriptors: [sort]
             ) { _, samples, error in
                 if let error {
+                    let nsError = error as NSError
+                    let isExpectedPreAuth = !userInitiated
+                        && nsError.domain == HKErrorDomain
+                        && nsError.code == HKError.errorAuthorizationNotDetermined.rawValue
                     Task { @MainActor in
-                        LapObservability.captureError("healthkit", error, context: "HKSampleQuery swimming workouts")
+                        if isExpectedPreAuth {
+                            LapObservability.log("healthkit", level: .debug, "HealthKit authorization not determined yet during background auto-sync")
+                        } else {
+                            LapObservability.captureError("healthkit", error, context: "HKSampleQuery swimming workouts")
+                        }
                     }
                 }
                 continuation.resume(returning: (samples as? [HKWorkout]) ?? [])

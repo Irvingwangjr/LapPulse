@@ -404,3 +404,17 @@
 "feedback.unavailable_banner" = "El canal de feedback está inactivo en esta compilación local sin DSN.";
 "feedback.settings_title" = "Sugerir mejora / Reportar error";
 "feedback.settings_subtitle" = "Envíalo en 10 s y recíbelo rápido en TestFlight";
+
+/* Historical Period Navigator & Monthly Grouping */
+"period.month" = "Mes";
+"period.quarter" = "Trim.";
+"period.year" = "Año";
+"period.quarter_label" = "%d T%d";
+"period.year_label" = "%d";
+"period.back_to_current" = "Actual";
+"period.sessions_count" = "%d sesiones";
+"period.jump_latest_hint" = "Ir a la última sesión (%@)";
+"period.volume_header" = "Volumen %@";
+"period.chart_title" = "Volumen de %@";
+"period.no_swims_in_period" = "Sin sesiones registradas en este periodo.";
+"period.section_summary" = "%d sesiones · %@";

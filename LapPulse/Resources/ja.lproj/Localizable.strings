@@ -404,3 +404,17 @@
 "feedback.unavailable_banner" = "このローカルビルドではフィードバック送信が無効です。";
 "feedback.settings_title" = "機能リクエスト・不具合報告";
 "feedback.settings_subtitle" = "10秒で開発者へ送信・TestFlightに素早く反映";
+
+/* Historical Period Navigator & Monthly Grouping */
+"period.month" = "月";
+"period.quarter" = "四半期";
+"period.year" = "年";
+"period.quarter_label" = "%d Q%d";
+"period.year_label" = "%d年";
+"period.back_to_current" = "現在へ";
+"period.sessions_count" = "%d回";
+"period.jump_latest_hint" = "最新の水泳記録へ移動（%@）";
+"period.volume_header" = "%@ の総距離";
+"period.chart_title" = "%@ のスイム量";
+"period.no_swims_in_period" = "この期間の記録はありません。";
+"period.section_summary" = "%d回 · %@";

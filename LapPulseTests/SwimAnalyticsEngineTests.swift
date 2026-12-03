@@ -785,4 +785,91 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         let compactDT = SwimFormatters.formatCompactDateTime(start, now: end)
         XCTAssertTrue(compactDT.contains("19:20") || compactDT.contains("7:20"), "List row compact date-time must show start time")
     }
+
+    func testSwimPeriodEngineMonthQuarterYearAggregationAndMonthlyGrouping() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+
+        func makeSession(id: String, year: Int, month: Int, day: Int, meters: Double, kcal: Double = 300) -> SwimSession {
+            let start = cal.date(from: DateComponents(year: year, month: month, day: day, hour: 19, minute: 0))!
+            let lapCount = max(1, Int((meters / 25.0).rounded()))
+            let laps = (1...lapCount).map { i in
+                SwimLap(index: i, distanceMeters: 25, durationSeconds: 26, strokeCount: 12, strokeStyle: .freestyle, averageHeartRate: 150)
+            }
+            return SwimSession(
+                id: id,
+                startDate: start,
+                endDate: start.addingTimeInterval(Double(lapCount) * 26),
+                isOpenWater: false,
+                poolLengthMeters: 25,
+                source: .appleWatch,
+                sourceName: "Apple Watch",
+                activeEnergyKcal: kcal,
+                averageHeartRate: 150,
+                maxHeartRate: 165,
+                heartRateZoneMinutes: [:],
+                laps: laps,
+                notes: "",
+                hasUserEdits: false,
+                rawDistanceMeters: meters,
+                rawDurationSeconds: Double(lapCount) * 26
+            )
+        }
+
+        let sSep1 = makeSession(id: "sep1", year: 2024, month: 9, day: 15, meters: 1200, kcal: 438)
+        let sSep2 = makeSession(id: "sep2", year: 2024, month: 9, day: 20, meters: 800, kcal: 262)
+        let sAug1 = makeSession(id: "aug1", year: 2024, month: 8, day: 10, meters: 1500, kcal: 400)
+        let sJan1 = makeSession(id: "jan1", year: 2024, month: 1, day: 5, meters: 1000, kcal: 300)
+        let all = [sSep2, sSep1, sAug1, sJan1]
+        let now = cal.date(from: DateComponents(year: 2025, month: 12, day: 4))!
+
+        // 1. Historical Month (Sep 2024): 2 sessions, 2,000 m, 700 kcal
+        let sepAnchor = cal.date(from: DateComponents(year: 2024, month: 9, day: 1))!
+        let sepSum = SwimPeriodEngine.summarize(
+            sessions: all, metricsByID: [:], kind: .month, referenceDate: sepAnchor,
+            monthlyGoalMeters: 10_000, unit: .metric, now: now, calendar: cal
+        )
+        XCTAssertEqual(sepSum.sessionCount, 2)
+        XCTAssertEqual(sepSum.totalDistanceMeters, 2000, accuracy: 0.01)
+        XCTAssertEqual(sepSum.totalCaloriesKcal, 700, accuracy: 0.01)
+        XCTAssertFalse(sepSum.isCurrentPeriod)
+        XCTAssertTrue(sepSum.canStepForward)
+        XCTAssertEqual(sepSum.buckets.count, 2)
+
+        // 2. Historical Quarter (2024 Q3 = Jul/Aug/Sep): 3 sessions, 3,500 m, 3 month buckets
+        let q3Sum = SwimPeriodEngine.summarize(
+            sessions: all, metricsByID: [:], kind: .quarter, referenceDate: sepAnchor,
+            monthlyGoalMeters: 10_000, unit: .metric, now: now, calendar: cal
+        )
+        XCTAssertEqual(q3Sum.sessionCount, 3)
+        XCTAssertEqual(q3Sum.totalDistanceMeters, 3500, accuracy: 0.01)
+        XCTAssertEqual(q3Sum.goalMeters, 30_000, accuracy: 0.01)
+        XCTAssertEqual(q3Sum.buckets.count, 3)
+        XCTAssertEqual(q3Sum.buckets[0].distanceMeters, 0, accuracy: 0.01)
+        XCTAssertEqual(q3Sum.buckets[1].distanceMeters, 1500, accuracy: 0.01)
+        XCTAssertEqual(q3Sum.buckets[2].distanceMeters, 2000, accuracy: 0.01)
+
+        // 3. Full Year (2024): 4 sessions, 4,500 m, 12 month buckets
+        let y2024Sum = SwimPeriodEngine.summarize(
+            sessions: all, metricsByID: [:], kind: .year, referenceDate: sepAnchor,
+            monthlyGoalMeters: 10_000, unit: .metric, now: now, calendar: cal
+        )
+        XCTAssertEqual(y2024Sum.sessionCount, 4)
+        XCTAssertEqual(y2024Sum.totalDistanceMeters, 4500, accuracy: 0.01)
+        XCTAssertEqual(y2024Sum.goalMeters, 120_000, accuracy: 0.01)
+        XCTAssertEqual(y2024Sum.buckets.count, 12)
+        XCTAssertEqual(y2024Sum.buckets[0].distanceMeters, 1000, accuracy: 0.01) // Jan
+        XCTAssertEqual(y2024Sum.buckets[8].distanceMeters, 2000, accuracy: 0.01) // Sep
+
+        // 4. Stepping forward clamps cleanly at current period (never steps into future)
+        let clamped = SwimPeriodEngine.steppedDate(from: now, kind: .month, delta: 3, now: now, calendar: cal)
+        XCTAssertEqual(cal.component(.year, from: clamped), 2025)
+        XCTAssertEqual(cal.component(.month, from: clamped), 12)
+
+        // 5. Monthly log grouping orders newest month first with accurate totals
+        let sections = SwimPeriodEngine.groupByMonth(sessions: all, metricsByID: [:], unit: .metric, calendar: cal)
+        XCTAssertEqual(sections.map(\.id), ["2024-09", "2024-08", "2024-01"])
+        XCTAssertEqual(sections[0].sessions.count, 2)
+        XCTAssertEqual(sections[0].totalDistanceMeters, 2000, accuracy: 0.01)
+    }
 }

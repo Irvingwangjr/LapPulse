@@ -404,3 +404,17 @@
 "feedback.unavailable_banner" = "Feedback-Kanal ist in diesem lokalen Build ohne DSN inaktiv.";
 "feedback.settings_title" = "Wunsch & Fehler melden";
 "feedback.settings_subtitle" = "In 10 Sek. senden — schnelle TestFlight-Updates";
+
+/* Historical Period Navigator & Monthly Grouping */
+"period.month" = "Monat";
+"period.quarter" = "Quartal";
+"period.year" = "Jahr";
+"period.quarter_label" = "%d Q%d";
+"period.year_label" = "%d";
+"period.back_to_current" = "Aktuell";
+"period.sessions_count" = "%d Einheiten";
+"period.jump_latest_hint" = "Zum letzten Schwimmen (%@)";
+"period.volume_header" = "Umfang %@";
+"period.chart_title" = "Schwimmumfang %@";
+"period.no_swims_in_period" = "Keine Einheiten in diesem Zeitraum.";
+"period.section_summary" = "%d Einheiten · %@";

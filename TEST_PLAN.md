@@ -4,7 +4,7 @@
 > 1. **Before implementing any new feature, screen, or bugfix**, add its leaf nodes to this tree first.
 > 2. **Before committing or shipping to TestFlight**, every leaf node MUST be backed by automated tests (`LapPulseTests`, `LapPulseUITests`, `sim_visual_qa.sh`, or `preflight_audit.py`) and marked `✅` (zero open gaps or unchecked items).
 
-## Feature × State Coverage Tree (38 / 38 = 100% Automated ✅)
+## Feature × State Coverage Tree (39 / 39 = 100% Automated ✅)
 
 ```text
 LapPulse Test Coverage Tree (100% Automated)
@@ -21,7 +21,8 @@ LapPulse Test Coverage Tree (100% Automated)
 │   ├── 2.4 周一 ISO 周统计与打卡墙 100% 一致 ....................... ✅ XCTest (Unit)
 │   ├── 2.5 最近一场速报 -> 堆叠详情弹窗 -> 下滑手势关闭 ............. ✅ XCUITest + 📸
 │   ├── 2.6 SWOLF 3 秒解释指南弹窗打开与关闭 ........................ ✅ XCUITest + 📸
-│   └── 2.7 同天多场单次分柱趋势(防堆叠) + 下拉刷新与前台无感自动同步 .. ✅ XCTest + 📸
+│   ├── 2.7 同天多场单次分柱趋势(防堆叠) + 下拉刷新与前台无感自动同步 .. ✅ XCTest + 📸
+│   └── 2.8 泳池总览 月/季/年 历史周期翻页、柱状图联动与列表按月分组 ..... ✅ XCTest (Unit)
 │
 ├── 3. 游泳记录列表 (Swims Log)
 │   ├── 3.1 泳姿筛选（蝶泳空状态卡片 & 切回全部恢复列表） ............ ✅ XCUITest + 📸
@@ -67,7 +68,7 @@ LapPulse Test Coverage Tree (100% Automated)
     └── 8.4 内测共创反馈校验、30s 冷却防刷与零健康/零文本外泄防火墙 ..... ✅ XCTest (Unit)
 ```
 
-## Traceability Checklist (38 / 38 Automated)
+## Traceability Checklist (39 / 39 Automated)
 
 - [x] `1.1` 6-step swimmer onboarding -> Pool Hub (`LapPulseFlowUITests.testOnboardingCompleteFlowReachesPoolHub`, `qa_splash/onb_1/onb_4/onb_5.png`)
 - [x] `1.2` Mid-onboarding Skip -> Pool Hub (`LapPulseFlowUITests.testOnboardingSkipDirectToHubFlow`)
@@ -80,6 +81,7 @@ LapPulse Test Coverage Tree (100% Automated)
 - [x] `2.5` Latest Swim stacked sheet open & natural swipe-down dismissal (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `qa_detail.png`)
 - [x] `2.6` SWOLF 3-second visual explainer open & dismiss (`LapPulseFlowUITests.testHubLatestSwimShareCardAndSwipeDownDismissal`, `qa_swolf.png`)
 - [x] `2.7` Per-session non-stacking trend bars, pull-to-refresh & HealthKit foreground auto-sync (`PoolHubView`, `HealthKitSwimService`, `qa_hub.png`)
+- [x] `2.8` Historical period navigation (Month / Quarter / Year) with synced distance/ring/chart buckets, future clamping, latest-swim quick jump & monthly log grouping (`SwimAnalyticsEngineTests.testSwimPeriodEngineMonthQuarterYearAggregationAndMonthlyGrouping`)
 - [x] `3.1` Stroke filter empty state (Butterfly) & restore All (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`)
 - [x] `3.2` Open history for all swims: 6th swim opens `SwimDetailView` with free hero telemetry + calories, and tapping `proDeepAnalysisUnlockButton` presents Paywall (`LapPulseFlowUITests.testStrokeFilterPaywallLockAndTrendsPaywallFlow`)
 - [x] `3.3` Swim log stacked sheet covers TabBar & `✕` button cleanly returns (`LapPulseFlowUITests.testSwimLogStackedSheetLapFixerLiveRefreshAndResetFlow`)

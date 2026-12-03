@@ -404,3 +404,17 @@
 "feedback.unavailable_banner" = "当前本地调试包未配置反馈通道，请在 TestFlight 版本中使用。";
 "feedback.settings_title" = "许愿新功能 / 报 Bug";
 "feedback.settings_subtitle" = "10 秒直达开发者，采纳后极速推送 TestFlight 更新";
+
+/* Historical Period Navigator & Monthly Grouping */
+"period.month" = "月";
+"period.quarter" = "季";
+"period.year" = "年";
+"period.quarter_label" = "%d Q%d";
+"period.year_label" = "%d年";
+"period.back_to_current" = "回到当前";
+"period.sessions_count" = "%d 场";
+"period.jump_latest_hint" = "跳到最近一次泳训（%@）";
+"period.volume_header" = "%@ 泳量";
+"period.chart_title" = "%@ 泳量分布";
+"period.no_swims_in_period" = "该周期暂无游泳记录";
+"period.section_summary" = "%d 场 · %@";

@@ -820,3 +820,346 @@ enum SwimFormatters {
         return "\(datePart) · \(startTime)"
     }
 }
+
+// MARK: - Historical Period Aggregation (Month / Quarter / Year) & Monthly Log Grouping
+
+enum SwimHistoryPeriodKind: String, CaseIterable, Identifiable {
+    case month
+    case quarter
+    case year
+
+    var id: String { rawValue }
+
+    var localizedShortTitle: String {
+        switch self {
+        case .month: return NSLocalizedString("period.month", comment: "")
+        case .quarter: return NSLocalizedString("period.quarter", comment: "")
+        case .year: return NSLocalizedString("period.year", comment: "")
+        }
+    }
+}
+
+struct SwimPeriodBucket: Identifiable, Equatable {
+    let id: String
+    let label: String
+    let distanceMeters: Double
+    let sessionCount: Int
+    let isHighlight: Bool
+}
+
+struct SwimPeriodSummary {
+    let kind: SwimHistoryPeriodKind
+    let referenceDate: Date
+    let interval: DateInterval
+    let title: String
+    let isCurrentPeriod: Bool
+    let canStepForward: Bool
+    let totalDistanceMeters: Double
+    let totalActiveDurationSeconds: Double
+    let totalCaloriesKcal: Double
+    let sessionCount: Int
+    let averageSwolf: Int?
+    let goalMeters: Double
+    let goalProgress: Double
+    let buckets: [SwimPeriodBucket]
+    let periodSessions: [SwimSession]
+}
+
+struct SwimMonthSection: Identifiable {
+    let id: String
+    let title: String
+    let totalDistanceMeters: Double
+    let sessions: [SwimSession]
+}
+
+enum SwimPeriodEngine {
+    static func periodInterval(
+        for kind: SwimHistoryPeriodKind,
+        containing date: Date,
+        calendar: Calendar = .current
+    ) -> DateInterval {
+        let year = calendar.component(.year, from: date)
+        let month = calendar.component(.month, from: date)
+
+        switch kind {
+        case .month:
+            let start = calendar.date(from: DateComponents(year: year, month: month, day: 1)) ?? date
+            let end = calendar.date(byAdding: .month, value: 1, to: start) ?? start.addingTimeInterval(30 * 86_400)
+            return DateInterval(start: start, end: end)
+        case .quarter:
+            let qStartMonth = ((month - 1) / 3) * 3 + 1
+            let start = calendar.date(from: DateComponents(year: year, month: qStartMonth, day: 1)) ?? date
+            let end = calendar.date(byAdding: .month, value: 3, to: start) ?? start.addingTimeInterval(90 * 86_400)
+            return DateInterval(start: start, end: end)
+        case .year:
+            let start = calendar.date(from: DateComponents(year: year, month: 1, day: 1)) ?? date
+            let end = calendar.date(byAdding: .year, value: 1, to: start) ?? start.addingTimeInterval(365 * 86_400)
+            return DateInterval(start: start, end: end)
+        }
+    }
+
+    static func steppedDate(
+        from date: Date,
+        kind: SwimHistoryPeriodKind,
+        delta: Int,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> Date {
+        let baseInterval = periodInterval(for: kind, containing: date, calendar: calendar)
+        let moved: Date
+        switch kind {
+        case .month:
+            moved = calendar.date(byAdding: .month, value: delta, to: baseInterval.start) ?? date
+        case .quarter:
+            moved = calendar.date(byAdding: .month, value: delta * 3, to: baseInterval.start) ?? date
+        case .year:
+            moved = calendar.date(byAdding: .year, value: delta, to: baseInterval.start) ?? date
+        }
+        let currentInterval = periodInterval(for: kind, containing: now, calendar: calendar)
+        if moved >= currentInterval.start {
+            return currentInterval.start
+        }
+        return moved
+    }
+
+    static func periodTitle(
+        for kind: SwimHistoryPeriodKind,
+        date: Date,
+        calendar: Calendar = .current
+    ) -> String {
+        let year = calendar.component(.year, from: date)
+        let month = calendar.component(.month, from: date)
+        switch kind {
+        case .month:
+            return date.formatted(.dateTime.year().month(.abbreviated))
+        case .quarter:
+            let quarter = ((month - 1) / 3) + 1
+            return String(format: NSLocalizedString("period.quarter_label", comment: ""), year, quarter)
+        case .year:
+            return String(format: NSLocalizedString("period.year_label", comment: ""), year)
+        }
+    }
+
+    static func summarize(
+        sessions: [SwimSession],
+        metricsByID: [String: SwimSessionMetrics],
+        kind: SwimHistoryPeriodKind,
+        referenceDate: Date,
+        monthlyGoalMeters: Double,
+        unit: SwimUnitSystem,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> SwimPeriodSummary {
+        let interval = periodInterval(for: kind, containing: referenceDate, calendar: calendar)
+        let currentInterval = periodInterval(for: kind, containing: now, calendar: calendar)
+        let isCurrent = interval.start == currentInterval.start
+        let canForward = interval.start < currentInterval.start
+
+        let matching = sessions
+            .filter { $0.startDate >= interval.start && $0.startDate < interval.end }
+            .sorted { $0.startDate < $1.startDate }
+
+        var totalDist = 0.0
+        var totalActive = 0.0
+        var totalKcal = 0.0
+        var swolfs: [Double] = []
+
+        for s in matching {
+            let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s, allSessions: [], unit: unit)
+            totalDist += m.totalDistanceMeters
+            totalActive += m.activeDurationSeconds
+            if let kcal = s.activeEnergyKcal, kcal > 0 {
+                totalKcal += kcal
+            }
+            if let sw = m.averageSwolf {
+                swolfs.append(sw)
+            }
+        }
+
+        let avgSwolf: Int? = swolfs.isEmpty ? nil : Int((swolfs.reduce(0, +) / Double(swolfs.count)).rounded())
+        let goalMultiplier: Double = {
+            switch kind {
+            case .month: return 1.0
+            case .quarter: return 3.0
+            case .year: return 12.0
+            }
+        }()
+        let goalMeters = max(1.0, monthlyGoalMeters * goalMultiplier)
+        let progress = min(1.0, totalDist / goalMeters)
+
+        let buckets = buildBuckets(
+            kind: kind,
+            interval: interval,
+            periodSessions: matching,
+            metricsByID: metricsByID,
+            unit: unit,
+            calendar: calendar
+        )
+
+        return SwimPeriodSummary(
+            kind: kind,
+            referenceDate: interval.start,
+            interval: interval,
+            title: periodTitle(for: kind, date: interval.start, calendar: calendar),
+            isCurrentPeriod: isCurrent,
+            canStepForward: canForward,
+            totalDistanceMeters: totalDist,
+            totalActiveDurationSeconds: totalActive,
+            totalCaloriesKcal: totalKcal,
+            sessionCount: matching.count,
+            averageSwolf: avgSwolf,
+            goalMeters: goalMeters,
+            goalProgress: progress,
+            buckets: buckets,
+            periodSessions: matching.reversed()
+        )
+    }
+
+    private static func buildBuckets(
+        kind: SwimHistoryPeriodKind,
+        interval: DateInterval,
+        periodSessions: [SwimSession],
+        metricsByID: [String: SwimSessionMetrics],
+        unit: SwimUnitSystem,
+        calendar: Calendar
+    ) -> [SwimPeriodBucket] {
+        switch kind {
+        case .month:
+            if periodSessions.isEmpty {
+                return (1...4).map { wk in
+                    SwimPeriodBucket(id: "w\(wk)", label: "W\(wk)", distanceMeters: 0, sessionCount: 0, isHighlight: false)
+                }
+            }
+            if periodSessions.count <= 10 {
+                let latestID = periodSessions.last?.id
+                var totalPerDay: [String: Int] = [:]
+                for s in periodSessions {
+                    let key = "\(calendar.component(.month, from: s.startDate))/\(calendar.component(.day, from: s.startDate))"
+                    totalPerDay[key, default: 0] += 1
+                }
+                var seenPerDay: [String: Int] = [:]
+                return periodSessions.enumerated().map { idx, s in
+                    let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s, allSessions: [], unit: unit)
+                    let dayStr = "\(calendar.component(.month, from: s.startDate))/\(calendar.component(.day, from: s.startDate))"
+                    seenPerDay[dayStr, default: 0] += 1
+                    let seq = seenPerDay[dayStr] ?? 1
+                    let label = (totalPerDay[dayStr] ?? 1) > 1 ? "\(dayStr)·\(seq)" : dayStr
+                    return SwimPeriodBucket(
+                        id: "s-\(idx)-\(s.id)",
+                        label: label,
+                        distanceMeters: m.totalDistanceMeters,
+                        sessionCount: 1,
+                        isHighlight: s.id == latestID
+                    )
+                }
+            } else {
+                // High-frequency month (>10 swims): aggregate cleanly by week-of-month (W1..W5)
+                var distByWeek: [Int: Double] = [:]
+                var countByWeek: [Int: Int] = [:]
+                var maxWeek = 4
+                for s in periodSessions {
+                    let day = calendar.component(.day, from: s.startDate)
+                    let wk = min(5, max(1, ((day - 1) / 7) + 1))
+                    maxWeek = max(maxWeek, wk)
+                    let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s, allSessions: [], unit: unit)
+                    distByWeek[wk, default: 0] += m.totalDistanceMeters
+                    countByWeek[wk, default: 0] += 1
+                }
+                let bestDist = distByWeek.values.max() ?? 0
+                return (1...maxWeek).map { wk in
+                    let d = distByWeek[wk] ?? 0
+                    return SwimPeriodBucket(
+                        id: "w\(wk)",
+                        label: "W\(wk)",
+                        distanceMeters: d,
+                        sessionCount: countByWeek[wk] ?? 0,
+                        isHighlight: d > 0 && d == bestDist
+                    )
+                }
+            }
+
+        case .quarter:
+            let startMonth = calendar.component(.month, from: interval.start)
+            let year = calendar.component(.year, from: interval.start)
+            var distByMonth: [Int: Double] = [:]
+            var countByMonth: [Int: Int] = [:]
+            for s in periodSessions {
+                let mo = calendar.component(.month, from: s.startDate)
+                let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s, allSessions: [], unit: unit)
+                distByMonth[mo, default: 0] += m.totalDistanceMeters
+                countByMonth[mo, default: 0] += 1
+            }
+            let bestDist = distByMonth.values.max() ?? 0
+            return (0..<3).map { offset in
+                let mo = startMonth + offset
+                let dDate = calendar.date(from: DateComponents(year: year, month: mo, day: 1)) ?? interval.start
+                let d = distByMonth[mo] ?? 0
+                return SwimPeriodBucket(
+                    id: "q-\(year)-\(mo)",
+                    label: dDate.formatted(.dateTime.month(.abbreviated)),
+                    distanceMeters: d,
+                    sessionCount: countByMonth[mo] ?? 0,
+                    isHighlight: d > 0 && d == bestDist
+                )
+            }
+
+        case .year:
+            let year = calendar.component(.year, from: interval.start)
+            var distByMonth: [Int: Double] = [:]
+            var countByMonth: [Int: Int] = [:]
+            for s in periodSessions {
+                let mo = calendar.component(.month, from: s.startDate)
+                let m = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s, allSessions: [], unit: unit)
+                distByMonth[mo, default: 0] += m.totalDistanceMeters
+                countByMonth[mo, default: 0] += 1
+            }
+            let bestDist = distByMonth.values.max() ?? 0
+            return (1...12).map { mo in
+                let d = distByMonth[mo] ?? 0
+                return SwimPeriodBucket(
+                    id: "y-\(year)-\(mo)",
+                    label: "\(mo)",
+                    distanceMeters: d,
+                    sessionCount: countByMonth[mo] ?? 0,
+                    isHighlight: d > 0 && d == bestDist
+                )
+            }
+        }
+    }
+
+    static func groupByMonth(
+        sessions: [SwimSession],
+        metricsByID: [String: SwimSessionMetrics],
+        unit: SwimUnitSystem,
+        calendar: Calendar = .current
+    ) -> [SwimMonthSection] {
+        var order: [String] = []
+        var grouped: [String: (date: Date, distance: Double, items: [SwimSession])] = [:]
+
+        for s in sessions {
+            let y = calendar.component(.year, from: s.startDate)
+            let m = calendar.component(.month, from: s.startDate)
+            let key = String(format: "%04d-%02d", y, m)
+            let metrics = metricsByID[s.id] ?? SwimAnalyticsEngine.analyze(session: s, allSessions: [], unit: unit)
+            if grouped[key] == nil {
+                order.append(key)
+                let anchor = calendar.date(from: DateComponents(year: y, month: m, day: 1)) ?? s.startDate
+                grouped[key] = (date: anchor, distance: metrics.totalDistanceMeters, items: [s])
+            } else {
+                grouped[key]?.distance += metrics.totalDistanceMeters
+                grouped[key]?.items.append(s)
+            }
+        }
+
+        return order.compactMap { key in
+            guard let entry = grouped[key] else { return nil }
+            let title = entry.date.formatted(.dateTime.year().month(.abbreviated))
+            return SwimMonthSection(
+                id: key,
+                title: title,
+                totalDistanceMeters: entry.distance,
+                sessions: entry.items
+            )
+        }
+    }
+}

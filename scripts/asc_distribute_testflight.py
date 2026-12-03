@@ -93,8 +93,17 @@ class ASCClient:
         return {}
 
 
+def sanitize_asc_text(text: str) -> str:
+    """Strip emoji / symbol pictographs that App Store Connect rejects in whatsNew (409 INVALID_TEXT)."""
+    cleaned = "".join(
+        ch for ch in (text or "")
+        if ord(ch) < 0x2600 or (0x2E80 <= ord(ch) <= 0xD7FF) or (0xF900 <= ord(ch) <= 0xFFEF)
+    )
+    return " ".join(cleaned.split())
+
+
 def format_whats_new(raw_whats_new: str, build_version: str) -> tuple[str, str]:
-    cleaned = (raw_whats_new or "").strip()
+    cleaned = sanitize_asc_text(raw_whats_new)
     if cleaned:
         return cleaned[:4000], cleaned[:4000]
     en = f"LapPulse Public Beta (Build #{build_version}): Latest co-creation improvements, stability fixes, and swim analytics polish."
@@ -242,11 +251,20 @@ def main() -> int:
     en_notes, zh_notes = format_whats_new(args.whats_new, args.build_version)
     upsert_beta_localizations(client, build_id, en_notes, zh_notes)
 
-    attach_res = client.request(
-        "POST",
-        f"/v1/betaGroups/{group_id}/relationships/builds",
-        {"data": [{"type": "builds", "id": build_id}]},
-    )
+    attach_res: dict = {}
+    for attempt in range(6):
+        attach_res = client.request(
+            "POST",
+            f"/v1/betaGroups/{group_id}/relationships/builds",
+            {"data": [{"type": "builds", "id": build_id}]},
+        )
+        if "_error" not in attach_res or attach_res["_error"] == 409:
+            break
+        if attach_res["_error"] == 404 and attempt < 5:
+            print(f"Build #{args.build_version} still propagating to /v1/builds (attempt {attempt + 1}/6); retrying in 10s...", flush=True)
+            time.sleep(10)
+            continue
+        break
     if "_error" in attach_res and attach_res["_error"] != 409:
         raise SystemExit(f"Failed to attach Build #{args.build_version} to '{args.beta_group}': {attach_res}")
     print(f"Attached Build #{args.build_version} to Beta Group '{args.beta_group}' ({group_id})", flush=True)

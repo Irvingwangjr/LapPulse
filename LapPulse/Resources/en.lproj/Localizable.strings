@@ -404,3 +404,17 @@
 "feedback.unavailable_banner" = "Feedback channel is inactive in this local build without a Sentry DSN.";
 "feedback.settings_title" = "Co-Creation & Bug Report";
 "feedback.settings_subtitle" = "Wish for a feature or report a bug — fast TestFlight updates";
+
+/* Historical Period Navigator & Monthly Grouping */
+"period.month" = "Month";
+"period.quarter" = "Quarter";
+"period.year" = "Year";
+"period.quarter_label" = "%d Q%d";
+"period.year_label" = "%d";
+"period.back_to_current" = "Now";
+"period.sessions_count" = "%d swims";
+"period.jump_latest_hint" = "Jump to latest swim (%@)";
+"period.volume_header" = "%@ Volume";
+"period.chart_title" = "%@ Swim Volume";
+"period.no_swims_in_period" = "No swims recorded in this period.";
+"period.section_summary" = "%d swims · %@";

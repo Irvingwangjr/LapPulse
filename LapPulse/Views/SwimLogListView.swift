@@ -55,34 +55,61 @@ struct SwimLogListView: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("logEmptyFilterView")
                     } else {
-                        ForEach(Array(filteredSessions.enumerated()), id: \.element.id) { idx, session in
-                            if session.isManualRecord, let manualObj = manualRecords.first(where: { $0.recordID == session.id }) {
-                                Button {
-                                    PoolHaptics.impact(.light)
-                                    selectedDetailSessionID = session.id
-                                } label: {
-                                    sessionRow(session: session)
-                                }
-                                .buttonStyle(BouncyButtonStyle(scale: 0.985))
-                                .accessibilityIdentifier("swimRow_\(idx)")
-                                .contextMenu {
-                                    Button(role: .destructive) {
-                                        PoolHaptics.notify(.warning)
-                                        modelContext.delete(manualObj)
-                                        try? modelContext.save()
+                        let monthSections = SwimPeriodEngine.groupByMonth(
+                            sessions: filteredSessions,
+                            metricsByID: metricsByID,
+                            unit: unit
+                        )
+                        let rowIndexByID = Dictionary(
+                            uniqueKeysWithValues: filteredSessions.enumerated().map { ($0.element.id, $0.offset) }
+                        )
+                        ForEach(monthSections) { section in
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(section.title)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.76))
+                                Spacer()
+                                Text(String(
+                                    format: NSLocalizedString("period.section_summary", comment: ""),
+                                    section.sessions.count,
+                                    unit.formatDistance(section.totalDistanceMeters)
+                                ))
+                                .font(.caption2.weight(.medium).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.44))
+                            }
+                            .padding(.top, section.id == monthSections.first?.id ? 2 : 10)
+                            .padding(.horizontal, 2)
+
+                            ForEach(section.sessions) { session in
+                                let idx = rowIndexByID[session.id] ?? 0
+                                if session.isManualRecord, let manualObj = manualRecords.first(where: { $0.recordID == session.id }) {
+                                    Button {
+                                        PoolHaptics.impact(.light)
+                                        selectedDetailSessionID = session.id
                                     } label: {
-                                        Label(NSLocalizedString("action.delete", comment: ""), systemImage: "trash")
+                                        sessionRow(session: session)
                                     }
+                                    .buttonStyle(BouncyButtonStyle(scale: 0.985))
+                                    .accessibilityIdentifier("swimRow_\(idx)")
+                                    .contextMenu {
+                                        Button(role: .destructive) {
+                                            PoolHaptics.notify(.warning)
+                                            modelContext.delete(manualObj)
+                                            try? modelContext.save()
+                                        } label: {
+                                            Label(NSLocalizedString("action.delete", comment: ""), systemImage: "trash")
+                                        }
+                                    }
+                                } else {
+                                    Button {
+                                        PoolHaptics.impact(.light)
+                                        selectedDetailSessionID = session.id
+                                    } label: {
+                                        sessionRow(session: session)
+                                    }
+                                    .buttonStyle(BouncyButtonStyle(scale: 0.985))
+                                    .accessibilityIdentifier("swimRow_\(idx)")
                                 }
-                            } else {
-                                Button {
-                                    PoolHaptics.impact(.light)
-                                    selectedDetailSessionID = session.id
-                                } label: {
-                                    sessionRow(session: session)
-                                }
-                                .buttonStyle(BouncyButtonStyle(scale: 0.985))
-                                .accessibilityIdentifier("swimRow_\(idx)")
                             }
                         }
                     }
