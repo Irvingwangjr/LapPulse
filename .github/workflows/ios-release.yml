@@ -19,10 +19,27 @@ on:
         required: false
         default: false
         type: boolean
+      beta_group:
+        description: "TestFlight Beta Group name (default: public link group; or VIP group for a dedicated tester)"
+        required: false
+        default: "LapPulse Swim Friends"
+        type: string
+      create_group_if_missing:
+        description: "Auto-create external Beta Group with public link if beta_group does not exist"
+        required: false
+        default: false
+        type: boolean
+      whats_new:
+        description: "Optional TestFlight What's New release note (e.g. crediting a swimmer's wish)"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   build-and-upload:
     runs-on: xcode-27
+    outputs:
+      build_number: ${{ github.run_number }}
     env:
       APP_NAME: "LapPulse"
       APP_IDENTIFIER: ${{ vars.APP_IDENTIFIER || 'com.irvingwangjr.lappulse' }}
@@ -172,3 +189,40 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+  distribute-testflight:
+    needs: build-and-upload
+    runs-on: ubuntu-latest
+    if: ${{ !inputs.skip_upload && inputs.target == 'beta' }}
+    env:
+      ASC_APP_ID: ${{ vars.ASC_APP_ID || '6840357950' }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+      BETA_GROUP: ${{ inputs.beta_group || 'LapPulse Swim Friends' }}
+      CREATE_GROUP: ${{ inputs.create_group_if_missing }}
+      WHATS_NEW: ${{ inputs.whats_new }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for ASC VALID and auto-release to TestFlight group
+        run: |
+          KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf "%s" "$ASC_KEY_CONTENT" | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+
+          EXTRA_ARGS=()
+          if [ "$CREATE_GROUP" = "true" ]; then
+            EXTRA_ARGS+=(--create-group-if-missing)
+          fi
+
+          python3 scripts/asc_distribute_testflight.py \
+            --app-id "$ASC_APP_ID" \
+            --build-version "${{ needs.build-and-upload.outputs.build_number }}" \
+            --key-id "$ASC_KEY_ID" \
+            --issuer-id "$ASC_ISSUER_ID" \
+            --key-path "$KEY_PATH" \
+            --beta-group "$BETA_GROUP" \
+            --whats-new "$WHATS_NEW" \
+            "${EXTRA_ARGS[@]}"

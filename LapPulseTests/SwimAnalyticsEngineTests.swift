@@ -697,4 +697,69 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         XCTAssertEqual(tracker.clampDwell(99_999), 14_400.0, accuracy: 0.01)
         tracker.resetForTesting()
     }
+
+    @MainActor
+    func testBetaFeedbackValidationCooldownAndPrivacyFirewall() {
+        // Rejects empty or <3-char messages
+        XCTAssertNil(LapFeedbackValidator.validate(category: .wish, rawMessage: "  hi ", rawNickname: nil, originScreen: "pool_hub"))
+
+        // Formats valid feedback with category, origin screen, version & bounded nickname
+        let longNick = String(repeating: "泳", count: 60)
+        let valid = LapFeedbackValidator.validate(
+            category: .wish,
+            rawMessage: "  Add 25m / 50m quick switch  ",
+            rawNickname: "  \(longNick)  ",
+            originScreen: "pool_hub",
+            appVersion: "1.0.0",
+            buildNumber: "18"
+        )
+        XCTAssertEqual(valid?.formattedMessage, "[wish] [screen:pool_hub] [v1.0.0+18] Add 25m / 50m quick switch")
+        XCTAssertEqual(valid?.cleanedNickname?.count, LapFeedbackValidator.maxNicknameLength)
+
+        // Blank nickname collapses cleanly to nil (anonymous by default)
+        let anon = LapFeedbackValidator.validate(
+            category: .bug,
+            rawMessage: "Chart clipped on SE",
+            rawNickname: "   ",
+            originScreen: "records_trends",
+            appVersion: "1.0.0",
+            buildNumber: "18"
+        )
+        XCTAssertNil(anon?.cleanedNickname)
+        XCTAssertEqual(anon?.formattedMessage, "[bug] [screen:records_trends] [v1.0.0+18] Chart clipped on SE")
+
+        // Cooldown enforcement (30s)
+        LapObservability.resetFeedbackCooldownForTesting()
+        XCTAssertEqual(
+            LapObservability.submitUserFeedback(category: .ux, message: "Love the new pool theme", nickname: "@TestSwimmer", originScreen: "settings", now: 100.0),
+            .sent
+        )
+        XCTAssertEqual(
+            LapObservability.submitUserFeedback(category: .ux, message: "Duplicate tap", nickname: nil, originScreen: "settings", now: 105.0),
+            .cooldown(remainingSeconds: 25)
+        )
+        XCTAssertEqual(
+            LapObservability.submitUserFeedback(category: .ux, message: "After cooldown window", nickname: nil, originScreen: "settings", now: 131.0),
+            .sent
+        )
+        LapObservability.resetFeedbackCooldownForTesting()
+
+        // PostHog privacy firewall drops raw feedback text & nickname if ever passed accidentally
+        let payload = LapTelemetry.buildPayload(
+            event: "feedback_submitted",
+            properties: [
+                "category": "wish",
+                "origin_screen": "pool_hub",
+                "has_nickname": true,
+                "nickname": "@SwimmerA",
+                "feedback_message": "Secret note"
+            ],
+            distinctID: "anon-feedback-test",
+            apiKey: "phc_test"
+        )
+        let props = payload["properties"] as? [String: Any]
+        XCTAssertEqual(props?["category"] as? String, "wish")
+        XCTAssertNil(props?["nickname"])
+        XCTAssertNil(props?["feedback_message"])
+    }
 }

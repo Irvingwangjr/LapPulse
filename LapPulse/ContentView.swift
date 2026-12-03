@@ -24,6 +24,8 @@ struct ContentView: View {
     @State private var paywallTrigger: String = "unknown"
     @State private var showingManualAdd = false
     @State private var showingOnboardingReplay = false
+    @State private var showingFeedbackSheet = false
+    @State private var feedbackOriginScreen: String = "pool_hub"
     @State private var reviewedSessionsCount = 0
     #if DEBUG
     @State private var qaOverlaySheet: String?
@@ -179,6 +181,9 @@ struct ContentView: View {
                     onReplayOnboarding: {
                         PoolHaptics.impact(.medium)
                         showingOnboardingReplay = true
+                    },
+                    onShowFeedback: {
+                        presentFeedbackSheet(from: "settings")
                     }
                 )
                 .trackPoolTabProgress(index: PoolTab.settings.rawValue, in: "poolTabPager", pagerState: pagerState)
@@ -194,6 +199,19 @@ struct ContentView: View {
             }
             .onAppear {
                 LapDwellTracker.shared.switchRootTab(to: tabScreenName(for: selectedTab))
+            }
+
+            if LapTelemetry.isBetaBuild && !LapTelemetry.isSuppressedForTesting && selectedTab != .settings {
+                HStack {
+                    Spacer()
+                    BetaWishPillButton {
+                        presentFeedbackSheet(from: tabScreenName(for: selectedTab))
+                    }
+                }
+                .padding(.trailing, 18)
+                .padding(.bottom, 78)
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                .zIndex(9)
             }
 
             FloatingPoolTabBar(selectedTab: $selectedTab, pagerState: pagerState)
@@ -251,6 +269,12 @@ struct ContentView: View {
             ManualSwimFormView(unit: unit)
                 .environment(swimRepo)
                 .trackLapScreenDwell("manual_swim_form")
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(28)
+        }
+        .sheet(isPresented: $showingFeedbackSheet) {
+            LapFeedbackSheet(originScreen: feedbackOriginScreen)
+                .trackLapScreenDwell("feedback_sheet", properties: ["origin_screen": feedbackOriginScreen])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
         }
@@ -327,6 +351,13 @@ struct ContentView: View {
         LapTelemetry.track("paywall_shown", properties: ["trigger": trigger])
         LapObservability.log("paywall", level: .info, "Presented paywall", attributes: ["trigger": trigger])
         showingPaywall = true
+    }
+
+    private func presentFeedbackSheet(from origin: String) {
+        feedbackOriginScreen = origin
+        LapTelemetry.track("feedback_sheet_opened", properties: ["origin_screen": origin])
+        LapObservability.log("feedback", level: .info, "Opened feedback sheet", attributes: ["origin_screen": origin])
+        showingFeedbackSheet = true
     }
 
     private func tabScreenName(for tab: PoolTab) -> String {

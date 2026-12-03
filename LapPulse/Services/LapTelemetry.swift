@@ -16,7 +16,8 @@ enum LapTelemetry {
         "pace", "active_pace", "distance", "distance_meters",
         "calories", "active_calories", "kcal",
         "strokes", "stroke_count", "dps", "css",
-        "workout_id", "workout_uuid", "email", "name", "phone"
+        "workout_id", "workout_uuid", "email", "name", "phone",
+        "nickname", "feedback_message"
     ]
 
     static var isSuppressedForTesting: Bool {
@@ -35,6 +36,11 @@ enum LapTelemetry {
         }
         return "app_store"
         #endif
+    }
+
+    /// True in TestFlight and local Debug builds; false in App Store production releases.
+    static var isBetaBuild: Bool {
+        releaseChannel != "app_store"
     }
 
     static var anonymousInstallID: String {

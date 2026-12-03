@@ -12,6 +12,7 @@ struct SettingsView: View {
     @Binding var weeklyGoalMeters: Double
     let onShowPaywall: () -> Void
     let onReplayOnboarding: () -> Void
+    let onShowFeedback: () -> Void
 
     @State private var showingManageSubscriptions = false
     @State private var csvURL: URL?
@@ -30,6 +31,7 @@ struct SettingsView: View {
                     healthSourceCard
                     poolPreferencesCard
                     exportCard
+                    betaCoCreationCard
                     legalCard
 
                     Text(NSLocalizedString("settings.privacy_footer", comment: ""))
@@ -468,6 +470,58 @@ struct SettingsView: View {
             }
         }
         .poolCard()
+    }
+
+    // MARK: - Beta Co-Creation Feedback Card
+
+    private var betaCoCreationCard: some View {
+        Button {
+            PoolHaptics.impact(.light, intensity: 0.85)
+            onShowFeedback()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(PoolPalette.aquaGlow)
+                    .frame(width: 34, height: 34)
+                    .background(PoolPalette.aquaGlow.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(PoolPalette.aquaGlow.opacity(0.26), lineWidth: 0.5)
+                    )
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(NSLocalizedString("feedback.settings_title", comment: ""))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                        if LapTelemetry.isBetaBuild {
+                            Text("BETA")
+                                .font(.system(size: 9, weight: .bold))
+                                .tracking(0.6)
+                                .foregroundStyle(PoolPalette.aquaGlow)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(PoolPalette.aquaGlow.opacity(0.12), in: Capsule())
+                        }
+                    }
+                    Text(NSLocalizedString("feedback.settings_subtitle", comment: ""))
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.54))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.35))
+            }
+            .poolCard()
+        }
+        .buttonStyle(BouncyButtonStyle(scale: 0.98))
+        .accessibilityIdentifier("settingsFeedbackButton")
     }
 
     // MARK: - Legal Card

@@ -378,3 +378,29 @@
 "detail.pro_deep_feat_fixer" = "Corrector de largos y estilos en todo el historial";
 "detail.pro_deep_feat_fit" = "Exportación .FIT corregida para tus plataformas";
 "detail.pro_deep_cta" = "Desbloquear con LapPulse Pro";
+
+/* Beta Co-Creation Feedback */
+"feedback.pill_label" = "Idea";
+"feedback.badge_live" = "Co-creación Beta";
+"feedback.sheet_title" = "Mejora LapPulse con nosotros";
+"feedback.sheet_subtitle" = "¿Alguna idea o error? Cuéntanos en segundos: las mejoras aceptadas suelen llegar a TestFlight en menos de 30 min.";
+"feedback.cat.wish" = "Idea";
+"feedback.cat.bug" = "Error";
+"feedback.cat.ux" = "Experiencia";
+"feedback.message_label" = "Tu idea o reporte";
+"feedback.placeholder.wish" = "Ej. Botón rápido de 25m/50m o series de patada...";
+"feedback.placeholder.bug" = "Cuéntanos qué ocurrió y en qué pantalla estabas...";
+"feedback.placeholder.ux" = "¿Algo confuso, lento o que podríamos pulir mejor?";
+"feedback.nickname_label" = "Apodo (Opcional)";
+"feedback.nickname_placeholder" = "Ej. @NadadorAlex (vacío para anónimo)";
+"feedback.nickname_hint" = "Anónimo por defecto. Si dejas tu apodo, te acreditaremos en las novedades de TestFlight.";
+"feedback.submit_button" = "Enviar al desarrollador";
+"feedback.privacy_note" = "Solo se envía tu texto, apodo opcional y pantalla actual. Nunca incluye datos de Salud ni de natación.";
+"feedback.sent_title" = "¡Recibido, gracias!";
+"feedback.sent_subtitle" = "Ya está en cola. Si lo implementamos, recibirás una notificación de actualización en TestFlight.";
+"feedback.done_button" = "Volver a la piscina";
+"feedback.cooldown_banner" = "Espera %d s antes de enviar otro mensaje.";
+"feedback.too_short_banner" = "Escribe al menos 3 caracteres para poder ayudarte.";
+"feedback.unavailable_banner" = "El canal de feedback está inactivo en esta compilación local sin DSN.";
+"feedback.settings_title" = "Sugerir mejora / Reportar error";
+"feedback.settings_subtitle" = "Envíalo en 10 s y recíbelo rápido en TestFlight";
