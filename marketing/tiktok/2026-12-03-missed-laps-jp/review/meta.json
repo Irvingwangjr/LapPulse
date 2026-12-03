@@ -1,0 +1,23 @@
+{
+  "duration": 15.0,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "has_audio": false,
+  "scene_cuts": [],
+  "volume": {
+    "mean_db": null,
+    "max_db": null
+  },
+  "script": "marketing/tiktok/2026-12-03-missed-laps-jp/script.md",
+  "files": [
+    "contact.jpg",
+    "hook.jpg",
+    "key_00.jpg",
+    "key_01.jpg",
+    "key_02.jpg",
+    "key_03.jpg",
+    "key_04.jpg",
+    "safezone.jpg"
+  ]
+}
