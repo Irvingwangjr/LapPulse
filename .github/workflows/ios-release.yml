@@ -93,10 +93,58 @@ jobs:
             rmdir "$APP_DIR/Frameworks" 2>/dev/null || true
           fi
 
-      - name: Cloud-Sign and Upload to App Store Connect / TestFlight
+      - name: Embed entitlements into archive for Cloud Signing
+        run: |
+          APP_DIR="$RUNNER_TEMP/${APP_NAME}.xcarchive/Products/Applications/${APP_NAME}.app"
+          ENTITLEMENTS_FILE="${APP_NAME}/${APP_NAME}.entitlements"
+          test -f "$ENTITLEMENTS_FILE"
+          codesign --force --sign - --entitlements "$ENTITLEMENTS_FILE" "$APP_DIR"
+          ARCHIVE_ENTS=$(codesign -d --entitlements - --xml "$APP_DIR" 2>/dev/null)
+          echo "$ARCHIVE_ENTS"
+          echo "$ARCHIVE_ENTS" | grep -q "<key>com.apple.developer.healthkit</key>"
+
+      - name: Cloud-Sign, Verify Entitlements, and Upload to App Store Connect / TestFlight
         if: ${{ !inputs.skip_upload }}
         run: |
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          cat > "$RUNNER_TEMP/ExportOptions-export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>destination</key>
+            <string>export</string>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/${APP_NAME}.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-export.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          mkdir -p "$RUNNER_TEMP/ipa-verify"
+          unzip -q "$RUNNER_TEMP/export/${APP_NAME}.ipa" -d "$RUNNER_TEMP/ipa-verify"
+          SIGNED_ENTS=$(codesign -d --entitlements - --xml "$RUNNER_TEMP/ipa-verify/Payload/${APP_NAME}.app" 2>/dev/null)
+          echo "=== Verified Cloud-Signed IPA Entitlements ==="
+          echo "$SIGNED_ENTS"
+          echo "$SIGNED_ENTS" | grep -q "<key>com.apple.developer.healthkit</key>"
+          security cms -D -i "$RUNNER_TEMP/ipa-verify/Payload/${APP_NAME}.app/embedded.mobileprovision" | grep -q "<key>com.apple.developer.healthkit</key>"
+
+          cat > "$RUNNER_TEMP/ExportOptions-upload.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -119,7 +167,7 @@ jobs:
 
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/${APP_NAME}.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-upload.plist" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
