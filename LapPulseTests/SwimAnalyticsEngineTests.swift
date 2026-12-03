@@ -591,4 +591,25 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         XCTAssertNotNil(fitBytes.range(of: expectedDistBytes), "FIT binary must encode post-Lap-Fixer 250m distance")
         XCTAssertNotNil(fitBytes.range(of: expectedPoolBytes), "FIT binary must encode post-Lap-Fixer 50m pool length")
     }
+
+    #if DEBUG
+    func testMarketingScenarioLapFix1950IsCleanAndTruthful() throws {
+        let sessions = SampleSwimData.marketingScenarioSessions(named: "lapfix_1950")
+        XCTAssertFalse(sessions.isEmpty, "lapfix_1950 scenario must seed sessions")
+
+        let today = try XCTUnwrap(sessions.first)
+        XCTAssertEqual(today.poolLengthMeters, 25, accuracy: 0.01)
+        let activeLaps = today.laps.filter { !$0.isRest }
+        XCTAssertEqual(activeLaps.count, 78, "lapfix_1950 must have exactly 78 active 25m lengths")
+        let metrics = SwimAnalyticsEngine.analyze(session: today, allSessions: sessions)
+        XCTAssertEqual(metrics.totalDistanceMeters, 1950, accuracy: 0.01)
+        XCTAssertEqual(today.rawDistanceMeters, 1950, accuracy: 0.01)
+
+        // Zero "(Sample)" or Demo artifacts may ever appear on marketing footage
+        for s in sessions {
+            XCTAssertEqual(s.source, .appleWatch, "Marketing scenario swims must use .appleWatch so Demo Mode banner stays hidden")
+            XCTAssertFalse(s.sourceName.localizedCaseInsensitiveContains("sample"), "sourceName must never contain '(Sample)'")
+        }
+    }
+    #endif
 }

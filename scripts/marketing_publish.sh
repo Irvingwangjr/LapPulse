@@ -18,7 +18,7 @@ die() { echo "error: $*" >&2; exit 1; }
 [ $# -ge 3 ] || die "usage: $0 <platform> <slug> <video.mp4> [--local]"
 PLATFORM="$1"; SLUG="$2"; VIDEO="$3"; MODE="${4:-ci}"
 echo "$SLUG" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$' || die "slug must look like 2026-12-03-missed-laps"
-echo "$PLATFORM" | grep -Eq '^(tiktok|reels|shorts)$' || die "platform must be tiktok | reels | shorts"
+echo "$PLATFORM" | grep -Eq '^(tiktok|reels|shorts|xiaohongshu)$' || die "platform must be tiktok | reels | shorts | xiaohongshu"
 [ -f "$VIDEO" ] || die "video not found: $VIDEO"
 
 ROOT="$(git rev-parse --show-toplevel)"
@@ -88,6 +88,7 @@ git push
 RELEASE_URL="$(gh release view "$TAG" --repo "$REPO" --json url -q .url 2>/dev/null || echo "draft release $TAG")"
 if ! gh pr view "$BRANCH" --repo "$REPO" >/dev/null 2>&1; then
   gh pr create --repo "$REPO" --base main --head "$BRANCH" \
+    --label "marketing-video" \
     --title "marketing($PLATFORM): $SLUG" \
     --body "$(printf 'Script: `%s`\nReview: `%s/review/report.md`\nVideo (draft release): %s\n\nMerge = approved to post. Fill `results.md` 48 h after posting.\n' "$SCRIPT" "$DIR" "$RELEASE_URL")"
 fi

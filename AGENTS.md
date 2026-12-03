@@ -29,8 +29,15 @@ We operate on a **single $99/year personal Apple Developer account** — protect
    - Register target US/JP/DE keywords in `ug-engine` (`aso-rank`) on launch day; inspect Day-3 organic rank movement.
    - If an app shows **zero organic rank traction & zero revenue after 6 weeks** (after 1 metadata/screenshot iteration), **remove from sale cleanly** instead of accumulating unmaintained zombie apps on the account.
 
-## 5. Marketing Content Truthfulness Gate
-- All promotional videos/scripts live in `marketing/<platform>/<YYYY-MM-DD-slug>/` and follow [MARKETING_PLAYBOOK.md](MARKETING_PLAYBOOK.md).
-- Every product statement MUST reference a claim in `marketing/claims.yml` that points at real code/tests; app UI footage MUST be a real simulator/device recording, never mocked or AI-generated.
-- Run `python3 scripts/marketing_review.py lint` before opening a PR and publish cuts only via `scripts/marketing_publish.sh` (video → draft GitHub Release, review bundle → PR). Never commit video files.
+## 5. Marketing Content Truthfulness Gate & Autonomous Video Loop (`marketing-video`)
+- All promotional videos/scripts live in `marketing/<platform>/<YYYY-MM-DD-slug>/` (`tiktok | reels | shorts | xiaohongshu`) and follow [MARKETING_PLAYBOOK.md](MARKETING_PLAYBOOK.md).
+- Every product statement MUST reference a claim in `marketing/claims.yml` that points at real code/tests; app UI footage MUST be a real simulator/device recording (`-LapPulseMarketingScenario <name>`), never mocked or AI-generated.
+- NEVER invoke corporate tools (`autocase`, company SSO, company credits/keys) for personal marketing assets.
+- **`ci-dev` contract for `marketing-video` Issues**:
+  1. Author or refine `marketing/<platform>/<slug>/script.md` and pass `python3 scripts/marketing_review.py lint`.
+  2. Run `scripts/marketing_produce.sh <platform> <slug>` to record clean simulator UI, compose `1080x1920` `final.mp4`, upload `final.mp4` to Draft Release `mkt-<slug>`, and commit `review/` (`contact.jpg`, `hook.jpg`, `safezone.jpg`, `key_*.jpg`, `report.md`). Never commit `.mp4`/`.mov` files.
+  3. On `ci-reviewer` `REQUEST_CHANGES`, iterate captions/timing/cuts and re-run `scripts/marketing_produce.sh` until visual quality passes.
+- **`ci-reviewer` mandatory multi-modal visual check on any PR containing `marketing/**/review/*.jpg`**:
+  - MUST open and inspect `review/safezone.jpg`, `review/hook.jpg`, `review/contact.jpg`, and `review/key_*.jpg` via `read_file` before approving.
+  - Request changes (`REQUEST_CHANGES` with exact timestamps & fixes) if: any caption touches red UI overlay zones, the 0–1 s hook isn't immediately readable, on-screen numbers contradict `script.md`/`claims.yml`, any `(Sample)`/Demo artifact appears, or pacing stalls.
 - AI-generated people: enable the platform's AI-content label and never caption them in first person.

@@ -341,6 +341,20 @@ struct ContentView: View {
             try? modelContext.delete(model: SwimWorkoutOverride.self)
             try? modelContext.save()
         }
+        if let mktIdx = args.firstIndex(of: "-LapPulseMarketingScenario"), mktIdx + 1 < args.count {
+            let scenario = args[mktIdx + 1]
+            try? modelContext.delete(model: ManualSwimRecord.self)
+            try? modelContext.delete(model: SwimWorkoutOverride.self)
+            try? modelContext.save()
+            hasCompletedOnboarding = true
+            unitRaw = SwimUnitSystem.metric.rawValue
+            weeklyGoalMeters = 5_000
+            monthlyGoalMeters = 15_000
+            selectedTab = .hub
+            pagerState.progress = 0
+            swimRepo.applyMarketingScenario(scenario)
+            return
+        }
         guard let idx = args.firstIndex(of: "-qaScreen"), idx + 1 < args.count else { return }
         let target = args[idx + 1]
         swimRepo.useDemoData = true

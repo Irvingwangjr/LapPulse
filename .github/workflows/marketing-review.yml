@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       platform:
-        description: "tiktok | reels | shorts"
+        description: "tiktok | reels | shorts | xiaohongshu"
         required: true
         default: tiktok
       slug:
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate inputs
         run: |
-          echo "$PLATFORM" | grep -Eq '^(tiktok|reels|shorts)$'
+          echo "$PLATFORM" | grep -Eq '^(tiktok|reels|shorts|xiaohongshu)$'
           echo "$SLUG" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$'
           test -f "marketing/$PLATFORM/$SLUG/script.md"
       - name: Install ffmpeg & PyYAML
