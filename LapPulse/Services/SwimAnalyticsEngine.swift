@@ -803,4 +803,20 @@ enum SwimFormatters {
         }
         return date.formatted(.dateTime.year(.twoDigits).month(.abbreviated).day())
     }
+
+    static func formatCompactDateTime(_ date: Date, now: Date = Date()) -> String {
+        let datePart = formatCompactDate(date, now: now)
+        let timePart = date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        return "\(datePart) \(timePart)"
+    }
+
+    static func formatDetailDateTimeRange(start: Date, end: Date) -> String {
+        let datePart = start.formatted(date: .abbreviated, time: .omitted)
+        let startTime = start.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        if end.timeIntervalSince(start) >= 60 {
+            let endTime = end.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+            return "\(datePart) · \(startTime)–\(endTime)"
+        }
+        return "\(datePart) · \(startTime)"
+    }
 }

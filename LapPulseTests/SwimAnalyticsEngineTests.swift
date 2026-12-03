@@ -762,4 +762,27 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         XCTAssertNil(props?["nickname"])
         XCTAssertNil(props?["feedback_message"])
     }
+
+    func testDetailAndListDateTimeFormattersIncludeTimeAndHandleShortDuration() {
+        var comps = DateComponents()
+        comps.year = 2024
+        comps.month = 9
+        comps.day = 15
+        comps.hour = 19
+        comps.minute = 20
+        let cal = Calendar.current
+        let start = cal.date(from: comps)!
+        let end = start.addingTimeInterval(46 * 60) // 20:06
+
+        let rangeStr = SwimFormatters.formatDetailDateTimeRange(start: start, end: end)
+        XCTAssertTrue(rangeStr.contains("·"), "Detail header must separate date and time range")
+        XCTAssertTrue(rangeStr.contains("–"), "Detail header must show start–end time range when >= 60s")
+        XCTAssertTrue(rangeStr.contains("19:20") || rangeStr.contains("7:20"), "Start time must be visible")
+
+        let zeroRange = SwimFormatters.formatDetailDateTimeRange(start: start, end: start)
+        XCTAssertFalse(zeroRange.contains("–"), "Zero-duration swim should omit redundant end time")
+
+        let compactDT = SwimFormatters.formatCompactDateTime(start, now: end)
+        XCTAssertTrue(compactDT.contains("19:20") || compactDT.contains("7:20"), "List row compact date-time must show start time")
+    }
 }

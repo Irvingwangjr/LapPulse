@@ -69,7 +69,7 @@ struct SwimDetailView: View {
                 .padding(.bottom, 108)
             }
         }
-        .navigationTitle(SwimFormatters.formatCompactDate(session.startDate))
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if showsCloseButton {
@@ -199,7 +199,29 @@ struct SwimDetailView: View {
     // MARK: - Borderless Editorial Hero Telemetry (Directly on OLED Black — Zero Card-In-Card!)
 
     private var borderlessHeroTelemetry: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 6) {
+                Image(systemName: "calendar.badge.clock")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(PoolPalette.aquaGlow.opacity(0.86))
+                Text(SwimFormatters.formatDetailDateTimeRange(start: session.startDate, end: session.endDate))
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.92))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.84)
+                    .accessibilityIdentifier("swimDetailDateTimeLabel")
+                Spacer(minLength: 4)
+                if isPRSession {
+                    Text("PR")
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(0.6)
+                        .foregroundStyle(PoolPalette.goldPR)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2.5)
+                        .background(PoolPalette.goldPR.opacity(0.14), in: Capsule())
+                }
+            }
+
             HStack(spacing: 6) {
                 Circle()
                     .fill(metrics.primaryStroke.tintColor)
@@ -217,15 +239,6 @@ struct SwimDetailView: View {
                     .foregroundStyle(.white.opacity(0.46))
                     .lineLimit(1)
                 Spacer(minLength: 4)
-                if isPRSession {
-                    Text("PR")
-                        .font(.system(size: 10, weight: .bold))
-                        .tracking(0.6)
-                        .foregroundStyle(PoolPalette.goldPR)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2.5)
-                        .background(PoolPalette.goldPR.opacity(0.14), in: Capsule())
-                }
             }
 
             HStack(alignment: .firstTextBaseline) {
@@ -270,7 +283,7 @@ struct SwimDetailView: View {
                 )
             }
 
-            // Quiet Hairline Micro-Signals (Horizontally scrollable so 5-locale chips never clip!)
+            // Quiet Hairline Micro-Signals (Edge-to-edge horizontal scroll so 5-locale chips breathe cleanly without harsh right clipping!)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     Button {
@@ -342,6 +355,8 @@ struct SwimDetailView: View {
                     }
                 }
             }
+            .contentMargins(.horizontal, 18, for: .scrollContent)
+            .padding(.horizontal, -18)
         }
         .padding(.vertical, 4)
     }

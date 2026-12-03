@@ -265,7 +265,8 @@ struct SwimLogListView: View {
                         Text(m.primaryStroke.localizedTitle)
                             .foregroundStyle(.white.opacity(0.68))
                         Text("·")
-                        Text(SwimFormatters.formatCompactDate(session.startDate))
+                        Text(SwimFormatters.formatCompactDateTime(session.startDate))
+                            .monospacedDigit()
                         Text("·")
                         Text(session.isOpenWater ? NSLocalizedString("pool.open_water", comment: "") : unit.formatShortPoolLength(session.poolLengthMeters))
                         if let kcal = session.activeEnergyKcal, kcal > 0 {
