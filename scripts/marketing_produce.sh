@@ -13,7 +13,7 @@
 # 5. Publishes for review via `scripts/marketing_publish.sh` (unless `--no-publish`)
 set -euo pipefail
 
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 die() { echo "error: $*" >&2; exit 1; }
 
