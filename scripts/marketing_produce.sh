@@ -13,7 +13,7 @@
 # 5. Publishes for review via `scripts/marketing_publish.sh` (unless `--no-publish`)
 set -euo pipefail
 
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 die() { echo "error: $*" >&2; exit 1; }
 
@@ -74,13 +74,27 @@ case "$SCENARIO" in
 esac
 
 WORK_DIR="$(mktemp -d -t lappulse-mkt)"
-trap 'rm -rf "$WORK_DIR"' EXIT
+REC_PID=""
+TEST_PID=""
+cleanup() {
+  [ -n "$REC_PID" ] && kill -INT "$REC_PID" 2>/dev/null || true
+  [ -n "$TEST_PID" ] && kill "$TEST_PID" 2>/dev/null || true
+  rm -rf "$WORK_DIR"
+}
+trap cleanup EXIT
 UI_RAW="$WORK_DIR/ui_raw.mp4"
 FINAL_MP4="$DIR/final.mp4"
 
+if [ ! -d "LapPulse.xcodeproj" ]; then
+  echo "==> generating LapPulse.xcodeproj via xcodegen"
+  command -v xcodegen >/dev/null || die "xcodegen not found (brew install xcodegen)"
+  xcodegen generate
+fi
+
 echo "==> 2/4 record real simulator UI (scenario=$SCENARIO)"
-SIM_UDID="$(xcrun simctl list devices available | grep -m1 "iPhone 16 Pro Max (" | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')"
-[ -n "$SIM_UDID" ] || die "iPhone 16 Pro Max simulator not found"
+SIM_NAME="${LAPPULSE_SIMULATOR_NAME:-iPhone 16 Pro Max}"
+SIM_UDID="$(xcrun simctl list devices available | grep -m1 "${SIM_NAME} (" | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')"
+[ -n "$SIM_UDID" ] || die "${SIM_NAME} simulator not found"
 
 xcrun simctl boot "$SIM_UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$SIM_UDID" -b

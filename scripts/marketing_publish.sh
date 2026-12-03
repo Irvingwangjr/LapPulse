@@ -25,7 +25,12 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 DIR="marketing/$PLATFORM/$SLUG"
 SCRIPT="$DIR/script.md"
-BRANCH="marketing/$SLUG"
+CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+if [[ "$CURRENT_BRANCH" == agent/* ]]; then
+  BRANCH="$CURRENT_BRANCH"
+else
+  BRANCH="marketing/$SLUG"
+fi
 TAG="mkt-$SLUG"
 [ -f "$SCRIPT" ] || die "$SCRIPT not found (copy marketing/_template/script.md)"
 command -v gh >/dev/null || die "gh CLI not found (brew install gh && gh auth login)"
