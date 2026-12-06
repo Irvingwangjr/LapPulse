@@ -872,4 +872,38 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         XCTAssertEqual(sections[0].sessions.count, 2)
         XCTAssertEqual(sections[0].totalDistanceMeters, 2000, accuracy: 0.01)
     }
+
+    func testGoalDrivenDashboardLayoutCustomizationMatrix() {
+        // 1. Habit focus pins Heatmap Grid first, hides header SWOLF jargon, surfaces calories/HR chips first
+        let habit = SwimDashboardLayoutConfig.resolve(goal: .habit, skillLevel: .beginner, device: .appleWatch)
+        XCTAssertEqual(habit.sectionOrder, [.habitGrid, .latestDebrief, .volumeTrend])
+        XCTAssertFalse(habit.showsSwolfInHeader)
+        XCTAssertFalse(habit.prefersManualEntry)
+        XCTAssertEqual(habit.defaultDetailChartMode, 0)
+        XCTAssertEqual(habit.detailChipOrder.first, .calories)
+
+        // 2. Fitness focus highlights latest calorie debrief -> habit consistency -> volume, hides SWOLF in header
+        let fitness = SwimDashboardLayoutConfig.resolve(goal: .fitness, skillLevel: .intermediate, device: .poolManual)
+        XCTAssertEqual(fitness.sectionOrder, [.latestDebrief, .habitGrid, .volumeTrend])
+        XCTAssertFalse(fitness.showsSwolfInHeader)
+        XCTAssertTrue(fitness.prefersManualEntry, "Manual-only device must prefer manual swim entry CTA")
+        XCTAssertEqual(fitness.detailChipOrder, [.calories, .heartRate, .swolf, .dps])
+
+        // 3. Pace & SWOLF focus surfaces SWOLF in header, defaults detail chart to SWOLF (1), leads with SWOLF + DPS chips
+        let pace = SwimDashboardLayoutConfig.resolve(goal: .paceAndSwolf, skillLevel: .advanced, device: .appleWatch)
+        XCTAssertEqual(pace.sectionOrder, [.latestDebrief, .volumeTrend, .habitGrid])
+        XCTAssertTrue(pace.showsSwolfInHeader)
+        XCTAssertEqual(pace.defaultDetailChartMode, 1)
+        XCTAssertEqual(pace.detailChipOrder, [.swolf, .dps, .heartRate, .calories])
+
+        // 4. Triathlon focus pins Volume Trend first, defaults detail chart to Pace (0), adapts SWOLF visibility by skill level
+        let triAdv = SwimDashboardLayoutConfig.resolve(goal: .triathlon, skillLevel: .competitive, device: .garmin)
+        XCTAssertEqual(triAdv.sectionOrder, [.volumeTrend, .latestDebrief, .habitGrid])
+        XCTAssertTrue(triAdv.showsSwolfInHeader)
+        XCTAssertEqual(triAdv.defaultDetailChartMode, 0)
+        XCTAssertEqual(triAdv.detailChipOrder.first, .heartRate)
+
+        let triBeg = SwimDashboardLayoutConfig.resolve(goal: .triathlon, skillLevel: .beginner, device: .garmin)
+        XCTAssertFalse(triBeg.showsSwolfInHeader, "Beginner triathlon profile should keep header jargon minimal")
+    }
 }

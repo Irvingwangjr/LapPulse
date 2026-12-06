@@ -5,6 +5,7 @@ import UIKit
 struct SwimDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(StoreManager.self) private var storeManager
+    @Environment(SwimmerProfileStore.self) private var profileStore: SwimmerProfileStore?
 
     let session: SwimSession
     let allSessions: [SwimSession]
@@ -16,12 +17,21 @@ struct SwimDetailView: View {
     var onDeleteManual: (() -> Void)? = nil
 
     @State private var chartMode = 0 // 0: Pace, 1: SWOLF
+    @State private var didApplyInitialChartMode = false
     @State private var showingLapFixer = false
     @State private var showingShareCard = false
     @State private var showingSwolfGuide = false
     @State private var showingLocalPaywall = false
     @State private var localPaywallTrigger = "swim_detail"
     @State private var fitExportItem: FITExportItem?
+
+    private var layoutConfig: SwimDashboardLayoutConfig {
+        profileStore?.layoutConfig ?? SwimDashboardLayoutConfig.resolve(
+            goal: .paceAndSwolf,
+            skillLevel: .intermediate,
+            device: .appleWatch
+        )
+    }
 
     private var isDeepAnalysisUnlocked: Bool {
         storeManager.isPro || isRecentFreeSession
@@ -179,6 +189,10 @@ struct SwimDetailView: View {
                 .ignoresSafeArea()
         }
         .onAppear {
+            if !didApplyInitialChartMode {
+                chartMode = layoutConfig.defaultDetailChartMode
+                didApplyInitialChartMode = true
+            }
             onSessionReviewed()
         }
         .trackLapScreenDwell("swim_detail", properties: ["is_manual": session.isManualRecord, "is_deep_unlocked": isDeepAnalysisUnlocked])
@@ -283,75 +297,11 @@ struct SwimDetailView: View {
                 )
             }
 
-            // Quiet Hairline Micro-Signals (Edge-to-edge horizontal scroll so 5-locale chips breathe cleanly without harsh right clipping!)
+            // Quiet Hairline Micro-Signals (Edge-to-edge horizontal scroll; ordered by Swimmer Goal!)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    Button {
-                        PoolHaptics.impact(.light)
-                        showingSwolfGuide = true
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text("SWOLF")
-                                .font(.caption2.weight(.medium))
-                                .foregroundStyle(.white.opacity(0.55))
-                            Text(metrics.averageSwolf.map { String(format: "%.0f ↓", $0) } ?? "—")
-                                .font(.caption.bold().monospacedDigit())
-                                .foregroundStyle(PoolPalette.mintLane)
-                            if let grade = metrics.averageSwolf.map({ SwolfSummary.evaluate(swolf: $0, poolLengthMeters: session.poolLengthMeters).gradeLabel }) {
-                                Text("· \(grade)")
-                                    .font(.caption2)
-                                    .foregroundStyle(.white.opacity(0.68))
-                            }
-                            Image(systemName: "info.circle")
-                                .font(.system(size: 10))
-                                .foregroundStyle(.white.opacity(0.42))
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(PoolPalette.abyssalCard, in: Capsule())
-                        .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
-                    }
-                    .buttonStyle(.plain)
-
-                    if let kcal = session.activeEnergyKcal, kcal > 0 {
-                        HStack(spacing: 4) {
-                            Image(systemName: "flame.fill")
-                                .font(.system(size: 9))
-                                .foregroundStyle(PoolPalette.goldPR)
-                            Text("\(Int(kcal.rounded())) kcal")
-                                .font(.caption2.weight(.semibold).monospacedDigit())
-                                .foregroundStyle(.white.opacity(0.86))
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(PoolPalette.abyssalCard, in: Capsule())
-                        .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
-                        .accessibilityIdentifier("swimDetailCaloriesPill")
-                    }
-
-                    if let dps = metrics.averageDPSMeters {
-                        Text(String(format: "DPS %.2f %@", unit.convertMeters(dps), unit.shortUnit))
-                            .font(.caption2.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.white.opacity(0.78))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(PoolPalette.abyssalCard, in: Capsule())
-                            .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
-                    }
-
-                    if let hr = session.averageHeartRate {
-                        HStack(spacing: 4) {
-                            Image(systemName: "heart.fill")
-                                .font(.system(size: 9))
-                                .foregroundStyle(Color(poolHex: "#FDA4AF"))
-                            Text("\(Int(hr.rounded())) bpm")
-                                .font(.caption2.weight(.semibold).monospacedDigit())
-                                .foregroundStyle(.white.opacity(0.84))
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(PoolPalette.abyssalCard, in: Capsule())
-                        .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+                    ForEach(layoutConfig.detailChipOrder) { chip in
+                        detailSignalChip(for: chip)
                     }
                 }
             }
@@ -359,6 +309,83 @@ struct SwimDetailView: View {
             .padding(.horizontal, -18)
         }
         .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private func detailSignalChip(for chip: SwimDetailChipKind) -> some View {
+        switch chip {
+        case .swolf:
+            Button {
+                PoolHaptics.impact(.light)
+                showingSwolfGuide = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text("SWOLF")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.55))
+                    Text(metrics.averageSwolf.map { String(format: "%.0f ↓", $0) } ?? "—")
+                        .font(.caption.bold().monospacedDigit())
+                        .foregroundStyle(PoolPalette.mintLane)
+                    if let grade = metrics.averageSwolf.map({ SwolfSummary.evaluate(swolf: $0, poolLengthMeters: session.poolLengthMeters).gradeLabel }) {
+                        Text("· \(grade)")
+                            .font(.caption2)
+                            .foregroundStyle(.white.opacity(0.68))
+                    }
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.42))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(PoolPalette.abyssalCard, in: Capsule())
+                .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+            }
+            .buttonStyle(.plain)
+
+        case .calories:
+            if let kcal = session.activeEnergyKcal, kcal > 0 {
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(PoolPalette.goldPR)
+                    Text("\(Int(kcal.rounded())) kcal")
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.86))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(PoolPalette.abyssalCard, in: Capsule())
+                .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+                .accessibilityIdentifier("swimDetailCaloriesPill")
+            }
+
+        case .dps:
+            if let dps = metrics.averageDPSMeters {
+                Text(String(format: "DPS %.2f %@", unit.convertMeters(dps), unit.shortUnit))
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.78))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(PoolPalette.abyssalCard, in: Capsule())
+                    .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+            }
+
+        case .heartRate:
+            if let hr = session.averageHeartRate {
+                HStack(spacing: 4) {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(Color(poolHex: "#FDA4AF"))
+                    Text("\(Int(hr.rounded())) bpm")
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.84))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(PoolPalette.abyssalCard, in: Capsule())
+                .overlay(Capsule().strokeBorder(PoolPalette.hairline, lineWidth: 0.5))
+            }
+        }
     }
 
     private func heroMetricCol(label: String, value: String, color: Color) -> some View {

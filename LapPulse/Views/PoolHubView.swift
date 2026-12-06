@@ -51,6 +51,10 @@ struct PoolHubView: View {
         sessions.first
     }
 
+    private var layoutConfig: SwimDashboardLayoutConfig {
+        profileStore.layoutConfig
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
@@ -66,24 +70,30 @@ struct PoolHubView: View {
 
                         borderlessGoalHero
 
-                        SwimHabitGridCard(
-                            sessions: sessions,
-                            metricsByID: metricsByID,
-                            gridSnapshot: habitGrid,
-                            records: records,
-                            unit: unit,
-                            weeklyGoalSessions: profileStore.weeklySessions,
-                            onQuickLogToday: onShowManualAdd,
-                            onSeeAllSwims: onSwitchToLog
-                        )
-
-                        if let latest = latestSession {
-                            latestSwimDebriefCard(session: latest)
+                        ForEach(layoutConfig.sectionOrder) { section in
+                            switch section {
+                            case .habitGrid:
+                                SwimHabitGridCard(
+                                    sessions: sessions,
+                                    metricsByID: metricsByID,
+                                    gridSnapshot: habitGrid,
+                                    records: records,
+                                    unit: unit,
+                                    weeklyGoalSessions: profileStore.weeklySessions,
+                                    onQuickLogToday: onShowManualAdd,
+                                    onSeeAllSwims: onSwitchToLog
+                                )
+                            case .latestDebrief:
+                                if let latest = latestSession {
+                                    latestSwimDebriefCard(session: latest)
+                                }
+                            case .volumeTrend:
+                                monthlyBarTrendCard
+                            }
                         }
-
-                        monthlyBarTrendCard
                     }
                 }
+                .animation(PoolMotion.snappy, value: layoutConfig.sectionOrder)
                 .padding(.horizontal, 18)
                 .padding(.top, 10)
                 .padding(.bottom, 104)
@@ -122,6 +132,7 @@ struct PoolHubView: View {
                             onSessionReviewed: onSessionReviewed
                         )
                         .environment(storeManager)
+                        .environment(profileStore)
                     }
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(28)
@@ -158,10 +169,13 @@ struct PoolHubView: View {
                 }
 
                 Button(action: onEditProfile) {
-                    HStack(spacing: 5) {
-                        Text("\(unit.formatShortPoolLength(profileStore.poolLengthMeters)) · \(profileStore.favoriteStroke.localizedTitle) · SWOLF \(profileStore.targetSwolfLabel)")
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(Color(poolHex: profileStore.goal.accentHex))
+                            .frame(width: 6, height: 6)
+                        Text(headerSubtitleText)
                             .font(.caption.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.48))
+                            .foregroundStyle(.white.opacity(0.56))
                             .lineLimit(1)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .semibold))
@@ -169,6 +183,7 @@ struct PoolHubView: View {
                     }
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("hubProfileSummaryButton")
             }
 
             Spacer(minLength: 6)
@@ -207,6 +222,22 @@ struct PoolHubView: View {
                 .buttonStyle(BouncyButtonStyle(scale: 0.90))
                 .accessibilityIdentifier("hubAddSwimButton")
             }
+        }
+    }
+
+    private var headerSubtitleText: String {
+        let poolLabel = unit.formatShortPoolLength(profileStore.poolLengthMeters)
+        switch profileStore.goal {
+        case .habit:
+            let freq = String(format: NSLocalizedString("profile.sessions_per_week", comment: ""), profileStore.weeklySessions)
+            return "\(profileStore.goal.localizedTitle) · \(freq) · \(poolLabel)"
+        case .fitness:
+            return "\(profileStore.goal.localizedTitle) · ~\(profileStore.skillLevel.estimatedCaloriesPerSession) kcal · \(poolLabel)"
+        case .paceAndSwolf:
+            return "\(poolLabel) · \(profileStore.favoriteStroke.localizedTitle) · SWOLF \(profileStore.targetSwolfLabel)"
+        case .triathlon:
+            let pace = "\(SwimFormatters.formatPace(profileStore.targetPaceSeconds(unit: unit)))\(unit.paceUnitLabel)"
+            return "\(profileStore.goal.localizedTitle) · \(poolLabel) · \(pace)"
         }
     }
 
@@ -272,18 +303,33 @@ struct PoolHubView: View {
             }
 
             VStack(spacing: 10) {
-                Button {
-                    PoolHaptics.impact(.medium)
-                    Task { await swimRepo.requestHealthKitAndSync() }
-                } label: {
-                    Label(NSLocalizedString("hub.connect_health", comment: ""), systemImage: "heart.text.square.fill")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(PoolPalette.abyssalBase)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                if layoutConfig.prefersManualEntry {
+                    Button {
+                        PoolHaptics.impact(.medium)
+                        onShowManualAdd()
+                    } label: {
+                        Label(NSLocalizedString("hub.log_first_swim", comment: ""), systemImage: "plus.circle.fill")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(PoolPalette.abyssalBase)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                } else {
+                    Button {
+                        PoolHaptics.impact(.medium)
+                        Task { await swimRepo.requestHealthKitAndSync() }
+                    } label: {
+                        Label(NSLocalizedString("hub.connect_health", comment: ""), systemImage: "heart.text.square.fill")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(PoolPalette.abyssalBase)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(BouncyButtonStyle(scale: 0.97))
                 }
-                .buttonStyle(BouncyButtonStyle(scale: 0.97))
 
                 Button {
                     PoolHaptics.impact(.light)
@@ -304,6 +350,19 @@ struct PoolHubView: View {
                 }
                 .buttonStyle(BouncyButtonStyle(scale: 0.97))
                 .accessibilityIdentifier("emptyTryDemoButton")
+
+                if layoutConfig.prefersManualEntry {
+                    Button {
+                        PoolHaptics.impact(.light)
+                        Task { await swimRepo.requestHealthKitAndSync() }
+                    } label: {
+                        Text(NSLocalizedString("hub.connect_health", comment: ""))
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.56))
+                            .padding(.top, 4)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
         .poolCard(cornerRadius: 16, padding: 24)
@@ -445,66 +504,9 @@ struct PoolHubView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.70)
 
-                    // Whisper-clean inline metadata (no boxed pills!)
-                    if summary.isCurrentPeriod && summary.kind == .month {
-                        HStack(spacing: 10) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "flame.fill")
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(PoolPalette.goldPR)
-                                Text(String(format: NSLocalizedString("hub.week_streak", comment: ""), records.currentWeekStreak))
-                                    .font(.caption.weight(.semibold).monospacedDigit())
-                                    .foregroundStyle(.white.opacity(0.86))
-                            }
-
-                            if let swolf = records.bestSwolfOverall {
-                                Text("·")
-                                    .foregroundStyle(.white.opacity(0.28))
-
-                                Button {
-                                    PoolHaptics.impact(.light)
-                                    showingSwolfExplainer = true
-                                } label: {
-                                    HStack(spacing: 4) {
-                                        Text("SWOLF \(swolf) ↓")
-                                            .font(.caption.weight(.semibold).monospacedDigit())
-                                            .foregroundStyle(PoolPalette.mintLane)
-                                            .lineLimit(1)
-                                        Image(systemName: "info.circle")
-                                            .font(.system(size: 11))
-                                            .foregroundStyle(.white.opacity(0.42))
-                                    }
-                                    .fixedSize(horizontal: true, vertical: false)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("hubSwolfButton")
-                            }
-                        }
+                    // Whisper-clean inline metadata tailored by Swimmer Goal
+                    heroInlineMetadataRow(summary: summary)
                         .padding(.top, 2)
-                    } else {
-                        HStack(spacing: 8) {
-                            Text(String(format: NSLocalizedString("period.sessions_count", comment: ""), summary.sessionCount))
-                                .font(.caption.weight(.semibold).monospacedDigit())
-                                .foregroundStyle(.white.opacity(0.86))
-
-                            if summary.totalActiveDurationSeconds > 0 {
-                                Text("·").foregroundStyle(.white.opacity(0.28))
-                                Text(SwimFormatters.formatDuration(summary.totalActiveDurationSeconds))
-                                    .font(.caption.weight(.medium).monospacedDigit())
-                                    .foregroundStyle(.white.opacity(0.68))
-                            }
-
-                            if let avgSwolf = summary.averageSwolf {
-                                Text("·").foregroundStyle(.white.opacity(0.28))
-                                Text("SWOLF \(avgSwolf) ↓")
-                                    .font(.caption.weight(.semibold).monospacedDigit())
-                                    .foregroundStyle(PoolPalette.mintLane)
-                            }
-                        }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.80)
-                        .padding(.top, 2)
-                    }
                 }
 
                 Spacer(minLength: 4)
@@ -637,6 +639,145 @@ struct PoolHubView: View {
         .padding(.vertical, 6)
     }
 
+    @ViewBuilder
+    private func heroInlineMetadataRow(summary: SwimPeriodSummary) -> some View {
+        if summary.isCurrentPeriod && summary.kind == .month {
+            switch profileStore.goal {
+            case .habit:
+                HStack(spacing: 8) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(PoolPalette.goldPR)
+                        Text(String(format: NSLocalizedString("hub.week_streak", comment: ""), records.currentWeekStreak))
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.88))
+                    }
+                    Text("·").foregroundStyle(.white.opacity(0.28))
+                    Text(String(format: NSLocalizedString("period.sessions_count", comment: ""), summary.sessionCount))
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(Color(poolHex: profileStore.goal.accentHex))
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.84)
+
+            case .fitness:
+                HStack(spacing: 8) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(PoolPalette.goldPR)
+                        Text("\(Int(summary.totalCaloriesKcal.rounded())) kcal")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.90))
+                    }
+                    if summary.totalActiveDurationSeconds > 0 {
+                        Text("·").foregroundStyle(.white.opacity(0.28))
+                        Text(SwimFormatters.formatDuration(summary.totalActiveDurationSeconds))
+                            .font(.caption.weight(.medium).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.72))
+                    } else {
+                        Text("·").foregroundStyle(.white.opacity(0.28))
+                        Text(String(format: NSLocalizedString("hub.week_streak", comment: ""), records.currentWeekStreak))
+                            .font(.caption.weight(.medium).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.72))
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.84)
+
+            case .paceAndSwolf:
+                HStack(spacing: 10) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(PoolPalette.goldPR)
+                        Text(String(format: NSLocalizedString("hub.week_streak", comment: ""), records.currentWeekStreak))
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.86))
+                    }
+
+                    if let swolf = records.bestSwolfOverall {
+                        Text("·")
+                            .foregroundStyle(.white.opacity(0.28))
+
+                        Button {
+                            PoolHaptics.impact(.light)
+                            showingSwolfExplainer = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("SWOLF \(swolf) ↓")
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(PoolPalette.mintLane)
+                                    .lineLimit(1)
+                                Image(systemName: "info.circle")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.white.opacity(0.42))
+                            }
+                            .fixedSize(horizontal: true, vertical: false)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("hubSwolfButton")
+                    }
+                }
+
+            case .triathlon:
+                HStack(spacing: 8) {
+                    if summary.sessionCount > 0 {
+                        let avgDist = summary.totalDistanceMeters / Double(summary.sessionCount)
+                        Text("\(String(format: NSLocalizedString("hub.avg_per_swim", comment: ""), unit.formatDistance(avgDist)))")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(Color(poolHex: profileStore.goal.accentHex))
+                        if summary.totalActiveDurationSeconds > 0 {
+                            Text("·").foregroundStyle(.white.opacity(0.28))
+                            Text(SwimFormatters.formatDuration(summary.totalActiveDurationSeconds))
+                                .font(.caption.weight(.medium).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.74))
+                        }
+                    } else {
+                        HStack(spacing: 4) {
+                            Image(systemName: "flame.fill")
+                                .font(.system(size: 11))
+                                .foregroundStyle(PoolPalette.goldPR)
+                            Text(String(format: NSLocalizedString("hub.week_streak", comment: ""), records.currentWeekStreak))
+                                .font(.caption.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.86))
+                        }
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.82)
+            }
+        } else {
+            HStack(spacing: 8) {
+                Text(String(format: NSLocalizedString("period.sessions_count", comment: ""), summary.sessionCount))
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.86))
+
+                if profileStore.goal == .fitness && summary.totalCaloriesKcal > 0 {
+                    Text("·").foregroundStyle(.white.opacity(0.28))
+                    Text("\(Int(summary.totalCaloriesKcal.rounded())) kcal")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(PoolPalette.goldPR)
+                } else if summary.totalActiveDurationSeconds > 0 {
+                    Text("·").foregroundStyle(.white.opacity(0.28))
+                    Text(SwimFormatters.formatDuration(summary.totalActiveDurationSeconds))
+                        .font(.caption.weight(.medium).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.68))
+                }
+
+                if layoutConfig.showsSwolfInHeader, let avgSwolf = summary.averageSwolf {
+                    Text("·").foregroundStyle(.white.opacity(0.28))
+                    Text("SWOLF \(avgSwolf) ↓")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(PoolPalette.mintLane)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.80)
+        }
+    }
+
     private func periodHeroHeaderLabel(summary: SwimPeriodSummary) -> String {
         if summary.isCurrentPeriod && summary.kind == .month {
             return NSLocalizedString("hub.monthly_distance", comment: "")
@@ -693,35 +834,8 @@ struct PoolHubView: View {
                         .foregroundStyle(.white.opacity(0.32))
                 }
 
-                // Swiss Horology 3-Column Open Tabular Strip
-                HStack(alignment: .top, spacing: 0) {
-                    editorialMetricColumn(
-                        label: NSLocalizedString("metric.distance", comment: ""),
-                        value: unit.formatDistance(m.totalDistanceMeters),
-                        valueColor: .white
-                    )
-                    Rectangle()
-                        .fill(PoolPalette.hairline)
-                        .frame(width: 0.5, height: 34)
-                        .padding(.horizontal, 10)
-                    editorialMetricColumn(
-                        label: NSLocalizedString("metric.active_pace", comment: ""),
-                        value: "\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)",
-                        valueColor: PoolPalette.aquaGlow
-                    )
-                    Rectangle()
-                        .fill(PoolPalette.hairline)
-                        .frame(width: 0.5, height: 34)
-                        .padding(.horizontal, 10)
-                    editorialMetricColumn(
-                        label: NSLocalizedString("swolf.metric_label", comment: ""),
-                        value: m.averageSwolf.map {
-                            let s = SwolfSummary.evaluate(swolf: $0, poolLengthMeters: session.poolLengthMeters)
-                            return "\(s.rawValue) · \(s.gradeLabel)"
-                        } ?? "—",
-                        valueColor: PoolPalette.mintLane
-                    )
-                }
+                // Swiss Horology 3-Column Open Tabular Strip — tailored to Swimmer Goal
+                latestDebriefMetricStrip(session: session, metrics: m)
 
                 if let insight = m.coachInsights.first {
                     Rectangle()
@@ -745,6 +859,118 @@ struct PoolHubView: View {
         }
         .buttonStyle(BouncyButtonStyle(scale: 0.985))
         .accessibilityIdentifier("hubLatestSwimCard")
+    }
+
+    @ViewBuilder
+    private func latestDebriefMetricStrip(session: SwimSession, metrics m: SwimSessionMetrics) -> some View {
+        switch profileStore.goal {
+        case .habit:
+            HStack(alignment: .top, spacing: 0) {
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.distance", comment: ""),
+                    value: unit.formatDistance(m.totalDistanceMeters),
+                    valueColor: .white
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 10)
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.active_time", comment: ""),
+                    value: SwimFormatters.formatDuration(m.activeDurationSeconds),
+                    valueColor: PoolPalette.aquaGlow
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 10)
+                if let kcal = session.activeEnergyKcal, kcal > 0 {
+                    editorialMetricColumn(
+                        label: NSLocalizedString("metric.calories", comment: ""),
+                        value: "\(Int(kcal.rounded())) kcal",
+                        valueColor: PoolPalette.goldPR
+                    )
+                } else {
+                    editorialMetricColumn(
+                        label: NSLocalizedString("metric.active_pace", comment: ""),
+                        value: "\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)",
+                        valueColor: PoolPalette.mintLane
+                    )
+                }
+            }
+
+        case .fitness:
+            HStack(alignment: .top, spacing: 0) {
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.calories", comment: ""),
+                    value: session.activeEnergyKcal.flatMap { $0 > 0 ? "\(Int($0.rounded())) kcal" : nil } ?? "—",
+                    valueColor: PoolPalette.goldPR
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 10)
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.active_time", comment: ""),
+                    value: SwimFormatters.formatDuration(m.activeDurationSeconds),
+                    valueColor: .white
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 10)
+                if let hr = session.averageHeartRate, hr > 0 {
+                    editorialMetricColumn(
+                        label: NSLocalizedString("metric.heart_rate", comment: ""),
+                        value: "\(Int(hr.rounded())) bpm",
+                        valueColor: Color(poolHex: "#FDA4AF")
+                    )
+                } else {
+                    editorialMetricColumn(
+                        label: NSLocalizedString("metric.distance", comment: ""),
+                        value: unit.formatDistance(m.totalDistanceMeters),
+                        valueColor: PoolPalette.aquaGlow
+                    )
+                }
+            }
+
+        case .paceAndSwolf:
+            HStack(alignment: .top, spacing: 0) {
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.distance", comment: ""),
+                    value: unit.formatDistance(m.totalDistanceMeters),
+                    valueColor: .white
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 10)
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.active_pace", comment: ""),
+                    value: "\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)",
+                    valueColor: PoolPalette.aquaGlow
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 10)
+                editorialMetricColumn(
+                    label: NSLocalizedString("swolf.metric_label", comment: ""),
+                    value: m.averageSwolf.map {
+                        let s = SwolfSummary.evaluate(swolf: $0, poolLengthMeters: session.poolLengthMeters)
+                        return "\(s.rawValue) · \(s.gradeLabel)"
+                    } ?? "—",
+                    valueColor: PoolPalette.mintLane
+                )
+            }
+
+        case .triathlon:
+            let totalElapsed = max(1, m.activeDurationSeconds + m.restDurationSeconds)
+            let activeRatio = Int(((m.activeDurationSeconds / totalElapsed) * 100).rounded())
+            HStack(alignment: .top, spacing: 0) {
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.distance", comment: ""),
+                    value: unit.formatDistance(m.totalDistanceMeters),
+                    valueColor: .white
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 10)
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.active_pace", comment: ""),
+                    value: "\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)",
+                    valueColor: PoolPalette.aquaGlow
+                )
+                Rectangle().fill(PoolPalette.hairline).frame(width: 0.5, height: 34).padding(.horizontal, 10)
+                editorialMetricColumn(
+                    label: NSLocalizedString("metric.active_time", comment: ""),
+                    value: m.restDurationSeconds > 0
+                        ? "\(SwimFormatters.formatDuration(m.activeDurationSeconds)) · \(activeRatio)%"
+                        : SwimFormatters.formatDuration(m.activeDurationSeconds),
+                    valueColor: PoolPalette.mintLane
+                )
+            }
+        }
     }
 
     private func editorialMetricColumn(label: String, value: String, valueColor: Color) -> some View {

@@ -66,10 +66,11 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Swimmer Profile Blueprint (Flat 3-Column Hairline Strip — Zero Nested Boxes!)
+    // MARK: - Swimmer Profile Blueprint (Live Goal Customizer + 3-Column Strip)
 
     private var swimmerBlueprintCard: some View {
-        VStack(alignment: .leading, spacing: 15) {
+        let layout = profileStore.layoutConfig
+        return VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(NSLocalizedString("settings.profile_title", comment: ""))
@@ -83,6 +84,131 @@ struct SettingsView: View {
                 Image(systemName: profileStore.favoriteStroke.sfSymbol)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PoolPalette.aquaGlow)
+            }
+
+            // Live 2×2 Primary Goal Switcher (Immediately Adapts Pool Hub & Detail Layout!)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(NSLocalizedString("settings.dashboard_focus", comment: ""))
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.46))
+
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                    ForEach(SwimPrimaryGoal.allCases) { goal in
+                        let isSelected = profileStore.goal == goal
+                        let accent = Color(poolHex: goal.accentHex)
+                        Button {
+                            guard profileStore.goal != goal else { return }
+                            PoolHaptics.selection()
+                            withAnimation(PoolMotion.snappy) {
+                                profileStore.goal = goal
+                            }
+                            LapTelemetry.track("profile_goal_changed", properties: ["goal": goal.rawValue])
+                        } label: {
+                            HStack(spacing: 7) {
+                                Image(systemName: goal.icon)
+                                    .font(.system(size: 11.5, weight: .semibold))
+                                    .foregroundStyle(isSelected ? accent : .white.opacity(0.46))
+                                Text(goal.localizedTitle)
+                                    .font(.caption.weight(isSelected ? .semibold : .medium))
+                                    .foregroundStyle(isSelected ? .white : .white.opacity(0.68))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.78)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 9)
+                            .background(
+                                isSelected ? accent.opacity(0.14) : Color.white.opacity(0.04),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(isSelected ? accent.opacity(0.55) : PoolPalette.hairlineSubtle, lineWidth: isSelected ? 0.9 : 0.5)
+                            )
+                        }
+                        .buttonStyle(BouncyButtonStyle(scale: 0.96))
+                        .accessibilityIdentifier("settingsGoal_\(goal.rawValue)")
+                    }
+                }
+
+                Text(layout.localizedCustomizationSummary)
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.54))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+            }
+
+            Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)
+
+            // Quick inline Level & Device Menus (No Need to Replay Full Wizard)
+            HStack(spacing: 10) {
+                Menu {
+                    ForEach(SwimSkillLevel.allCases) { level in
+                        Button {
+                            PoolHaptics.selection()
+                            profileStore.skillLevel = level
+                        } label: {
+                            if profileStore.skillLevel == level {
+                                Label(level.localizedTitle, systemImage: "checkmark")
+                            } else {
+                                Text(level.localizedTitle)
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: profileStore.skillLevel.icon)
+                            .font(.caption2)
+                            .foregroundStyle(PoolPalette.aquaGlow)
+                        Text(profileStore.skillLevel.localizedTitle)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.86))
+                            .lineLimit(1)
+                        Spacer(minLength: 2)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.36))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(PoolPalette.hairlineSubtle, lineWidth: 0.5))
+                }
+                .accessibilityIdentifier("settingsSkillLevelMenu")
+
+                Menu {
+                    ForEach(SwimDeviceSource.allCases) { src in
+                        Button {
+                            PoolHaptics.selection()
+                            profileStore.device = src
+                        } label: {
+                            if profileStore.device == src {
+                                Label(src.localizedTitle, systemImage: "checkmark")
+                            } else {
+                                Text(src.localizedTitle)
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: profileStore.device.icon)
+                            .font(.caption2)
+                            .foregroundStyle(Color(poolHex: profileStore.device.accentHex))
+                        Text(profileStore.device.localizedTitle)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.86))
+                            .lineLimit(1)
+                        Spacer(minLength: 2)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.36))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(PoolPalette.hairlineSubtle, lineWidth: 0.5))
+                }
+                .accessibilityIdentifier("settingsDeviceMenu")
             }
 
             Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)

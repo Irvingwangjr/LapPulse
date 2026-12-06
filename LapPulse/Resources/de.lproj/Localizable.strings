@@ -418,3 +418,16 @@
 "period.chart_title" = "Schwimmumfang %@";
 "period.no_swims_in_period" = "Keine Einheiten in diesem Zeitraum.";
 "period.section_summary" = "%d Einheiten · %@";
+
+/* Goal-Driven Adaptive Dashboard Customization */
+"metric.calories" = "Kalorien";
+"metric.heart_rate" = "Ø Herzfrequenz";
+"profile.sessions_per_week" = "%d×/Woche";
+"profile.custom_summary.habit" = "Heatmap-Wand ganz oben, Wochenserie im Fokus und weniger Fachbegriffe auf dem Startscreen.";
+"profile.custom_summary.fitness" = "Kalorienverbrauch, aktive Schwimmzeit und Herzfrequenz stehen in Hub und Auswertung vorn.";
+"profile.custom_summary.pace" = "Aktive Pace, SWOLF-Zielbereich und das SWOLF-Bahndiagramm stehen direkt im Vordergrund.";
+"profile.custom_summary.triathlon" = "Volumentrend (Monat/Quartal/Jahr) ganz oben, mit Fokus auf Ø-Distanz und Aktivanteil.";
+"settings.dashboard_focus" = "Dashboard-Fokus (passt Hub & Details an)";
+"hub.log_first_swim" = "Erstes Schwimmen eintragen";
+"hub.avg_per_swim" = "Ø %@/Einheit";
+"onboarding.start_manual" = "Manuelles Loggen starten";

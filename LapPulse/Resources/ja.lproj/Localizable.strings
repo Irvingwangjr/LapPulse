@@ -418,3 +418,16 @@
 "period.chart_title" = "%@ のスイム量";
 "period.no_swims_in_period" = "この期間の記録はありません。";
 "period.section_summary" = "%d回 · %@";
+
+/* Goal-Driven Adaptive Dashboard Customization */
+"metric.calories" = "消費カロリー";
+"metric.heart_rate" = "平均心拍";
+"profile.sessions_per_week" = "週%d回";
+"profile.custom_summary.habit" = "ヒートマップと連続週数を最上部に配置し、専門指標は控えめに表示します。";
+"profile.custom_summary.fitness" = "消費カロリー・純泳時間・平均心拍をホームと詳細の先頭に優先表示します。";
+"profile.custom_summary.pace" = "純泳ペースとSWOLF目標レンジを強調し、詳細グラフもSWOLF効率を優先表示します。";
+"profile.custom_summary.triathlon" = "月・四半期・年の泳量グラフを最上部に配置し、平均距離と純泳率を重視します。";
+"settings.dashboard_focus" = "ホーム表示のカスタマイズ（即時反映）";
+"hub.log_first_swim" = "最初のスイムを手動記録";
+"hub.avg_per_swim" = "平均 %@/回";
+"onboarding.start_manual" = "手動記録をはじめる";

@@ -267,19 +267,23 @@ final class LapPulseFlowUITests: XCTestCase {
         let settingsTab = app.buttons["tabButton_3"]
         settingsTab.tap()
         let demoToggle = app.switches["settingsDemoModeToggle"]
-        if !demoToggle.isHittable {
+        for _ in 0..<3 where !demoToggle.isHittable {
             app.swipeUp()
         }
         XCTAssertTrue(demoToggle.waitForExistence(timeout: 5), "Demo Mode switch must exist in Settings")
-        demoToggle.tap()
+        let toggleThumb = demoToggle.switches.firstMatch.exists ? demoToggle.switches.firstMatch : demoToggle
+        toggleThumb.tap()
 
         logTab.tap()
         XCTAssertTrue(app.buttons["swimRow_1"].waitForExistence(timeout: 5), "Enabling Demo Mode in Settings must overlay sample swims even with manual workouts present")
 
         // Turn Demo Mode back OFF -> delete the manual workout from stacked detail sheet
         settingsTab.tap()
+        for _ in 0..<3 where !demoToggle.isHittable {
+            app.swipeUp()
+        }
         XCTAssertTrue(demoToggle.waitForExistence(timeout: 4))
-        demoToggle.tap()
+        toggleThumb.tap()
         logTab.tap()
 
         XCTAssertTrue(manualRow.waitForExistence(timeout: 4))

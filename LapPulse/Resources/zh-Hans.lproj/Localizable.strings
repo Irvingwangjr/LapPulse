@@ -418,3 +418,16 @@
 "period.chart_title" = "%@ 泳量分布";
 "period.no_swims_in_period" = "该周期暂无游泳记录";
 "period.section_summary" = "%d 场 · %@";
+
+/* Goal-Driven Adaptive Dashboard Customization */
+"metric.calories" = "消耗热量";
+"metric.heart_rate" = "平均心率";
+"profile.sessions_per_week" = "%d 场/周";
+"profile.custom_summary.habit" = "首页置顶打卡热力墙与连续周数，隐藏冷门术语，轻松保持下水节奏。";
+"profile.custom_summary.fitness" = "首页与复盘优先突出热量消耗、纯游时长与平均心率，燃脂进度一眼看清。";
+"profile.custom_summary.pace" = "优先展示纯游配速、SWOLF 目标区间，详情曲线默认聚焦每趟 SWOLF 效率。";
+"profile.custom_summary.triathlon" = "首页置顶月/季/年泳量蓄量柱图，突出均场里程、纯游配速与纯游占比。";
+"settings.dashboard_focus" = "首页定制侧重（实时联动总览与详情）";
+"hub.log_first_swim" = "手动记下第一场泳训";
+"hub.avg_per_swim" = "均场 %@";
+"onboarding.start_manual" = "开始手动记录泳训";

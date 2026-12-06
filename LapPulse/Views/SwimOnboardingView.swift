@@ -754,6 +754,24 @@ struct SwimOnboardingView: View {
                                     )
                                 }
                             }
+
+                            Rectangle().fill(PoolPalette.hairline).frame(height: 0.5)
+
+                            HStack(alignment: .top, spacing: 9) {
+                                Image(systemName: profile.goal.icon)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Color(poolHex: profile.goal.accentHex))
+                                    .padding(.top, 2)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(profile.goal.localizedTitle)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.white)
+                                    Text(profile.layoutConfig.localizedCustomizationSummary)
+                                        .font(.caption2)
+                                        .foregroundStyle(.white.opacity(0.60))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
                         }
                         .poolCard()
 
@@ -774,31 +792,49 @@ struct SwimOnboardingView: View {
                 }
 
                 VStack(spacing: 10) {
-                    Button {
-                        PoolHaptics.impact(.medium)
-                        isConnectingHealth = true
-                        Task {
-                            await swimRepo.requestHealthKitAndSync()
-                            isConnectingHealth = false
-                            persistAndFinish(connectHealth: true, enableDemoIfEmpty: true)
-                        }
-                    } label: {
-                        HStack(spacing: 8) {
-                            if isConnectingHealth {
-                                ProgressView().tint(Color(poolHex: "#040C18"))
-                            } else {
-                                Image(systemName: "heart.text.square.fill")
-                                Text(NSLocalizedString("hub.connect_health", comment: ""))
+                    if profile.layoutConfig.prefersManualEntry {
+                        Button {
+                            PoolHaptics.impact(.medium)
+                            persistAndFinish(connectHealth: false, enableDemo: false)
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "plus.circle.fill")
+                                Text(NSLocalizedString("onboarding.start_manual", comment: ""))
                                     .font(.headline.weight(.bold))
                             }
+                            .foregroundStyle(PoolPalette.abyssalBase)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
-                        .foregroundStyle(PoolPalette.abyssalBase)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                    } else {
+                        Button {
+                            PoolHaptics.impact(.medium)
+                            isConnectingHealth = true
+                            Task {
+                                await swimRepo.requestHealthKitAndSync()
+                                isConnectingHealth = false
+                                persistAndFinish(connectHealth: true, enableDemoIfEmpty: true)
+                            }
+                        } label: {
+                            HStack(spacing: 8) {
+                                if isConnectingHealth {
+                                    ProgressView().tint(Color(poolHex: "#040C18"))
+                                } else {
+                                    Image(systemName: "heart.text.square.fill")
+                                    Text(NSLocalizedString("hub.connect_health", comment: ""))
+                                        .font(.headline.weight(.bold))
+                                }
+                            }
+                            .foregroundStyle(PoolPalette.abyssalBase)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(BouncyButtonStyle(scale: 0.97))
+                        .disabled(isConnectingHealth)
                     }
-                    .buttonStyle(BouncyButtonStyle(scale: 0.97))
-                    .disabled(isConnectingHealth)
 
                     Button {
                         PoolHaptics.impact(.light)

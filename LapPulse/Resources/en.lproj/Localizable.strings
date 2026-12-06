@@ -418,3 +418,16 @@
 "period.chart_title" = "%@ Swim Volume";
 "period.no_swims_in_period" = "No swims recorded in this period.";
 "period.section_summary" = "%d swims · %@";
+
+/* Goal-Driven Adaptive Dashboard Customization */
+"metric.calories" = "Calories";
+"metric.heart_rate" = "Avg HR";
+"profile.sessions_per_week" = "%d swims/wk";
+"profile.custom_summary.habit" = "Heatmap wall pinned first, session streaks highlighted, and technical jargon tucked away.";
+"profile.custom_summary.fitness" = "Calories burned, active swim time, and heart rate brought to the front of your hub & debrief.";
+"profile.custom_summary.pace" = "Active pace, SWOLF efficiency benchmarks, and per-lap SWOLF telemetry placed front and center.";
+"profile.custom_summary.triathlon" = "Month/Quarter/Year endurance volume chart pinned first, with active swim ratio & pace focus.";
+"settings.dashboard_focus" = "Dashboard Focus (Adapts Hub & Detail)";
+"hub.log_first_swim" = "Log Your First Swim";
+"hub.avg_per_swim" = "Avg %@/swim";
+"onboarding.start_manual" = "Start Logging Swims";

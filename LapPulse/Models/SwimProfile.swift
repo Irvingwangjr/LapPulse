@@ -231,4 +231,96 @@ final class SwimmerProfileStore {
         let base = skillLevel.targetPaceSecondsPer100m
         return unit == .imperial ? base * 0.9144 : base
     }
+
+    var layoutConfig: SwimDashboardLayoutConfig {
+        SwimDashboardLayoutConfig.resolve(goal: goal, skillLevel: skillLevel, device: device)
+    }
+}
+
+// MARK: - Goal-Driven Adaptive Dashboard & Detail Layout Configuration
+
+enum PoolHubSection: String, Identifiable, Equatable {
+    case habitGrid
+    case latestDebrief
+    case volumeTrend
+
+    var id: String { rawValue }
+}
+
+enum SwimDetailChipKind: String, Identifiable, Equatable {
+    case swolf
+    case calories
+    case dps
+    case heartRate
+
+    var id: String { rawValue }
+}
+
+struct SwimDashboardLayoutConfig: Equatable {
+    let goal: SwimPrimaryGoal
+    let sectionOrder: [PoolHubSection]
+    let showsSwolfInHeader: Bool
+    let prefersManualEntry: Bool
+    let defaultDetailChartMode: Int // 0 = Active Pace, 1 = SWOLF
+    let detailChipOrder: [SwimDetailChipKind]
+
+    /// Short 1-line summary describing how the app was tailored for this goal
+    var localizedCustomizationSummary: String {
+        switch goal {
+        case .habit:
+            return NSLocalizedString("profile.custom_summary.habit", comment: "")
+        case .fitness:
+            return NSLocalizedString("profile.custom_summary.fitness", comment: "")
+        case .paceAndSwolf:
+            return NSLocalizedString("profile.custom_summary.pace", comment: "")
+        case .triathlon:
+            return NSLocalizedString("profile.custom_summary.triathlon", comment: "")
+        }
+    }
+
+    static func resolve(
+        goal: SwimPrimaryGoal,
+        skillLevel: SwimSkillLevel,
+        device: SwimDeviceSource
+    ) -> SwimDashboardLayoutConfig {
+        let prefersManual = (device == .poolManual)
+        switch goal {
+        case .habit:
+            return SwimDashboardLayoutConfig(
+                goal: goal,
+                sectionOrder: [.habitGrid, .latestDebrief, .volumeTrend],
+                showsSwolfInHeader: false,
+                prefersManualEntry: prefersManual,
+                defaultDetailChartMode: 0,
+                detailChipOrder: [.calories, .heartRate, .swolf, .dps]
+            )
+        case .fitness:
+            return SwimDashboardLayoutConfig(
+                goal: goal,
+                sectionOrder: [.latestDebrief, .habitGrid, .volumeTrend],
+                showsSwolfInHeader: false,
+                prefersManualEntry: prefersManual,
+                defaultDetailChartMode: 0,
+                detailChipOrder: [.calories, .heartRate, .swolf, .dps]
+            )
+        case .paceAndSwolf:
+            return SwimDashboardLayoutConfig(
+                goal: goal,
+                sectionOrder: [.latestDebrief, .volumeTrend, .habitGrid],
+                showsSwolfInHeader: true,
+                prefersManualEntry: prefersManual,
+                defaultDetailChartMode: 1,
+                detailChipOrder: [.swolf, .dps, .heartRate, .calories]
+            )
+        case .triathlon:
+            return SwimDashboardLayoutConfig(
+                goal: goal,
+                sectionOrder: [.volumeTrend, .latestDebrief, .habitGrid],
+                showsSwolfInHeader: skillLevel != .beginner,
+                prefersManualEntry: prefersManual,
+                defaultDetailChartMode: 0,
+                detailChipOrder: [.heartRate, .swolf, .dps, .calories]
+            )
+        }
+    }
 }

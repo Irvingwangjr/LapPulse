@@ -418,3 +418,16 @@
 "period.chart_title" = "Volumen de %@";
 "period.no_swims_in_period" = "Sin sesiones registradas en este periodo.";
 "period.section_summary" = "%d sesiones · %@";
+
+/* Goal-Driven Adaptive Dashboard Customization */
+"metric.calories" = "Calorías";
+"metric.heart_rate" = "FC media";
+"profile.sessions_per_week" = "%d/sem";
+"profile.custom_summary.habit" = "Mapa de constancia arriba, racha semanal en foco y menos jerga técnica en portada.";
+"profile.custom_summary.fitness" = "Calorías quemadas, tiempo activo y frecuencia cardíaca al frente en inicio y resumen.";
+"profile.custom_summary.pace" = "Ritmo activo, rango objetivo SWOLF y gráfica SWOLF por largo en primer plano.";
+"profile.custom_summary.triathlon" = "Volumen por mes/trimestre/año arriba, priorizando distancia media y ritmo de resistencia.";
+"settings.dashboard_focus" = "Enfoque del panel (adapta inicio y detalle)";
+"hub.log_first_swim" = "Registrar mi primer nado";
+"hub.avg_per_swim" = "Media %@/sesión";
+"onboarding.start_manual" = "Empezar registro manual";
