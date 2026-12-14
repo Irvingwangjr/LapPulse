@@ -111,12 +111,15 @@ struct SettingsView: View {
                                 Text(goal.localizedTitle)
                                     .font(.caption.weight(isSelected ? .semibold : .medium))
                                     .foregroundStyle(isSelected ? .white : .white.opacity(0.68))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.78)
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.84)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
                             }
+                            .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 9)
+                            .padding(.vertical, 8)
                             .background(
                                 isSelected ? accent.opacity(0.14) : Color.white.opacity(0.04),
                                 in: RoundedRectangle(cornerRadius: 10, style: .continuous)

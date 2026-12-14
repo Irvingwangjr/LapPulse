@@ -141,6 +141,8 @@
 "pr.fastest_lap" = "Largo más rápido";
 "pr.landmark_title" = "Reto Canal de la Mancha";
 "pr.landmark_desc" = "%1$@ nadados este año (%2$d largos olímpicos de 50m) rumbo a los 33,8 km.";
+"pr.landmark_desc_imperial" = "%1$@ nadados este año (%2$d largos de 50 yd) rumbo a las 21,0 mi.";
+"habit.latest_swim_format" = "Último nado: %@";
 "trends.swolf_title" = "Tendencia de SWOLF";
 "trends.need_more_swims" = "Registra al menos 2 sesiones de piscina con brazadas para ver tu curva SWOLF.";
 "trends.unlock_pro" = "Desbloquear tendencias Pro";

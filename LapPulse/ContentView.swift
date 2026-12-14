@@ -201,19 +201,6 @@ struct ContentView: View {
                 LapDwellTracker.shared.switchRootTab(to: tabScreenName(for: selectedTab))
             }
 
-            if LapTelemetry.isBetaBuild && !LapTelemetry.isSuppressedForTesting && selectedTab != .settings {
-                HStack {
-                    Spacer()
-                    BetaWishPillButton {
-                        presentFeedbackSheet(from: tabScreenName(for: selectedTab))
-                    }
-                }
-                .padding(.trailing, 18)
-                .padding(.bottom, 78)
-                .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                .zIndex(9)
-            }
-
             FloatingPoolTabBar(selectedTab: $selectedTab, pagerState: pagerState)
                 .zIndex(10)
 

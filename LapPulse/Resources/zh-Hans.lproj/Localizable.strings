@@ -141,6 +141,8 @@
 "pr.fastest_lap" = "最快单趟";
 "pr.landmark_title" = "横渡英吉利海峡年度挑战";
 "pr.landmark_desc" = "今年已累计游了 %1$@（相当于 %2$d 个 50m 标准泳池），向 33.8 km 英吉利海峡迈进！";
+"pr.landmark_desc_imperial" = "今年已累计游了 %1$@（相当于 %2$d 个 50 yd 泳道），向 21.0 mi 英吉利海峡迈进！";
+"habit.latest_swim_format" = "最近记录：%@";
 "trends.swolf_title" = "SWOLF 效率进步曲线";
 "trends.need_more_swims" = "至少有 2 场带划水数据的泳池训练后，将自动绘制 SWOLF 曲线。";
 "trends.unlock_pro" = "解锁 Pro 长期趋势曲线";

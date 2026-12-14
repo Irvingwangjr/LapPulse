@@ -216,10 +216,14 @@ struct RecordsAndTrendsView: View {
                     .foregroundStyle(PoolPalette.aquaGlow)
             }
 
+            let milestoneKey = unit == .imperial ? "pr.landmark_desc_imperial" : "pr.landmark_desc"
+            let milestonePools = unit == .imperial
+                ? Int((unit.convertMeters(records.yearlyDistanceMeters) / 50.0).rounded())
+                : records.olympicPoolLengthsYearly
             Text(String(
-                format: NSLocalizedString("pr.landmark_desc", comment: ""),
+                format: NSLocalizedString(milestoneKey, comment: ""),
                 unit.formatDistance(records.yearlyDistanceMeters),
-                records.olympicPoolLengthsYearly
+                milestonePools
             ))
             .font(.caption)
             .foregroundStyle(.white.opacity(0.54))

@@ -141,6 +141,8 @@
 "pr.fastest_lap" = "最速ラップ";
 "pr.landmark_title" = "ドーバー海峡横断チャレンジ";
 "pr.landmark_desc" = "今年の累計 %1$@（50mプール %2$d 本分）— 33.8km のドーバー海峡に挑戦中！";
+"pr.landmark_desc_imperial" = "今年の累計 %1$@（50 yd プール %2$d 本分）— 21.0 mi のドーバー海峡に挑戦中！";
+"habit.latest_swim_format" = "最新の記録：%@";
 "trends.swolf_title" = "SWOLF 効率の推移";
 "trends.need_more_swims" = "ストローク記録のあるプール水泳が2回以上になると推移グラフが表示されます。";
 "trends.unlock_pro" = "Pro で推移グラフを解除";

@@ -288,54 +288,54 @@ struct SwimLogListView: View {
                         }
                     }
 
-                    HStack(spacing: 5) {
-                        Text(m.primaryStroke.localizedTitle)
-                            .foregroundStyle(.white.opacity(0.68))
-                        Text("·")
-                        Text(SwimFormatters.formatCompactDateTime(session.startDate))
-                            .monospacedDigit()
-                        Text("·")
-                        Text(session.isOpenWater ? NSLocalizedString("pool.open_water", comment: "") : unit.formatShortPoolLength(session.poolLengthMeters))
-                        if let kcal = session.activeEnergyKcal, kcal > 0 {
-                            Text("·")
-                            Text("\(Int(kcal.rounded())) kcal")
-                                .monospacedDigit()
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.45))
-                    .lineLimit(1)
-                }
+                    let poolLabel = session.isOpenWater
+                        ? NSLocalizedString("pool.open_water", comment: "")
+                        : unit.formatShortPoolLength(session.poolLengthMeters)
+                    let subtitleLine = "\(m.primaryStroke.localizedTitle) · \(SwimFormatters.formatCompactDateTime(session.startDate)) · \(poolLabel)"
 
-                Spacer(minLength: 4)
+                    Text(subtitleLine)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.56))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                .layoutPriority(1)
+
+                Spacer(minLength: 8)
 
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("\(SwimFormatters.formatPace(m.activePacePer100(unit: unit)))\(unit.paceUnitLabel)")
                         .font(.subheadline.bold().monospacedDigit())
                         .foregroundStyle(.white)
+                        .lineLimit(1)
 
                     if let swolf = m.averageSwolf {
                         Text("SWOLF \(Int(swolf.rounded())) ↓")
                             .font(.caption2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(PoolPalette.mintLane)
+                            .lineLimit(1)
                     } else {
                         Text(SwimFormatters.formatDuration(m.activeDurationSeconds))
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.white.opacity(0.46))
+                            .lineLimit(1)
                     }
                 }
+                .fixedSize(horizontal: true, vertical: false)
             }
 
             if m.strokeBreakdown.count >= 2 {
                 VStack(alignment: .leading, spacing: 6) {
                     GeometryReader { geo in
-                        let total = max(1.0, m.totalDistanceMeters)
-                        HStack(spacing: 2.5) {
-                            ForEach(m.strokeBreakdown) { slice in
-                                let share = max(0.06, slice.distanceMeters / total)
+                        let gap: CGFloat = 2.5
+                        let usableWidth = max(1, geo.size.width - CGFloat(m.strokeBreakdown.count - 1) * gap)
+                        let rawWeights = m.strokeBreakdown.map { max(0.04, $0.distanceMeters / max(1.0, m.totalDistanceMeters)) }
+                        let weightSum = max(0.001, rawWeights.reduce(0, +))
+                        HStack(spacing: gap) {
+                            ForEach(Array(m.strokeBreakdown.enumerated()), id: \.element.id) { idx, slice in
                                 Capsule()
                                     .fill(slice.style.tintColor)
-                                    .frame(width: max(6, (geo.size.width - CGFloat(m.strokeBreakdown.count - 1) * 2.5) * share))
+                                    .frame(width: max(4, usableWidth * CGFloat(rawWeights[idx] / weightSum)))
                             }
                         }
                     }

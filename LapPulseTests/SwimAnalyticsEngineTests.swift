@@ -906,4 +906,104 @@ final class SwimAnalyticsEngineTests: XCTestCase {
         let triBeg = SwimDashboardLayoutConfig.resolve(goal: .triathlon, skillLevel: .beginner, device: .garmin)
         XCTAssertFalse(triBeg.showsSwolfInHeader, "Beginner triathlon profile should keep header jargon minimal")
     }
+
+    func testPhysicalPoolLengthFormattingPreservesRealPoolDimensions() {
+        // Real pools are built to fixed dimensions: never convert 25m -> 27.3 yd or 50m -> 54.7 yd
+        XCTAssertEqual(SwimUnitSystem.imperial.formatShortPoolLength(25.0), "25 m")
+        XCTAssertEqual(SwimUnitSystem.imperial.formatShortPoolLength(50.0), "50 m")
+        XCTAssertEqual(SwimUnitSystem.imperial.formatShortPoolLength(22.86), "25 yd")
+        XCTAssertEqual(SwimUnitSystem.metric.formatShortPoolLength(25.0), "25 m")
+        XCTAssertEqual(SwimUnitSystem.metric.formatShortPoolLength(50.0), "50 m")
+        XCTAssertEqual(SwimUnitSystem.metric.formatShortPoolLength(22.86), "25 yd")
+
+        // Clean round imperial monthly goals (12,000 yd instead of 13,123 yd)
+        let imperialGoalMeters = SwimSkillLevel.intermediate.recommendedMonthlyMeters(for: .imperial)
+        XCTAssertEqual(SwimUnitSystem.imperial.formatDistance(imperialGoalMeters), "12,000 yd")
+        let metricGoalMeters = SwimSkillLevel.intermediate.recommendedMonthlyMeters(for: .metric)
+        XCTAssertEqual(SwimUnitSystem.metric.formatDistance(metricGoalMeters), "12,000 m")
+    }
+
+    func testSwolfOutlierGuardrailsRejectGlitchesAndUnpausedRests() {
+        // 50m Olympic pool valid range: 45...240
+        XCTAssertEqual(SwimAnalyticsEngine.validSwolfRange(poolLengthMeters: 50.0), 45...240)
+        // 25m / 25yd short pool valid range: 22...160
+        XCTAssertEqual(SwimAnalyticsEngine.validSwolfRange(poolLengthMeters: 25.0), 22...160)
+        XCTAssertEqual(SwimAnalyticsEngine.validSwolfRange(poolLengthMeters: 22.86), 22...160)
+
+        let glitchLap = SwimLap(index: 0, distanceMeters: 50, durationSeconds: 10, strokeCount: 5, strokeStyle: .freestyle) // SWOLF 15
+        let normalLap1 = SwimLap(index: 1, distanceMeters: 50, durationSeconds: 50, strokeCount: 38, strokeStyle: .freestyle) // SWOLF 88
+        let normalLap2 = SwimLap(index: 2, distanceMeters: 50, durationSeconds: 52, strokeCount: 40, strokeStyle: .freestyle) // SWOLF 92
+        let unpausedRestLap = SwimLap(index: 3, distanceMeters: 50, durationSeconds: 444, strokeCount: 40, strokeStyle: .mixed) // SWOLF 484
+
+        let now = Date()
+        let session = SwimSession(
+            id: "outlier-test",
+            startDate: now,
+            endDate: now.addingTimeInterval(556),
+            isOpenWater: false,
+            poolLengthMeters: 50,
+            source: .appleWatch,
+            sourceName: "Apple Watch",
+            activeEnergyKcal: 200,
+            averageHeartRate: 135,
+            maxHeartRate: 150,
+            heartRateZoneMinutes: [:],
+            laps: [glitchLap, normalLap1, normalLap2, unpausedRestLap],
+            notes: "",
+            hasUserEdits: false,
+            rawDistanceMeters: 200,
+            rawDurationSeconds: 556
+        )
+
+        let metrics = SwimAnalyticsEngine.analyze(session: session, allSessions: [session], unit: .metric)
+        XCTAssertEqual(metrics.bestLapSwolf, 88, "Glitch lap SWOLF 15 must be excluded")
+        XCTAssertEqual(metrics.averageSwolf ?? 0, 90.0, accuracy: 0.01, "Both SWOLF 15 and 484 must be excluded from session average")
+
+        let records = SwimAnalyticsEngine.computeRecords(sessions: [session], unit: .metric)
+        XCTAssertEqual(records.bestSwolfOverall, 88, "PR best SWOLF must exclude SWOLF 15 glitch")
+    }
+
+    func testRecommendedAnchorDateSnapsToLatestHistoricalSessionWhenCurrentPeriodEmpty() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let oct2024 = cal.date(from: DateComponents(year: 2024, month: 10, day: 15, hour: 12))!
+        let dec2026 = cal.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 12))!
+
+        let historicalSession = SwimSession(
+            id: "hist-1",
+            startDate: oct2024,
+            endDate: oct2024.addingTimeInterval(1800),
+            isOpenWater: false,
+            poolLengthMeters: 50,
+            source: .appleWatch,
+            sourceName: "Apple Watch",
+            activeEnergyKcal: 350,
+            averageHeartRate: 140,
+            maxHeartRate: 155,
+            heartRateZoneMinutes: [:],
+            laps: [],
+            notes: "",
+            hasUserEdits: false,
+            rawDistanceMeters: 1000,
+            rawDurationSeconds: 1800
+        )
+
+        let snapped = SwimPeriodEngine.recommendedAnchorDate(
+            sessions: [historicalSession],
+            kind: .month,
+            currentAnchor: dec2026,
+            calendar: cal
+        )
+        XCTAssertEqual(cal.component(.year, from: snapped), 2024)
+        XCTAssertEqual(cal.component(.month, from: snapped), 10)
+
+        let stayed = SwimPeriodEngine.recommendedAnchorDate(
+            sessions: [historicalSession],
+            kind: .month,
+            currentAnchor: oct2024,
+            calendar: cal
+        )
+        XCTAssertEqual(cal.component(.year, from: stayed), 2024)
+        XCTAssertEqual(cal.component(.month, from: stayed), 10)
+    }
 }

@@ -135,6 +135,18 @@ struct CSSResult {
 }
 
 enum SwimAnalyticsEngine {
+    /// Physically plausible single-lap SWOLF bounds by pool length.
+    /// Filters out Watch sensor glitches (e.g. SWOLF 15) and unpaused poolside rests (e.g. SWOLF 484).
+    static func validSwolfRange(poolLengthMeters: Double) -> ClosedRange<Int> {
+        let len = poolLengthMeters > 0 ? poolLengthMeters : 25.0
+        return len >= 45.0 ? 45...240 : 22...160
+    }
+
+    static func validSwolf(for lap: SwimLap, poolLengthMeters: Double) -> Int? {
+        guard let sw = lap.swolf else { return nil }
+        return validSwolfRange(poolLengthMeters: poolLengthMeters).contains(sw) ? sw : nil
+    }
+
     static func analyze(
         session: SwimSession,
         allSessions: [SwimSession] = [],
@@ -161,7 +173,8 @@ enum SwimAnalyticsEngine {
 
         let totalElapsed = max(activeDur + restDur, session.rawDurationSeconds)
 
-        let swolfs = activeLaps.compactMap(\.swolf)
+        let resolvedPoolLen = session.poolLengthMeters > 0 ? session.poolLengthMeters : 25.0
+        let swolfs = activeLaps.compactMap { validSwolf(for: $0, poolLengthMeters: resolvedPoolLen) }
         let avgSwolf = swolfs.isEmpty ? nil : Double(swolfs.reduce(0, +)) / Double(swolfs.count)
         let bestSwolf = swolfs.min()
 
@@ -184,7 +197,7 @@ enum SwimAnalyticsEngine {
         let breakdown: [StrokeBreakdownItem] = grouped.map { style, list in
             let d = list.reduce(0) { $0 + $1.distanceMeters }
             let t = list.reduce(0) { $0 + $1.durationSeconds }
-            let sVals = list.compactMap(\.swolf)
+            let sVals = list.compactMap { validSwolf(for: $0, poolLengthMeters: resolvedPoolLen) }
             let dVals = list.compactMap(\.dpsMeters)
             return StrokeBreakdownItem(
                 style: style,
@@ -432,7 +445,8 @@ enum SwimAnalyticsEngine {
 
         // 4. Late-session SWOLF drift check (skip if catch breakdown or cadence fade already attributed it)
         if activeLaps.count >= 8 && !hasStrokeBreakdown && !hasAerobicFade {
-            let swolfs = activeLaps.compactMap(\.swolf)
+            let poolLen = session.poolLengthMeters > 0 ? session.poolLengthMeters : 25.0
+            let swolfs = activeLaps.compactMap { validSwolf(for: $0, poolLengthMeters: poolLen) }
             if swolfs.count >= 8 {
                 let q = max(2, swolfs.count / 4)
                 let early = Double(swolfs.prefix(q).reduce(0, +)) / Double(q)
@@ -572,7 +586,8 @@ enum SwimAnalyticsEngine {
     }
 
     private static func analyzeLiteSwolf(_ session: SwimSession) -> Double? {
-        let vals = session.laps.compactMap(\.swolf)
+        let poolLen = session.poolLengthMeters > 0 ? session.poolLengthMeters : 25.0
+        let vals = session.laps.compactMap { validSwolf(for: $0, poolLengthMeters: poolLen) }
         guard !vals.isEmpty else { return nil }
         return Double(vals.reduce(0, +)) / Double(vals.count)
     }
@@ -680,12 +695,13 @@ enum SwimAnalyticsEngine {
                         fastestLapID = s.id
                     }
                 }
-                if let sw = lap.swolf, sw >= 15 {
+                let sessionPoolLen = s.poolLengthMeters > 0 ? s.poolLengthMeters : 25.0
+                if let sw = validSwolf(for: lap, poolLengthMeters: sessionPoolLen) {
                     if bestSwolf == nil || sw < bestSwolf! {
                         bestSwolf = sw
                         bestSwolfStroke = lap.strokeStyle
                         bestSwolfID = s.id
-                        bestSwolfPoolLen = s.poolLengthMeters > 0 ? s.poolLengthMeters : 25.0
+                        bestSwolfPoolLen = sessionPoolLen
                     }
                     if let cur = bestByStroke[lap.strokeStyle] {
                         if sw < cur { bestByStroke[lap.strokeStyle] = sw }
@@ -920,6 +936,20 @@ enum SwimPeriodEngine {
             return currentInterval.start
         }
         return moved
+    }
+
+    /// Snaps to the most recent session's date when the active period is empty so imported historical swims appear immediately.
+    static func recommendedAnchorDate(
+        sessions: [SwimSession],
+        kind: SwimHistoryPeriodKind,
+        currentAnchor: Date = Date(),
+        calendar: Calendar = .current
+    ) -> Date {
+        let interval = periodInterval(for: kind, containing: currentAnchor, calendar: calendar)
+        if sessions.contains(where: { $0.startDate >= interval.start && $0.startDate < interval.end }) {
+            return currentAnchor
+        }
+        return sessions.max(by: { $0.startDate < $1.startDate })?.startDate ?? currentAnchor
     }
 
     static func periodTitle(

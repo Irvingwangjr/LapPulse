@@ -141,6 +141,8 @@
 "pr.fastest_lap" = "Schnellste Bahn";
 "pr.landmark_title" = "Ärmelkanal-Challenge";
 "pr.landmark_desc" = "%1$@ dieses Jahr (%2$d olympische 50m-Bahnen) auf dem Weg über die 33,8 km.";
+"pr.landmark_desc_imperial" = "%1$@ dieses Jahr (%2$d × 50-yd-Bahnen) auf dem Weg über die 21,0 mi.";
+"habit.latest_swim_format" = "Letztes Schwimmen: %@";
 "trends.swolf_title" = "SWOLF-Entwicklung";
 "trends.need_more_swims" = "Ab 2 Beckentrainings mit Zugdaten wird deine SWOLF-Kurve angezeigt.";
 "trends.unlock_pro" = "Trends mit Pro freischalten";
