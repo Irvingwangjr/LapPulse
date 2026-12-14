@@ -116,7 +116,10 @@ struct SwimOnboardingView: View {
         }
         .preferredColorScheme(.dark)
         .onAppear {
-            draftMonthlyMeters = max(2_000, min(40_000, monthlyGoalMeters > 0 ? monthlyGoalMeters : profile.skillLevel.recommendedMonthlyMeters))
+            let recommended = profile.skillLevel.recommendedMonthlyMeters(for: unit)
+            let isDefaultMetric12k = abs(monthlyGoalMeters - 12_000) < 1.0 && unit == .imperial
+            let initialMeters = (monthlyGoalMeters > 0 && !isDefaultMetric12k) ? monthlyGoalMeters : recommended
+            draftMonthlyMeters = max(2_000, min(40_000, initialMeters))
             #if DEBUG
             let args = ProcessInfo.processInfo.arguments
             if let idx = args.firstIndex(of: "-qaOnbStep"), idx + 1 < args.count, let s = Int(args[idx + 1]) {
@@ -465,6 +468,7 @@ struct SwimOnboardingView: View {
             withAnimation(PoolMotion.bouncy) {
                 profile.poolLengthMeters = meters
                 unitRaw = unitSystem.rawValue
+                draftMonthlyMeters = profile.skillLevel.recommendedMonthlyMeters(for: unitSystem)
             }
         } label: {
             VStack(spacing: 5) {
@@ -510,7 +514,7 @@ struct SwimOnboardingView: View {
                                 PoolHaptics.impact(.medium, intensity: 0.85)
                                 withAnimation(PoolMotion.bouncy) {
                                     profile.skillLevel = level
-                                    draftMonthlyMeters = level.recommendedMonthlyMeters
+                                    draftMonthlyMeters = level.recommendedMonthlyMeters(for: unit)
                                 }
                             } label: {
                                 VStack(alignment: .leading, spacing: 6) {

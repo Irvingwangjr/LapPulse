@@ -163,6 +163,11 @@ enum SwimSkillLevel: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Returns clean round monthly goal meters in the active display unit (e.g. 12,000 m or 12,000 yd instead of 13,123 yd).
+    func recommendedMonthlyMeters(for unit: SwimUnitSystem) -> Double {
+        unit.metersFromDisplay(recommendedMonthlyMeters)
+    }
+
     var estimatedCaloriesPerSession: Int {
         switch self {
         case .beginner: return 320
@@ -212,7 +217,8 @@ final class SwimmerProfileStore {
         self.goal = SwimPrimaryGoal(rawValue: d.string(forKey: Keys.goal) ?? "") ?? .paceAndSwolf
         self.favoriteStroke = SwimStrokeStyle(rawValue: d.string(forKey: Keys.favoriteStroke) ?? "") ?? .freestyle
         let storedLen = d.double(forKey: Keys.poolLengthMeters)
-        self.poolLengthMeters = storedLen > 0 ? storedLen : 25.0
+        let defaultLen = SwimUnitSystem.systemDefault == .imperial ? 22.86 : 25.0
+        self.poolLengthMeters = storedLen > 0 ? storedLen : defaultLen
         self.skillLevel = SwimSkillLevel(rawValue: d.string(forKey: Keys.skillLevel) ?? "") ?? .intermediate
         let storedSessions = d.integer(forKey: Keys.weeklySessions)
         self.weeklySessions = storedSessions > 0 ? storedSessions : 3

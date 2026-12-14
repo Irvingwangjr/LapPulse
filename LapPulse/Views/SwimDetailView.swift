@@ -81,6 +81,7 @@ struct SwimDetailView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(PoolPalette.abyssalBase.opacity(0.92), for: .navigationBar)
         .toolbar {
             if showsCloseButton {
                 ToolbarItem(placement: .topBarLeading) {
@@ -744,10 +745,13 @@ struct SwimDetailView: View {
                     Text(SwimFormatters.formatLapTime(lap.durationSeconds))
                         .font(.caption.bold().monospacedDigit())
                         .foregroundStyle(.white)
-                    Text(lap.swolf.map { "SW \($0)" } ?? "—")
+                        .lineLimit(1)
+                    Text(SwimAnalyticsEngine.validSwolf(for: lap, poolLengthMeters: metrics.poolLengthMeters).map { "SW \($0)" } ?? "—")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.white.opacity(0.48))
-                        .frame(width: 48, alignment: .trailing)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(minWidth: 62, alignment: .trailing)
                 }
                 if idx < min(23, metrics.activeLaps.count - 1) {
                     Rectangle().fill(PoolPalette.hairlineSubtle).frame(height: 0.5)

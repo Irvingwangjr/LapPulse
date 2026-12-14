@@ -52,8 +52,18 @@ enum SwimUnitSystem: String, CaseIterable, Identifiable, Codable {
     }
 
     func formatShortPoolLength(_ meters: Double) -> String {
-        if self == .imperial && abs(meters - 22.86) < 0.5 {
+        // Real pools have fixed physical dimensions: never show fractional conversions like "27.3 yd" or "54.7 yd".
+        if abs(meters - 25.0) < 0.3 {
+            return "25 m"
+        }
+        if abs(meters - 50.0) < 0.3 {
+            return "50 m"
+        }
+        if abs(meters - 22.86) < 0.5 {
             return "25 yd"
+        }
+        if abs(meters - 33.33) < 0.4 {
+            return "33.3 m"
         }
         let val = convertMeters(meters)
         if abs(val - val.rounded()) < 0.15 {

@@ -24,6 +24,7 @@ struct PoolHubView: View {
     @State private var selectedDetailSessionID: String?
     @State private var periodKind: SwimHistoryPeriodKind = .month
     @State private var periodAnchorDate: Date = Date()
+    @State private var didUserManuallyNavigatePeriod = false
     @Namespace private var periodNamespace
 
     private var selectedDetailSession: SwimSession? {
@@ -105,9 +106,13 @@ struct PoolHubView: View {
             .background(Color.clear)
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
+                autoAnchorToLatestPeriodIfNeeded()
                 withAnimation(PoolMotion.gentle.delay(0.08)) {
                     ringAnimated = true
                 }
+            }
+            .onChange(of: sessions.first?.id) { _, _ in
+                autoAnchorToLatestPeriodIfNeeded()
             }
             .sheet(isPresented: $showingSwolfExplainer) {
                 SwolfExplainerSheet(
@@ -140,6 +145,18 @@ struct PoolHubView: View {
             }
         }
         .background(Color.clear)
+    }
+
+    private func autoAnchorToLatestPeriodIfNeeded() {
+        guard !didUserManuallyNavigatePeriod, !sessions.isEmpty else { return }
+        let recommended = SwimPeriodEngine.recommendedAnchorDate(
+            sessions: sessions,
+            kind: periodKind,
+            currentAnchor: periodAnchorDate
+        )
+        if abs(recommended.timeIntervalSince(periodAnchorDate)) > 60 {
+            periodAnchorDate = recommended
+        }
     }
 
     // MARK: - Minimal Apple Editorial Header
@@ -413,6 +430,7 @@ struct PoolHubView: View {
                 HStack(spacing: 4) {
                     Button {
                         PoolHaptics.selection()
+                        didUserManuallyNavigatePeriod = true
                         withAnimation(PoolMotion.snappy) {
                             periodAnchorDate = SwimPeriodEngine.steppedDate(from: periodAnchorDate, kind: periodKind, delta: -1)
                         }
@@ -431,6 +449,7 @@ struct PoolHubView: View {
                     Button {
                         guard !summary.isCurrentPeriod else { return }
                         PoolHaptics.selection()
+                        didUserManuallyNavigatePeriod = true
                         withAnimation(PoolMotion.snappy) {
                             periodAnchorDate = Date()
                         }
@@ -449,6 +468,7 @@ struct PoolHubView: View {
                     Button {
                         guard summary.canStepForward else { return }
                         PoolHaptics.selection()
+                        didUserManuallyNavigatePeriod = true
                         withAnimation(PoolMotion.snappy) {
                             periodAnchorDate = SwimPeriodEngine.steppedDate(from: periodAnchorDate, kind: periodKind, delta: 1)
                         }
@@ -479,6 +499,7 @@ struct PoolHubView: View {
                         if !summary.isCurrentPeriod {
                             Button {
                                 PoolHaptics.selection()
+                                didUserManuallyNavigatePeriod = true
                                 withAnimation(PoolMotion.snappy) {
                                     periodAnchorDate = Date()
                                 }

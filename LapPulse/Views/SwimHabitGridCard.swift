@@ -299,23 +299,44 @@ struct SwimHabitGridCard: View {
 
             // Whisper-Clean Footer: Year Summary Link + Compact Intensity Legend
             HStack(spacing: 8) {
-                Button {
-                    PoolHaptics.impact(.light)
-                    showingFullYearSheet = true
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(String(
-                            format: NSLocalizedString("habit.days_this_year", comment: ""),
-                            data.totalSwimDaysThisYear
-                        ))
-                        .font(.caption.weight(.medium))
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 9, weight: .semibold))
+                if data.totalSwimDaysThisYear == 0, let latest = sessions.first {
+                    Button {
+                        PoolHaptics.impact(.light)
+                        onSeeAllSwims()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(String(
+                                format: NSLocalizedString("habit.latest_swim_format", comment: ""),
+                                SwimPeriodEngine.periodTitle(for: .month, date: latest.startDate)
+                            ))
+                            .font(.caption.weight(.medium))
+                            .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9, weight: .semibold))
+                        }
+                        .foregroundStyle(PoolPalette.aquaGlow.opacity(0.92))
                     }
-                    .foregroundStyle(.white.opacity(0.66))
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("habitLatestActivityButton")
+                } else {
+                    Button {
+                        PoolHaptics.impact(.light)
+                        showingFullYearSheet = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(String(
+                                format: NSLocalizedString("habit.days_this_year", comment: ""),
+                                data.totalSwimDaysThisYear
+                            ))
+                            .font(.caption.weight(.medium))
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9, weight: .semibold))
+                        }
+                        .foregroundStyle(.white.opacity(0.66))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("habitFullYearButton")
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("habitFullYearButton")
 
                 Spacer()
 

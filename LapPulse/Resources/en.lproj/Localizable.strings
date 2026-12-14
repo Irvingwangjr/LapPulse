@@ -141,6 +141,8 @@
 "pr.fastest_lap" = "Fastest Lap";
 "pr.landmark_title" = "English Channel Challenge";
 "pr.landmark_desc" = "%1$@ swum this year (%2$d Olympic 50m lengths) toward the 33.8 km English Channel.";
+"pr.landmark_desc_imperial" = "%1$@ swum this year (%2$d × 50 yd lengths) toward the 21.0 mi English Channel.";
+"habit.latest_swim_format" = "Latest swim: %@";
 "trends.swolf_title" = "SWOLF Efficiency Trend";
 "trends.need_more_swims" = "Log at least 2 pool swims with stroke data to unlock your SWOLF curve.";
 "trends.unlock_pro" = "Unlock Full Trends with Pro";
