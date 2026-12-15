@@ -1,0 +1,11 @@
+{
+  "product": "LapPulse",
+  "enabled": false,
+  "youtube": {
+    "handle": "@REPLACE_WITH_LAPPULSE_HANDLE",
+    "channel_id": "REPLACE_WITH_YOUTUBE_CHANNEL_ID"
+  },
+  "drive": {
+    "folder_id": "1H5CkrH8Wt_72TaHRIt6RMl1_kWvt04oM"
+  }
+}

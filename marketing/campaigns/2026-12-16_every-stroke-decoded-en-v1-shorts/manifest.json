@@ -1,0 +1,27 @@
+{
+  "campaign_id": "2026-12-16_every-stroke-decoded-en-v1-shorts",
+  "product": "LapPulse",
+  "format": "youtube_short",
+  "hook": "Every swim tells a story—if you can see past the surface.",
+  "language": "en",
+  "duration_seconds": 36.0,
+  "dimensions": [1080, 1920],
+  "archive": {
+    "drive_parent_id": "1H5CkrH8Wt_72TaHRIt6RMl1_kWvt04oM",
+    "archive_folder_url": "https://drive.google.com/drive/folders/1oOcv9wgRGKCZhR1cLXrlVpiATmLs3oI7",
+    "master_url": "https://drive.google.com/file/d/1jX-xM8fiB_mJF5SB8JNsHBgbYUsLNaJH/view",
+    "sha256": "d9df24ce33c0488209c7843b3c400ca3101aa035c5394c25b714533664164993"
+  },
+  "publication": {
+    "status": "draft",
+    "channel": "@REPLACE_WITH_LAPPULSE_HANDLE",
+    "visibility": "public",
+    "title": "LapPulse — Every Stroke, Decoded (Swim Telemetry for iOS)",
+    "description": "Every swim tells a story—once you strip out wall rest.\n\nLapPulse decodes your pool swims right on iPhone:\n• True Active Pace (wall rest stripped) + 4-stroke splits & 5-zone heart rate\n• 1-Tap Non-Destructive Lap & Stroke Fixer (Apple Health stays untouched)\n• Plain-language SWOLF efficiency spectrum, CSS pace zones & on-device Coach Diagnostics\n• 52-week luminous swim streak wall, PR medals, .FIT 2.0 / CSV export & 4:5 share cards\n\nLearn more & try the free SWOLF/CSS lab: https://lappulse-web.vercel.app\nApp Store (iOS): https://apps.apple.com/app/id6840357950\n\nNote: Visuals feature representative pool workout telemetry, original music, and synthetic English narration.\n\n#swimming #swimtraining #swolf #applewatch #lappulse #shorts",
+    "declarations": {
+      "selfDeclaredMadeForKids": false,
+      "containsSyntheticMedia": true,
+      "hasPaidProductPlacement": false
+    }
+  }
+}

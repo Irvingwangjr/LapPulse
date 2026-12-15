@@ -1,0 +1,45 @@
+name: Collect YouTube milestones
+
+on:
+  schedule:
+    - cron: '43 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  analytics:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.GROWTH_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: growth
+    permissions:
+      contents: write
+    concurrency:
+      group: growth-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - name: Prepare isolated publication state
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          source marketing/state.sh
+          growth_open
+
+      - name: Collect 24h, 72h and 7d public metrics
+        env:
+          YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
+          GROWTH_STATE_DIR: ${{ runner.temp }}/state
+        run: python3 marketing/analytics.py
+
+      - name: Save changed snapshots and learnings
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          source marketing/state.sh
+          growth_save_analytics
