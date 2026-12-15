@@ -1,0 +1,27 @@
+{
+  "campaign_id": "2026-12-16_every-stroke-decoded-en-v1-16x9",
+  "product": "LapPulse",
+  "format": "youtube_video",
+  "hook": "Every swim tells a story—if you can see past the surface.",
+  "language": "en",
+  "duration_seconds": 36.0,
+  "dimensions": [1920, 1080],
+  "archive": {
+    "drive_parent_id": "1H5CkrH8Wt_72TaHRIt6RMl1_kWvt04oM",
+    "archive_folder_url": "https://drive.google.com/drive/folders/1oOcv9wgRGKCZhR1cLXrlVpiATmLs3oI7",
+    "master_url": "https://drive.google.com/file/d/1i7Pz6MRXIgQ3mAyj1ckVrHnYBN2waYZk/view",
+    "sha256": "ec8a5b5f329cebf94ed7e4df6598d9d1754ae6236996565d752e3778ffc0e2e7"
+  },
+  "publication": {
+    "status": "draft",
+    "channel": "@REPLACE_WITH_LAPPULSE_HANDLE",
+    "visibility": "public",
+    "title": "LapPulse — Every Stroke, Decoded | Precision Swim Telemetry for iOS",
+    "description": "Every swim tells a story—if you can see past the surface.\n\nLapPulse is a precision swim telemetry studio for iPhone and Apple Health pool workouts:\n• True Active Pace: Automatically separates poolside rest from active swimming, alongside 4-stroke splits and 5-zone heart rate.\n• 1-Tap Non-Destructive Lap Fixer: Glided past the wall? Add a missed length, adjust pool size, or re-tag strokes in one tap while keeping Apple Health completely untouched (1-tap revert).\n• Plain-Language SWOLF & On-Device Coach Diagnostics: Instant efficiency tiers, Critical Swim Speed (CSS) training zones, and actionable next-set prescriptions.\n• 52-Week Swim Streak Wall, PR Medal Wall, English Channel progress, .FIT 2.0 / CSV export, and 4:5 OLED share cards.\n\nExplore LapPulse: https://lappulse-web.vercel.app\nApp Store (iOS): https://apps.apple.com/app/id6840357950\n\nDisclosure: This film features representative swim telemetry, original composition, and synthetic English narration.\n\n#swimming #swolf #swimtelemetry #applewatch #triathlon #lappulse",
+    "declarations": {
+      "selfDeclaredMadeForKids": false,
+      "containsSyntheticMedia": true,
+      "hasPaidProductPlacement": false
+    }
+  }
+}

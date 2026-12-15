@@ -1,0 +1,17 @@
+Title: LapPulse — Every Stroke, Decoded (Swim Telemetry for iOS)
+
+Description:
+Every swim tells a story—once you strip out wall rest.
+
+LapPulse decodes your pool swims right on iPhone:
+• True Active Pace (wall rest stripped) + 4-stroke splits & 5-zone heart rate
+• 1-Tap Non-Destructive Lap & Stroke Fixer (Apple Health stays untouched)
+• Plain-language SWOLF efficiency spectrum, CSS pace zones & on-device Coach Diagnostics
+• 52-week luminous swim streak wall, PR medals, .FIT 2.0 / CSV export & 4:5 share cards
+
+Learn more & try the free SWOLF/CSS lab: https://lappulse-web.vercel.app
+App Store (iOS): https://apps.apple.com/app/id6840357950
+
+Note: Visuals feature representative pool workout telemetry, original music, and synthetic English narration.
+
+#swimming #swimtraining #swolf #applewatch #lappulse #shorts

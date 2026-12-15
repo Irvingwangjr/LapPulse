@@ -1,0 +1,101 @@
+name: Publish YouTube Video or Short
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      campaign:
+        description: Campaign directory name
+        required: true
+        type: string
+      execute:
+        description: Allow live publication or reconciliation
+        type: boolean
+        default: false
+      confirm_channel:
+        description: Exact channel handle including @ for a live run
+        type: string
+      reconcile:
+        description: Only check the existing upload, never upload again (requires execute)
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.GROWTH_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: growth
+    permissions:
+      contents: write
+    concurrency:
+      group: growth-data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - name: Validate campaign without account access
+        if: github.event_name == 'workflow_dispatch' && !inputs.execute
+        env:
+          CAMPAIGN: ${{ inputs.campaign }}
+          RECONCILE: ${{ inputs.reconcile }}
+        run: |
+          if [[ "$RECONCILE" == true ]]; then
+            echo "Reconciliation requires execute and a matching handle."
+            exit 1
+          fi
+          python3 marketing/publish.py --campaign="$CAMPAIGN"
+
+      - name: Prepare isolated publication state
+        if: github.event_name == 'schedule' || inputs.execute
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          source marketing/state.sh
+          growth_open
+
+      - name: Ensure ffprobe for new uploads
+        if: github.event_name == 'schedule' || (inputs.execute && !inputs.reconcile)
+        env:
+          GROWTH_STATE_DIR: ${{ runner.temp }}/state
+        run: |
+          # Match the restricted search path used by the media verifier.
+          export PATH=/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin
+          if ffprobe -version >/dev/null 2>&1; then exit 0; fi
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            # This is only a package-install optimization. Always run the next
+            # step for processing receipts, and let valid peers run on mixed queues.
+            if plan=$(python3 marketing/publish.py --due); then
+              case "$plan" in
+                'Selected: 0 offline only'|'Publication disabled.') exit 0 ;;
+              esac
+            fi
+          fi
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -qy --no-install-recommends ffmpeg
+          ffprobe -version >/dev/null
+
+      - name: Run confirmed campaign or process due schedules
+        if: github.event_name == 'schedule' || inputs.execute
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
+          DRIVE_OAUTH_JSON: ${{ !inputs.reconcile && secrets.DRIVE_OAUTH_JSON || '' }}
+          CAMPAIGN: ${{ inputs.campaign }}
+          HANDLE: ${{ inputs.confirm_channel }}
+          RECONCILE: ${{ inputs.reconcile }}
+        run: |
+          source marketing/state.sh
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            python3 marketing/publish.py --due --execute
+          else
+            args=(--campaign="$CAMPAIGN" --execute --confirm-channel="$HANDLE")
+            if [[ "$RECONCILE" == true ]]; then args+=(--reconcile); fi
+            python3 marketing/publish.py "${args[@]}"
+          fi
